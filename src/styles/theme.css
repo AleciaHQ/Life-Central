@@ -38,3 +38,10 @@ li { display:flex; justify-content:space-between; gap:12px; padding:8px 0; borde
 .auth button.primary { margin:0; }
 label { display:block; margin-bottom:12px; }
 input, select { display:block; width:100%; font:inherit; padding:10px; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:8px; }
+.row { display:flex; gap:8px; margin:8px 0; align-items:center; flex-wrap:wrap; }
+.row input, .row select { width:auto; flex:1; min-width:0; }
+.check { display:flex; gap:10px; align-items:flex-start; flex:1; margin:0; }
+.check input { width:18px; height:18px; flex:none; margin-top:3px; }
+.month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
+.month button { padding:8px 0; } .month button[aria-pressed="true"] { background:var(--beige); border-color:var(--gold); }
+progress { width:100%; accent-color:var(--gold); }
