@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { BrainDump } from './components/BrainDump';
-import { Dashboard } from './pages/Dashboard';
 import { Settings } from './pages/Settings';
-import { Goals } from './pages/Goals';
+import { Analytics } from './pages/Analytics';
+import { Academics } from './pages/Academics';
+import { Finance } from './pages/Finance';
 import { Calendar } from './pages/Calendar';
 import { NAV } from './lib/nav';
 
 const route = () => window.location.hash.slice(1) || 'today';
-const MOBILE = ['today', 'goals', 'calendar', 'braindump'];
+const MOBILE = ['today', 'calendar', 'braindump', 'finance'];
 
 export default function App() {
   const [page, setPage] = useState(route);
@@ -32,8 +33,9 @@ export default function App() {
         {!collapsed && <nav><strong>Life Central</strong>{NAV.map(link)}</nav>}
       </aside>
       <main>
-        {current.id === 'today' ? <Dashboard />
-          : current.id === 'goals' ? <Goals />
+        {current.id === 'today' ? <Analytics />
+          : current.id === 'academics' ? <Academics />
+          : current.id === 'finance' ? <Finance />
           : current.id === 'calendar' ? <Calendar />
           : current.id === 'settings' ? <Settings />
           : current.id === 'braindump' ? <><h1>Brain Dump</h1><BrainDump /></>
@@ -41,7 +43,7 @@ export default function App() {
       </main>
       <nav className="bottom">
         {more && <div className="sheet">{NAV.filter((n) => !MOBILE.includes(n.id)).map(link)}</div>}
-        {NAV.filter((n) => MOBILE.includes(n.id)).map((n) => link(n.id === 'goals' ? { ...n, label: 'Goals' } : n))}
+        {NAV.filter((n) => MOBILE.includes(n.id)).map((n) => link(n))}
         <button onClick={() => setMore(!more)} aria-expanded={more}>More</button>
       </nav>
     </div>
