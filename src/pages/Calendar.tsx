@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
-import { useRows, type Goal, type Slot, type Task } from '../lib/useRows';
+import { useRows, type Slot, type Task } from '../lib/useRows';
+import { Planner } from '../components/Planner';
 import { Tasks } from '../components/Tasks';
 import { todayISO, weekdayOf } from '../lib/date';
 
@@ -10,7 +11,6 @@ export function Calendar() {
   const [day, setDay] = useState(todayISO);
   const [month, setMonth] = useState(() => todayISO().slice(0, 7));
   const tasks = useRows<Task>('tasks').rows;
-  const goals = useRows<Goal>('goals').rows;
   const slots = useRows<Slot>('timetable_entries');
   const [f, setF] = useState({ title: '', weekday: 6, start_time: '09:00', end_time: '11:00', location: '' });
   const [y, m] = month.split('-').map(Number);
@@ -30,13 +30,12 @@ export function Calendar() {
         {DAYS.map((d) => <b key={d}>{d.slice(0, 3)}</b>)}
         {Array.from({ length: weekdayOf(dates[0]) }, (_, i) => <span key={i} />)}
         {dates.map((d) => {
-          const due = tasks.some((t) => t.due_date === d && !t.completed_at) || goals.some((g) => g.deadline === d && !g.completed_at);
+          const due = tasks.some((t) => t.due_date === d && !t.completed_at);
           return <button key={d} aria-pressed={d === day} aria-label={d + (due ? ', has items due' : '')} onClick={() => setDay(d)}>{Number(d.slice(8))}{due ? ' •' : ''}</button>;
         })}
       </div>
       <section>
         <h2>{DAYS[weekdayOf(day)]}, {day}</h2>
-        {goals.filter((g) => g.deadline === day).map((g) => <p key={g.id}>Goal deadline: {g.title}</p>)}
         <ul>{classes.map((s) => <li key={s.id}><span>{s.start_time.slice(0, 5)} to {s.end_time.slice(0, 5)}, {s.title} {s.location}</span><button onClick={() => window.confirm('Delete this weekly class?') && slots.run(supabase.from('timetable_entries').delete().eq('id', s.id))}>Delete</button></li>)}</ul>
         <Tasks key={day} date={day} />
       </section>
@@ -52,6 +51,7 @@ export function Calendar() {
         </form>
         {slots.error && <p role="alert">{slots.error}</p>}
       </section>
+      <Planner slots={slots.rows} />
     </>
   );
 }
