@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react';
 import { BrainDump } from '../components/BrainDump';
 import { checkConnection } from '../lib/supabase';
-import { greeting, isWeekend, today } from '../lib/date';
-
-const EMPTY = [
-  ['Priorities', 'Your top tasks for today will appear here in Phase 3.'],
-  ['Deadlines and appointments', 'Arrives with the calendar in Phase 3.'],
-  ['Goal progress', 'Your Redirection 2027 goals arrive in Phase 3.'],
-];
+import { Tasks } from '../components/Tasks';
+import { useRows, type Goal, type Slot, type Task } from '../lib/useRows';
+import { greeting, isWeekend, today, todayISO, weekdayOf } from '../lib/date';
 
 export function Dashboard() {
   const [online, setOnline] = useState<boolean | null>(null);
   useEffect(() => { checkConnection().then(setOnline); }, []);
   const work = !isWeekend();
+  const goals = useRows<Goal>('goals').rows;
+  const tasks = useRows<Task>('tasks').rows;
+  const slots = useRows<Slot>('timetable_entries').rows;
+  const now = todayISO();
+  const soon = new Date(Date.parse(now) + 14 * 864e5).toISOString().slice(0, 10);
+  const deadlines = [
+    ...tasks.filter((t) => !t.completed_at && t.due_date && t.due_date > now && t.due_date <= soon).map((t) => ({ id: t.id, title: t.title, date: t.due_date! })),
+    ...goals.filter((g) => !g.completed_at && g.deadline && g.deadline >= now && g.deadline <= soon).map((g) => ({ id: g.id, title: g.title, date: g.deadline! })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  const done = goals.filter((g) => g.completed_at).length;
 
   return (
     <>
@@ -30,7 +36,10 @@ export function Dashboard() {
       <div className="grid">
         <section><h2>Brain Dump</h2><BrainDump limit={3} /></section>
         <div>
-          {EMPTY.map(([title, note]) => <section key={title}><h2>{title}</h2><p className="muted">{note}</p></section>)}
+          <section><h2>Priorities</h2><Tasks /></section>
+          <section><h2>Today’s classes</h2>{slots.filter((x) => x.weekday === weekdayOf(now)).map((x) => <p key={x.id}>{x.start_time.slice(0, 5)} {x.title}</p>)}<a href="#calendar">Open calendar</a></section>
+          <section><h2>Next 14 days</h2>{deadlines.length ? deadlines.map((d) => <p key={d.id}>{d.date}: {d.title}</p>) : <p className="muted">No deadlines in this period.</p>}</section>
+          <section><h2>Goal progress</h2><progress value={done} max={goals.length || 1} /><p>{done} of {goals.length} completed</p><a href="#goals">Open Redirection 2027</a></section>
         </div>
       </div>
       <p className="muted" role="status">
