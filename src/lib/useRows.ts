@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 
-export function useRows<T>(table: 'goals' | 'tasks' | 'timetable_entries') {
+export function useRows<T>(table: string) {
   const [rows, setRows] = useState<T[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
