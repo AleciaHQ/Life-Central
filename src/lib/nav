@@ -1,0 +1,17 @@
+export const NAV = [
+  { id: 'today', label: 'My Day', phase: 1 },
+  { id: 'goals', label: 'Redirection 2027', phase: 3 },
+  { id: 'calendar', label: 'Calendar', phase: 3 },
+  { id: 'braindump', label: 'Brain Dump', phase: 1 },
+  { id: 'academics', label: 'Academics', phase: 5 },
+  { id: 'finance', label: 'Finance', phase: 6 },
+  { id: 'business', label: 'Keepsake Creative', phase: 7 },
+  { id: 'career', label: 'Career', phase: 7 },
+  { id: 'habits', label: 'Habits', phase: 8 },
+  { id: 'journal', label: 'Journal', phase: 8 },
+  { id: 'faith', label: 'Faith', phase: 8 },
+  { id: 'health', label: 'Health', phase: 8 },
+  { id: 'home', label: 'Home', phase: 8 },
+  { id: 'timeline', label: 'Life Timeline', phase: 9 },
+  { id: 'settings', label: 'Settings', phase: 9 },
+];
