@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { BrainDump } from './components/BrainDump';
 import { Dashboard } from './pages/Dashboard';
 import { Settings } from './pages/Settings';
+import { Goals } from './pages/Goals';
+import { Calendar } from './pages/Calendar';
 import { NAV } from './lib/nav';
 
 const route = () => window.location.hash.slice(1) || 'today';
@@ -31,6 +33,8 @@ export default function App() {
       </aside>
       <main>
         {current.id === 'today' ? <Dashboard />
+          : current.id === 'goals' ? <Goals />
+          : current.id === 'calendar' ? <Calendar />
           : current.id === 'settings' ? <Settings />
           : current.id === 'braindump' ? <><h1>Brain Dump</h1><BrainDump /></>
           : <><h1>{current.label}</h1><p>This section isn’t built yet. It’s planned for Phase {current.phase}.</p></>}
