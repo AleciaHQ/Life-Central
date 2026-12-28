@@ -45,3 +45,7 @@ input, select { display:block; width:100%; font:inherit; padding:10px; backgroun
 .month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
 .month button { padding:8px 0; } .month button[aria-pressed="true"] { background:var(--beige); border-color:var(--gold); }
 progress { width:100%; accent-color:var(--gold); }
+.pie { width:200px; aspect-ratio:1; border-radius:50%; margin:12px auto; }
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; }
+blockquote { margin:0; font-size:1.15rem; }
+button[aria-pressed="true"] { background:var(--beige); border-color:var(--gold); }
