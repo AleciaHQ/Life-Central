@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
+import { QuickAdd, DayStrip, Wellbeing, Shelf, WeekYou, nudge } from '../components/Today';
 import { Countdown } from '../components/Countdown';
 import { Report } from '../components/Report';
 import { Avatar } from '../components/Avatar';
-import { Glance, Mood, HabitCards, Due, Side } from '../components/Dash';
+import { Mood, HabitCards, Due, Side } from '../components/Dash';
 import { todayISO, weekdayOf, greeting, today } from '../lib/date';
 
 // King James Version only. Explanations are kept separate from scripture.
@@ -40,15 +41,19 @@ export function Analytics() {
       <div className="greet">
         <span className="pill">📅 {today()}</span>
         <h1>{greeting()}{name && <>, <em>{name}</em></>}</h1>
-        {!name && <a href="#settings">Add your name</a>}
+        <p className="nudgeline">✦ {nudge()} {!name && <a href="#settings">Add your name</a>}</p>
+        <a className="pill" href="#settings">🎨 Change theme</a>
+        <QuickAdd />
       </div>
-      <Glance />
+      <DayStrip />
+      <Wellbeing />
       <div className="duo"><Mood /><HabitCards /></div>
       <div className="duo">
       <section className="hero"><h2>{ref} (KJV)</h2><blockquote>{text}</blockquote><Avatar mood="explaining" /><h3>Background</h3><p>{context}</p><h3>What it means</h3><p>{meaning}</p><h3>Try this today</h3><p>{step}</p></section>
       <Due />
       </div>
       {late > 0 && <section><Avatar mood="sad" say={`${late} overdue ${late === 1 ? 'task is' : 'tasks are'} waiting. Start with just one.`} /></section>}
+      <div className="duo"><Shelf /><WeekYou /></div>
       <Countdown />
       <section>
         <h2>Your activity</h2>
