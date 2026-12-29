@@ -28,7 +28,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userId) { applyTheme('system'); return; }
     supabase.from('profiles').select('theme, palette, font, extras').eq('id', userId).maybeSingle()
-      .then(({ data }) => applyTheme(data?.theme ?? 'system', data?.palette, data?.font, data?.extras?.background));
+      .then(({ data }) => applyTheme(data?.theme ?? 'system', data?.palette, data?.font, data?.extras));
   }, [userId]);
 
   if (session === undefined) return <p className="auth">Loading</p>;
@@ -50,7 +50,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const go = (m: Mode) => { setMode(m); setMessage(''); };
 
   return (
-    <form className="auth" onSubmit={submit}>
+    <div className="login"><form className="auth" onSubmit={submit}>
+      <div className="logo" aria-hidden="true"><i /><i /><i /></div>
       <h1>Life Central</h1>
       <p className="muted">Your Life, Organized. Your Goals, in Motion.</p>
       {mode !== 'reset' && <label>Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>}
@@ -59,6 +60,6 @@ export function AuthGate({ children }: { children: ReactNode }) {
       {message && <p role="status">{message}</p>}
       {mode === 'login' && <><button type="button" onClick={() => go('register')}>Create an account</button><button type="button" onClick={() => go('forgot')}>Forgot password</button></>}
       {(mode === 'register' || mode === 'forgot') && <button type="button" onClick={() => go('login')}>Back to log in</button>}
-    </form>
+    </form></div>
   );
 }

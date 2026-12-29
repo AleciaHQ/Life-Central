@@ -47,7 +47,7 @@ export function BrainDump({ limit }: { limit?: number }) {
         <div key={date}>
           <h2 className="date">{date}</h2>
           <div className="notes">{items.slice(0, limit).filter((t) => new Date(t.created_at).toLocaleDateString('en-JM', { timeZone: 'America/Jamaica', weekday: 'short', day: 'numeric', month: 'short' }) === date).map((t) => (
-            <article key={t.id}><p>{t.content}</p><button disabled={busy} onClick={() => window.confirm('Delete this thought?') && run(supabase.from('brain_dump_entries').delete().eq('id', t.id))}>Delete</button></article>))}</div>
+            <article key={t.id}><textarea rows={5} aria-label="Note" maxLength={5000} defaultValue={t.content} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== t.content) run(supabase.from('brain_dump_entries').update({ content: v }).eq('id', t.id)); }} /><button disabled={busy} onClick={() => window.confirm('Delete this thought?') && run(supabase.from('brain_dump_entries').delete().eq('id', t.id))}>Delete</button></article>))}</div>
         </div>))}
     </div>
   );

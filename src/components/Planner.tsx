@@ -6,7 +6,8 @@ import { todayISO, weekdayOf } from '../lib/date';
 type Session = { id?: string; title: string; session_date: string; start_time: string; end_time: string };
 const clash = (a: { start_time: string; end_time: string }, b: { start_time: string; end_time: string }) => a.start_time.slice(0, 5) < b.end_time.slice(0, 5) && b.start_time.slice(0, 5) < a.end_time.slice(0, 5);
 
-export function Planner({ slots }: { slots: Slot[] }) {
+export function Planner() {
+  const slots = useRows<Slot>('timetable_entries').rows;
   const saved = useRows<Required<Session>>('study_sessions');
   const tasks = useRows<Task>('tasks').rows;
   const [ideas, setIdeas] = useState<Session[]>([]);
@@ -72,7 +73,7 @@ export function Planner({ slots }: { slots: Slot[] }) {
       </section>
       <section>
         <h2>My timetable file</h2>
-        <p className="muted">Upload it, then add your classes above.</p>
+        <p className="muted">Upload it, then add each class above.</p>
         <input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={upload} />
         <ul>{files.map((n) => <li key={n}><span>{n}</span><button onClick={() => open(n)}>Open</button><button onClick={async () => { await supabase.storage.from('timetables').remove([`${await folder()}/${n}`]); list(); }}>Delete</button></li>)}</ul>
       </section>

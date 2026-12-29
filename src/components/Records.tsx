@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
+import { celebrate } from './Avatar';
 import { useRows } from '../lib/useRows';
 
 export type Field = [key: string, label: string, type: 'text' | 'number' | 'date' | 'time' | string[], required?: boolean];
@@ -15,6 +16,8 @@ export function Records({ table, title, fields, summary }: { table: string; titl
     // Empty boxes are left to the database default when adding, and cleared when editing.
     const values = Object.fromEntries(Object.entries(form).filter(([, v]) => edit || v !== '').map(([k, v]) => [k, v === '' ? null : v]));
     const ok = await run(edit ? supabase.from(table).update(values).eq('id', edit) : supabase.from(table).insert(values));
+    const scored = table === 'assessments' && form.result && form.result !== rows.find((r) => r.id === edit)?.result;
+    if (ok && scored) celebrate();
     if (ok) { setForm(blank()); setEdit(''); }
   };
   return (
