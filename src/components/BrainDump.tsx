@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-type Thought = { id: string; content: string };
+type Thought = { id: string; content: string; created_at: string };
 const OLD = 'lc-braindump';
 const oldItems = (): { text: string; at: string }[] => {
   try { return JSON.parse(localStorage.getItem(OLD) ?? '[]'); } catch { return []; }
@@ -15,7 +15,7 @@ export function BrainDump({ limit }: { limit?: number }) {
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
-    const { data, error } = await supabase.from('brain_dump_entries').select('id, content').order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('brain_dump_entries').select('id, content, created_at').order('created_at', { ascending: false });
     if (error) setError('Could not load your thoughts. Check your connection.');
     else setItems(data);
   };
@@ -43,11 +43,12 @@ export function BrainDump({ limit }: { limit?: number }) {
       <button className="primary" onClick={add} disabled={busy || !text.trim()}>Save thought</button>
       {local.length > 0 && <p><button onClick={move} disabled={busy}>Move {local.length} saved on this device to my account</button></p>}
       {error && <p role="alert">{error}</p>}
-      <ul>
-        {items.slice(0, limit).map((t) => (
-          <li key={t.id}><span>{t.content}</span><button disabled={busy} onClick={() => run(supabase.from('brain_dump_entries').delete().eq('id', t.id))}>Delete</button></li>
-        ))}
-      </ul>
+      {[...new Set(items.slice(0, limit).map((t) => new Date(t.created_at).toLocaleDateString('en-JM', { timeZone: 'America/Jamaica', weekday: 'short', day: 'numeric', month: 'short' })))].map((date) => (
+        <div key={date}>
+          <h2 className="date">{date}</h2>
+          <div className="notes">{items.slice(0, limit).filter((t) => new Date(t.created_at).toLocaleDateString('en-JM', { timeZone: 'America/Jamaica', weekday: 'short', day: 'numeric', month: 'short' }) === date).map((t) => (
+            <article key={t.id}><p>{t.content}</p><button disabled={busy} onClick={() => window.confirm('Delete this thought?') && run(supabase.from('brain_dump_entries').delete().eq('id', t.id))}>Delete</button></article>))}</div>
+        </div>))}
     </div>
   );
 }
