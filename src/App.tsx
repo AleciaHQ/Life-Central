@@ -3,12 +3,14 @@ import { BrainDump } from './components/BrainDump';
 import { Settings } from './pages/Settings';
 import { Analytics } from './pages/Analytics';
 import { Academics } from './pages/Academics';
-import { Finance } from './pages/Finance';
 import { Calendar } from './pages/Calendar';
+import * as P from './pages/Personal';
+import { Companion } from './pages/Companion';
+import { Reminders } from './pages/Reminders';
 import { NAV } from './lib/nav';
 
 const route = () => window.location.hash.slice(1) || 'today';
-const MOBILE = ['today', 'calendar', 'braindump', 'finance'];
+const MOBILE = ['today', 'calendar', 'braindump', 'academics'];
 
 export default function App() {
   const [page, setPage] = useState(route);
@@ -35,8 +37,14 @@ export default function App() {
       <main>
         {current.id === 'today' ? <Analytics />
           : current.id === 'academics' ? <Academics />
-          : current.id === 'finance' ? <Finance />
           : current.id === 'calendar' ? <Calendar />
+          : current.id === 'habits' ? <P.Habits />
+          : current.id === 'health' ? <P.Health />
+          : current.id === 'home' ? <P.Home />
+          : current.id === 'reset' ? <P.Reset />
+          : current.id === 'achievements' ? <P.Achievements />
+          : current.id === 'companion' ? <Companion />
+          : current.id === 'reminders' ? <Reminders />
           : current.id === 'settings' ? <Settings />
           : current.id === 'braindump' ? <><h1>Brain Dump</h1><BrainDump /></>
           : <><h1>{current.label}</h1><p>This section isn’t built yet. It’s planned for Phase {current.phase}.</p></>}
