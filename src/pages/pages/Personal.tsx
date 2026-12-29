@@ -1,0 +1,105 @@
+import { useState, type FormEvent } from 'react';
+import { Avatar } from '../components/Avatar';
+import { Records } from '../components/Records';
+import { supabase } from '../lib/supabase';
+import { useRows } from '../lib/useRows';
+import { todayISO } from '../lib/date';
+
+type Habit = { id: string; name: string; routine: string };
+type Log = { id: string; habit_id: string; log_date: string };
+
+const back = (iso: string, n: number) => new Date(Date.parse(iso) - n * 864e5).toISOString().slice(0, 10);
+
+export function Habits() {
+  const habits = useRows<Habit>('habits');
+  const logs = useRows<Log>('habit_logs');
+  const [name, setName] = useState('');
+  const [routine, setRoutine] = useState('Morning');
+  const today = todayISO();
+  const has = (id: string, day: string) => logs.rows.some((l) => l.habit_id === id && l.log_date === day);
+  const done = (day: string) => habits.rows.filter((h) => has(h.id, day)).length;
+  const percent = (n: number) => habits.rows.length ? Math.round(n / habits.rows.length * 100) : 0;
+  const streak = (id: string) => {
+    let n = has(id, today) ? 0 : 1;
+    let count = 0;
+    while (has(id, back(today, n))) { count++; n++; }
+    return count;
+  };
+  const toggle = (id: string, on: boolean) => logs.run(on
+    ? supabase.from('habit_logs').insert({ habit_id: id, log_date: today })
+    : supabase.from('habit_logs').delete().eq('habit_id', id).eq('log_date', today));
+  const add = async (e: FormEvent) => {
+    e.preventDefault();
+    if (name.trim() && await habits.run(supabase.from('habits').insert({ name: name.trim(), routine }))) setName('');
+  };
+  return (
+    <>
+      <div className="hero">
+        <h1>Habits</h1>
+        <p className="big">{percent(done(today))}%</p>
+        <p>{done(today)} of {habits.rows.length} done today</p>
+      </div>
+      <section>
+        <h2>Last 7 days</h2>
+        <div className="bars">{[6, 5, 4, 3, 2, 1, 0].map((n) => {
+          const day = back(today, n);
+          const value = percent(done(day));
+          return <div key={day}><div className="bar" role="img" aria-label={`${day}: ${value}%`}><i style={{ height: `${value}%` }} /></div><small>{new Date(day).toLocaleDateString('en-JM', { weekday: 'short', timeZone: 'UTC' })}</small></div>;
+        })}</div>
+      </section>
+      {['Morning', 'Afternoon', 'Evening'].map((r) => {
+        const list = habits.rows.filter((h) => h.routine === r);
+        return list.length > 0 && (
+          <section key={r} className={`routine ${r}`}>
+            <h2>{r}</h2>
+            <ul>{list.map((h) => (
+              <li key={h.id}>
+                <label className="check"><input type="checkbox" checked={has(h.id, today)} onChange={(e) => toggle(h.id, e.target.checked)} /><span>{h.name}<small className="muted"> {streak(h.id)} day streak</small></span></label>
+                <button onClick={() => window.confirm('Delete this habit and its history?') && habits.run(supabase.from('habits').delete().eq('id', h.id))}>Delete</button>
+              </li>))}</ul>
+          </section>
+        );
+      })}
+      <section>
+        <h2>New habit</h2>
+        <form onSubmit={add}>
+          <input aria-label="Habit name" placeholder="e.g. Digital detox" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+          <div className="row"><select aria-label="Routine" value={routine} onChange={(e) => setRoutine(e.target.value)}><option>Morning</option><option>Afternoon</option><option>Evening</option></select><button disabled={!name.trim()}>Add habit</button></div>
+        </form>
+        {(habits.error || logs.error) && <p role="alert">{habits.error || logs.error}</p>}
+      </section>
+    </>
+  );
+}
+
+export const Health = () => (
+  <>
+    <h1>Health</h1>
+    <Records table="fitness_logs" title="Activity log" fields={[['activity', 'Activity', 'text', true], ['log_date', 'Date', 'date', true], ['minutes', 'Minutes', 'number'], ['weight', 'Weight (optional)', 'number']]} />
+  </>
+);
+
+export const Home = () => (
+  <>
+    <h1>To-do</h1>
+    <Avatar mood="encouraging" say="One thing at a time." />
+    <Records table="home_items" title="Tasks, shopping and errands" fields={[['title', 'Item', 'text', true], ['kind', 'Type', ['Task', 'Shopping', 'Maintenance', 'Errand', 'Project']], ['due_date', 'Date', 'date'], ['status', 'Status', ['To do', 'In progress', 'Done']]]} />
+  </>
+);
+
+export const Reset = () => (
+  <>
+    <h1>Weekly Reset</h1>
+    <Avatar mood="calm" />
+    <p className="muted">A Sunday check-in. Answer what you want and skip the rest.</p>
+    <Records table="weekly_reviews" title="Reviews" fields={[['week_of', 'Week of', 'date', true], ['accomplished', 'What did I accomplish?', 'text'], ['unfinished', 'What did I not complete?', 'text'], ['learned', 'What did I learn?', 'text'], ['challenged', 'What challenged me?', 'text'], ['attention', 'What needs more attention?', 'text'], ['grateful', 'What am I grateful for?', 'text'], ['priorities', 'Priorities for next week', 'text']]} />
+    <p><a href="#calendar">Plan the weekend in Calendar</a></p>
+  </>
+);
+
+export const Achievements = () => (
+  <>
+    <h1>Achievements</h1>
+    <Records table="achievements" title="Things to celebrate" fields={[['title', 'Achievement', 'text', true], ['area', 'Area', ['School', 'Work', 'Health', 'Home', 'Personal']], ['achieved_on', 'Date', 'date'], ['note', 'Note', 'text']]} />
+  </>
+);
