@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useRows, type Slot, type Task } from '../lib/useRows';
+import { Week } from '../components/Week';
 import { Planner } from '../components/Planner';
 import { Tasks } from '../components/Tasks';
 import { todayISO, weekdayOf } from '../lib/date';
@@ -9,6 +10,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 
 export function Calendar() {
   const [day, setDay] = useState(todayISO);
+  const [view, setView] = useState('Week');
   const [month, setMonth] = useState(() => todayISO().slice(0, 7));
   const tasks = useRows<Task>('tasks').rows;
   const slots = useRows<Slot>('timetable_entries');
@@ -25,6 +27,9 @@ export function Calendar() {
   return (
     <>
       <h1>Calendar</h1>
+      <div className="row">{['Week', 'Month'].map((v) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}</div>
+      {view === 'Week' && <Week key={day} day={day} onPick={setDay} slots={slots.rows} />}
+      {view === 'Month' && <>
       <div className="row"><button onClick={() => shift(-1)}>Previous</button><strong>{new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-JM', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</strong><button onClick={() => shift(1)}>Next</button></div>
       <div className="month">
         {DAYS.map((d) => <b key={d}>{d.slice(0, 3)}</b>)}
@@ -34,6 +39,7 @@ export function Calendar() {
           return <button key={d} aria-pressed={d === day} aria-label={d + (due ? ', has items due' : '')} onClick={() => setDay(d)}>{Number(d.slice(8))}{due ? ' •' : ''}</button>;
         })}
       </div>
+      </>}
       <section>
         <h2>{DAYS[weekdayOf(day)]}, {day}</h2>
         <ul>{classes.map((s) => <li key={s.id}><span>{s.start_time.slice(0, 5)} to {s.end_time.slice(0, 5)}, {s.title} {s.location}</span><button onClick={() => window.confirm('Delete this weekly class?') && slots.run(supabase.from('timetable_entries').delete().eq('id', s.id))}>Delete</button></li>)}</ul>
