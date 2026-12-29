@@ -1,59 +1,44 @@
 import { useEffect, useState } from 'react';
 import { BrainDump } from './components/BrainDump';
-import { Settings } from './pages/Settings';
 import { Analytics } from './pages/Analytics';
 import { Academics } from './pages/Academics';
 import { Calendar } from './pages/Calendar';
-import * as P from './pages/Personal';
-import { Companion } from './pages/Companion';
 import { Reminders } from './pages/Reminders';
+import { Settings } from './pages/Settings';
+import * as P from './pages/Personal';
+import { Avatar, Celebration } from './components/Avatar';
 import { NAV } from './lib/nav';
 
 const route = () => window.location.hash.slice(1) || 'today';
-const MOBILE = ['today', 'calendar', 'braindump', 'academics'];
+const PAGES: Record<string, () => JSX.Element> = {
+  today: () => <Analytics />, calendar: () => <Calendar />, academics: () => <Academics />, habits: () => <P.Habits />,
+  health: () => <P.Health />, home: () => <P.Home />, braindump: () => <><h1>Brain Dump</h1><Avatar mood="thinking" /><BrainDump /></>,
+  reminders: () => <Reminders />, reset: () => <P.Reset />, achievements: () => <P.Achievements />, settings: () => <Settings />,
+};
 
 export default function App() {
   const [page, setPage] = useState(route);
-  const [collapsed, setCollapsed] = useState(false);
-  const [more, setMore] = useState(false);
+  const [open, setOpen] = useState(() => window.innerWidth > 760);
 
   useEffect(() => {
-    const onChange = () => { setPage(route()); setMore(false); window.scrollTo(0, 0); };
+    const onChange = () => { setPage(route()); if (window.innerWidth <= 760) setOpen(false); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
-
-  const current = NAV.find((n) => n.id === page) ?? NAV[0];
-  const link = (n: (typeof NAV)[number]) => (
-    <a key={n.id} href={`#${n.id}`} title={n.label} aria-current={n.id === current.id ? 'page' : undefined}>{n.label}</a>
-  );
+  const id = PAGES[page] ? page : 'today';
 
   return (
-    <div className={collapsed ? 'app collapsed' : 'app'}>
+    <div className={open ? 'app open' : 'app'}>
       <aside>
-        <button onClick={() => setCollapsed(!collapsed)} aria-expanded={!collapsed}>{collapsed ? 'Open' : 'Hide menu'}</button>
-        {!collapsed && <nav><strong>Life Central</strong>{NAV.map(link)}</nav>}
+        <button className="toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">☰</button>
+        <a className="brand" href="#today"><b>LC</b><span>Life Central</span></a>
+        <nav>{NAV.map((n) => (
+          <a key={n.id} href={`#${n.id}`} title={n.label} className={n.low ? 'low' : ''} aria-current={n.id === id ? 'page' : undefined}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg><span>{n.label}</span>
+          </a>))}</nav>
       </aside>
-      <main>
-        {current.id === 'today' ? <Analytics />
-          : current.id === 'academics' ? <Academics />
-          : current.id === 'calendar' ? <Calendar />
-          : current.id === 'habits' ? <P.Habits />
-          : current.id === 'health' ? <P.Health />
-          : current.id === 'home' ? <P.Home />
-          : current.id === 'reset' ? <P.Reset />
-          : current.id === 'achievements' ? <P.Achievements />
-          : current.id === 'companion' ? <Companion />
-          : current.id === 'reminders' ? <Reminders />
-          : current.id === 'settings' ? <Settings />
-          : current.id === 'braindump' ? <><h1>Brain Dump</h1><BrainDump /></>
-          : <><h1>{current.label}</h1><p>This section isn’t built yet. It’s planned for Phase {current.phase}.</p></>}
-      </main>
-      <nav className="bottom">
-        {more && <div className="sheet">{NAV.filter((n) => !MOBILE.includes(n.id)).map(link)}</div>}
-        {NAV.filter((n) => MOBILE.includes(n.id)).map((n) => link(n))}
-        <button onClick={() => setMore(!more)} aria-expanded={more}>More</button>
-      </nav>
+      <Celebration />
+      <main key={id}>{PAGES[id]()}</main>
     </div>
   );
 }
