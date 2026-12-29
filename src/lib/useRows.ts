@@ -11,11 +11,16 @@ export function useRows<T>(table: string) {
     else setRows(data as T[]);
     setLoading(false);
   }, [table]);
-  useEffect(() => { load(); }, [load]);
+  // Every list and calendar showing this table refreshes after a change.
+  useEffect(() => {
+    load();
+    window.addEventListener(`changed:${table}`, load);
+    return () => window.removeEventListener(`changed:${table}`, load);
+  }, [load, table]);
   const run = async (action: PromiseLike<{ error: unknown }>) => {
     const { error } = await action;
     setError(error ? 'That didn’t save. Please try again.' : '');
-    if (!error) await load();
+    if (!error) window.dispatchEvent(new Event(`changed:${table}`));
     return !error;
   };
   return { rows, error, loading, run };
