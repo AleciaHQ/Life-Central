@@ -27,8 +27,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const userId = session?.user.id;
   useEffect(() => {
     if (!userId) { applyTheme('system'); return; }
-    supabase.from('profiles').select('theme').eq('id', userId).maybeSingle()
-      .then(({ data }) => applyTheme(data?.theme ?? 'system'));
+    supabase.from('profiles').select('theme, palette, font').eq('id', userId).maybeSingle()
+      .then(({ data }) => applyTheme(data?.theme ?? 'system', data?.palette, data?.font));
   }, [userId]);
 
   if (session === undefined) return <p className="auth">Loading</p>;
