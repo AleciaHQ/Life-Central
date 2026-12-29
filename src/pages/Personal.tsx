@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Bars, Water, WaterWeek } from '../components/Trackers';
 import { celebrate } from '../components/Avatar';
 import { Emoji } from '../components/Emoji';
+import { Meals } from '../components/Meals';
 import { Records } from '../components/Records';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
@@ -109,6 +110,7 @@ export function Habits() {
 export const Health = () => (
   <>
     <h1>Health</h1>
+    <Meals />
     <Water />
     <Records table="fitness_logs" title="Activity log" summary={(rows) => {
       const days = [6, 5, 4, 3, 2, 1, 0].map((n) => back(todayISO(), n));
@@ -122,7 +124,7 @@ export const Health = () => (
 export const Home = () => (
   <>
     <h1>To-do</h1>
-    <Records table="home_items" title="Tasks, shopping and errands" fields={[['title', 'Item', 'text', true], ['kind', 'Type', ['Task', 'Shopping', 'Maintenance', 'Errand', 'Project']], ['due_date', 'Date', 'date'], ['status', 'Status', ['To do', 'In progress', 'Done']]]} />
+    <Records table="home_items" title="Tasks, shopping and errands" fields={[['title', 'Item', 'text', true], ['kind', 'Type', ['Task', 'Shopping', 'Maintenance', 'Errand', 'Project']], ['due_date', 'Date', 'date'], ['due_time', 'Time (empty means all day)', 'time'], ['status', 'Status', ['To do', 'In progress', 'Done']]]} />
   </>
 );
 

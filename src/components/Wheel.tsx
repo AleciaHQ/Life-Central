@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { greeting } from '../lib/date';
 
-const SPOKES = [['today', 'Home', 'Dashboard'], ['calendar', 'Calendar', 'Month'], ['academics', 'School', 'Classes'], ['habits', 'Habits', 'Daily'], ['books', 'Books', 'Reading'], ['health', 'Health', 'Wellbeing'], ['home', 'To-do', 'Errands'], ['braindump', 'Notes', 'Thoughts'], ['reminders', 'Remind', 'Alerts'], ['reset', 'Reset', 'Weekly'], ['achievements', 'Wins', 'Milestones'], ['settings', 'You', 'Settings']];
+const SPOKES = [['today', 'Home', 'Dashboard'], ['calendar', 'Calendar', 'Month'], ['academics', 'School', 'Classes'], ['habits', 'Habits', 'Daily'], ['page', 'My Page', 'Hourly'], ['books', 'Books', 'Reading'], ['health', 'Health', 'Wellbeing'], ['home', 'To-do', 'Errands'], ['braindump', 'Notes', 'Thoughts'], ['reminders', 'Remind', 'Alerts'], ['reset', 'Reset', 'Weekly'], ['achievements', 'Wins', 'Milestones'], ['settings', 'You', 'Settings']];
 const point = (deg: number, r: number) => [200 + r * Math.sin(deg * Math.PI / 180), 200 - r * Math.cos(deg * Math.PI / 180)];
 
 export function Wheel({ page }: { page: string }) {
@@ -29,8 +29,8 @@ export function Wheel({ page }: { page: string }) {
             <svg viewBox="0 0 400 400">
               <circle className="rim" cx="200" cy="200" r="198" />
               {SPOKES.map(([id, label, sub], i) => {
-                const a = i * 30 - 14.4, b = i * 30 + 14.4;
-                const [x, y] = point(i * 30, 138);
+                const step = 360 / SPOKES.length, a = i * step - step * 0.48, b = i * step + step * 0.48;
+                const [x, y] = point(i * step, 138);
                 return (
                   <a key={id} href={`#${id}`} className={id === page ? 'on' : ''} onClick={() => setOpen(false)}>
                     <path d={`M${point(a, 192)} A192 192 0 0 1 ${point(b, 192)} L${point(b, 80)} A80 80 0 0 0 ${point(a, 80)} Z`} />
@@ -44,7 +44,7 @@ export function Wheel({ page }: { page: string }) {
               <text x="200" y="220" className="year">2027</text>
             </svg>
             <p className="muted">Tap a part of your year</p>
-            <a className="open" href="#today" onClick={() => setOpen(false)}>Open today →</a>
+            <a className="wheelopen" href="#today" onClick={() => setOpen(false)}>Open today →</a>
           </div>
         </div>
       )}

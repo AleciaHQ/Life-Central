@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { Mic } from './Mic';
 import { useRows } from '../lib/useRows';
 
 type Note = { id: string; content: string; created_at: string; focus: number | null };
@@ -25,6 +26,7 @@ export function BrainDump(_props: { limit?: number }) {
       <section>
         <form className="capture" onSubmit={(e) => { e.preventDefault(); add(); }}>
           <input aria-label="New thought" placeholder="What’s on your mind?" maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} />
+          <Mic onText={(t) => setText((v) => `${v} ${t}`.trim())} />
           <button className="go" aria-label="Pin this thought" disabled={!text.trim()}>›</button>
         </form>
         {notes.error && <p role="alert">{notes.error}</p>}

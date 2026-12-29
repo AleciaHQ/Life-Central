@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Bunny } from './Bunny';
 
 export const celebrate = (message = 'You did it!') => window.dispatchEvent(new CustomEvent('celebrate', { detail: message }));
 
@@ -60,7 +61,7 @@ export function Celebration() {
   if (!show.at) return null;
   return (
     <div className="party" role="status" onClick={() => setShow({ at: 0, message: '' })}>
-      <div className="cheer">Congratulations!<br /><small>{show.message}</small></div>
+      <div className="cheer"><Bunny happy size={110} /><br />Congratulations!<br /><small>{show.message}</small></div>
       <canvas ref={canvas} />
     </div>
   );

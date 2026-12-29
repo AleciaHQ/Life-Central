@@ -1,5 +1,6 @@
 import { CalendarView, ClassForm } from '../components/Events';
 import { Planner } from '../components/Planner';
+import { ModuleCards, Tracks } from '../components/Study';
 import { Records, type Row } from '../components/Records';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
@@ -35,6 +36,8 @@ export function Academics() {
     <>
       <h1>School</h1>
       <MySchool />
+      <ModuleCards />
+      <Tracks />
       <CalendarView />
       <ClassForm />
       <Planner />
@@ -45,7 +48,7 @@ export function Academics() {
   );
 }
 function Modules({ summary }: { summary: (r: Row[]) => JSX.Element }) {
-  return <Records table="modules" title="Modules" summary={summary} fields={[['name', 'Module name', 'text', true], ['code', 'Code', 'text'], ['credits', 'Credits', 'number'], ['semester', 'Semester', 'text'], ['lecturer', 'Lecturer', 'text'], ['grade', 'Grade', 'text'], ['notes', 'Notes', 'text']]} />;
+  return <Records table="modules" title="Modules" summary={summary} fields={[['name', 'Module name', 'text', true], ['code', 'Code', 'text'], ['credits', 'Credits', 'number'], ['semester', 'Semester', 'text'], ['class_time', 'Class time (e.g. Sat 9am)', 'text'], ['lecturer', 'Lecturer', 'text'], ['grade', 'Grade', 'text'], ['notes', 'Notes', 'text']]} />;
 }
 
 function MySchool() {

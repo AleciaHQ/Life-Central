@@ -26,5 +26,5 @@ export function useRows<T>(table: string) {
   return { rows, error, loading, run };
 }
 export type Goal = { id: string; title: string; category: string | null; deadline: string | null; completed_at: string | null; notes: string | null };
-export type Task = { id: string; goal_id: string | null; title: string; priority: number; due_date: string | null; completed_at: string | null };
+export type Task = { id: string; goal_id: string | null; title: string; priority: number; due_date: string | null; due_time: string | null; completed_at: string | null };
 export type Slot = { id: string; title: string; weekday: number; start_time: string; end_time: string; location: string | null };

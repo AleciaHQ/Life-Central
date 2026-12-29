@@ -9,12 +9,13 @@ import * as P from './pages/Personal';
 import { Celebration } from './components/Avatar';
 import { Books } from './pages/Books';
 import { Wheel } from './components/Wheel';
+import { DayPage } from './pages/DayPage';
 import { NAV } from './lib/nav';
 
 const route = () => window.location.hash.slice(1) || 'today';
 const PAGES: Record<string, () => JSX.Element> = {
   today: () => <Analytics />, calendar: () => <Calendar />, academics: () => <Academics />, habits: () => <P.Habits />,
-  books: () => <Books />, health: () => <P.Health />, home: () => <P.Home />, braindump: () => <><h1>Brain Dump</h1><BrainDump {...{}} /></>,
+  page: () => <DayPage />, books: () => <Books />, health: () => <P.Health />, home: () => <P.Home />, braindump: () => <><h1>Brain Dump</h1><BrainDump {...{}} /></>,
   reminders: () => <Reminders />, reset: () => <P.Reset />, achievements: () => <P.Achievements />, settings: () => <Settings />,
 };
 

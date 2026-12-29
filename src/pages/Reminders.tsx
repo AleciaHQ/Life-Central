@@ -30,7 +30,7 @@ export function Reminders() {
     const at = `${f.date}T${f.time}:00-05:00`;
     const ok = f.kind === 'Reminder'
       ? await reminders.run(supabase.from('reminders').insert({ title: title.slice(0, 200), remind_at: at }))
-      : await todos.run(supabase.from('home_items').insert({ title, kind: 'Task', due_date: f.date }));
+      : await todos.run(supabase.from('home_items').insert({ title, kind: 'Task', due_date: f.date, due_time: f.time }));
     if (!ok) return setBusy(false);
     setResult({ title, at });
     setBusy(false);

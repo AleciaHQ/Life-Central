@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
 import { todayISO, isWeekend, hour } from '../lib/date';
 import { useEvents } from './Events';
+import { Mic } from './Mic';
 import { Emoji } from './Emoji';
 import { celebrate } from './Avatar';
 
@@ -25,6 +26,7 @@ export function QuickAdd() {
   return (
     <form className="row quick" onSubmit={add}>
       <input aria-label="Quick add" placeholder="＋ Add anything…" value={text} onChange={(e) => setText(e.target.value)} />
+      <Mic onText={(t) => setText((v) => `${v} ${t}`.trim())} />
       <select aria-label="Add as" value={kind} onChange={(e) => setKind(e.target.value)}><option>Task</option><option>Shopping</option><option>Note</option></select>
       <button className="primary">Add</button>
       {(tasks.error || home.error || notes.error) && <p role="alert">That didn’t save. Please try again.</p>}

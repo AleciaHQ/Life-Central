@@ -12,13 +12,13 @@ type Event = { date: string; kind: string; title: string };
 export function useEvents(dates: string[]): Event[] {
   const src = (t: string) => useRows<any>(t).rows;
   const tasks = src('tasks'), work = src('assessments'), home = src('home_items'), rem = src('reminders'), fit = src('fitness_logs'), wins = src('achievements'), study = src('study_sessions'), reviews = src('weekly_reviews'), classes = src('timetable_entries'), profile = src('profiles');
-  const e = (date: string | null, kind: string, title: string) => ({ date: date ?? '', kind, title });
+  const e = (date: string | null, kind: string, title: string, time?: string | null) => ({ date: date ?? '', kind, title: time ? `${time.slice(0, 5)} ${title}` : title });
   const x = profile[0]?.extras ?? {};
   const all = [
-    ...tasks.map((r) => e(r.due_date, 'Task', r.title)),
+    ...tasks.map((r) => e(r.due_date, 'Task', r.title, r.due_time)),
     ...work.map((r) => e(r.due_date, r.kind, `${r.due_time ? r.due_time.slice(0, 5) + ' ' : ''}${r.title}`)),
-    ...home.map((r) => e(r.due_date, 'To-do', r.title)),
-    ...rem.map((r) => e(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica' }).format(new Date(r.remind_at)), 'Reminder', r.title)),
+    ...home.map((r) => e(r.due_date, 'To-do', r.title, r.due_time)),
+    ...rem.map((r) => e(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica' }).format(new Date(r.remind_at)), 'Reminder', r.title, new Date(r.remind_at).toLocaleTimeString('en-GB', { timeZone: 'America/Jamaica' }))),
     ...fit.map((r) => e(r.log_date, 'Health', r.activity)),
     ...wins.map((r) => e(r.achieved_on, 'Achievement', r.title)),
     ...study.map((r) => e(r.session_date, 'Study session', `${r.start_time.slice(0, 5)} ${r.title}`)),
@@ -26,10 +26,21 @@ export function useEvents(dates: string[]): Event[] {
     e(x.countdown, 'Countdown', x.label || 'Countdown'),
     ...dates.flatMap((d) => classes.filter((c) => c.weekday === weekdayOf(d)).sort((a, b) => a.start_time.localeCompare(b.start_time)).map((c) => e(d, 'Class', `${c.start_time.slice(0, 5)} ${c.title}`))),
   ];
-  return all.filter((v) => dates.includes(v.date));
+  // All-day entries first, then by time.
+  const clock = (t: string) => (/^\d\d:\d\d /.test(t) ? t.slice(0, 5) : '');
+  return all.filter((v) => dates.includes(v.date)).sort((a, b) => clock(a.title).localeCompare(clock(b.title)));
 }
 
-export const Chip = ({ ev }: { ev: Event }) => <p className="chip" style={{ borderColor: COLORS[ev.kind], background: `${COLORS[ev.kind]}1f` }}><small style={{ color: COLORS[ev.kind] }}>{ev.kind}</small>{ev.title}</p>;
+export function Chip({ ev }: { ev: Event }) {
+  const timed = /^\d\d:\d\d /.test(ev.title);
+  const clock = timed ? new Date(`2027-01-01T${ev.title.slice(0, 5)}:00Z`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }) : 'All day';
+  return (
+    <div className="agenda">
+      <time>{clock}</time>
+      <p className="chip" style={{ borderColor: COLORS[ev.kind], background: `${COLORS[ev.kind]}1f` }}><small style={{ color: COLORS[ev.kind] }}>{ev.kind}</small>{timed ? ev.title.slice(6) : ev.title}</p>
+    </div>
+  );
+}
 
 export function CalendarView() {
   const [view, setView] = useState('Month');

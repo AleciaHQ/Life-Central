@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
 import { todayISO } from '../lib/date';
+import { Bunny, OUTFITS, useOutfit } from '../components/Bunny';
 import { celebrate } from '../components/Avatar';
 
 type Book = { id: string; title: string; author: string | null; category: string; shelf: string; total_pages: number | null; page: number | null; colour: string; cover_url: string | null; book_url: string | null; rating: number; favourite: boolean; quotes: string[]; finished_at: string | null };
@@ -43,6 +44,7 @@ export function Books() {
   return (
     <>
       <h1>My <em>books</em></h1>
+      <Buddy />
       <Goal done={books.rows.filter((b) => b.finished_at?.startsWith(todayISO().slice(0, 4))).length} />
       <section>
         <h2>My finished <em>pile</em></h2>
@@ -141,4 +143,12 @@ function Goal({ done }: { done: number }) {
       {error && <p role="alert">{error}</p>}
     </section>
   );
+}
+
+function Buddy() {
+  const { done, wear } = useOutfit();
+  // Hops whenever another book joins the pile during this visit.
+  const [start, setStart] = useState<number | null>(null);
+  useEffect(() => { if (start === null && done) setStart(done); }, [done, start]);
+  return <div className="center"><Bunny wear={wear} happy={start !== null && done > start} /><p className="muted">{done < OUTFITS.length ? 'Finish a book to unlock a new outfit.' : 'Every outfit unlocked!'}</p></div>;
 }

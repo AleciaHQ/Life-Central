@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
 import { QuickAdd, DayStrip, Wellbeing, Shelf, WeekYou, nudge } from '../components/Today';
-import { Countdown } from '../components/Countdown';
+import { HomeTop } from '../components/HomeTop';
 import { Report } from '../components/Report';
 import { Mood, HabitCards, Due, Side } from '../components/Dash';
 import { todayISO, weekdayOf, greeting, today } from '../lib/date';
@@ -49,16 +49,16 @@ export function Analytics() {
         </a>
         <QuickAdd />
       </div>
+      <HomeTop verse={text} reference={ref} />
       <DayStrip />
       <Wellbeing />
       <div className="duo"><Mood /><HabitCards /></div>
       <div className="duo">
-      <section className="hero"><h2>{ref} (KJV)</h2><blockquote>{text}</blockquote><h3>Background</h3><p>{context}</p><h3>What it means</h3><p>{meaning}</p><h3>Try this today</h3><p>{step}</p></section>
+      <section className="hero"><h2>About today’s verse</h2><h3>Background</h3><p>{context}</p><h3>What it means</h3><p>{meaning}</p><h3>Try this today</h3><p>{step}</p></section>
       <Due />
       </div>
       {late > 0 && <section><p>{`${late} overdue ${late === 1 ? 'task is' : 'tasks are'} waiting. Start with just one.`}</p></section>}
       <div className="duo"><Shelf /><WeekYou /></div>
-      <Countdown />
       <section>
         <h2>Your activity</h2>
         <div className="row">{Object.keys(RANGES).map((r) => <button key={r} aria-pressed={r === range} onClick={() => setRange(r as keyof typeof RANGES)}>{r}</button>)}</div>
