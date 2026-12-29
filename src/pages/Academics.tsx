@@ -1,3 +1,5 @@
+import { CalendarView, ClassForm } from '../components/Events';
+import { Planner } from '../components/Planner';
 import { Records, type Row } from '../components/Records';
 import { useState } from 'react';
 import { useRows } from '../lib/useRows';
@@ -30,7 +32,10 @@ export function Academics() {
   };
   return (
     <>
-      <h1>Academics</h1>
+      <h1>School</h1>
+      <CalendarView />
+      <ClassForm />
+      <Planner />
       <Records table="grade_scale" title="Grading scale (enter your university’s)" fields={[['letter', 'Grade', 'text', true], ['points', 'Points', 'number', true]]} />
       <Modules key={version} summary={summary} />
       <Records table="assessments" title="Assignments and exams" fields={[['title', 'Title', 'text', true], ['kind', 'Type', ['Assignment', 'Exam']], ['module', 'Module', 'text'], ['due_date', 'Date', 'date'], ['due_time', 'Time', 'time'], ['status', 'Status', ['Not started', 'In progress', 'Submitted', 'Done']], ['result', 'Result', 'text']]} />

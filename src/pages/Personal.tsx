@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Avatar } from '../components/Avatar';
 import { Records } from '../components/Records';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
@@ -80,7 +81,8 @@ export const Health = () => (
 
 export const Home = () => (
   <>
-    <h1>Home</h1>
+    <h1>To-do</h1>
+    <Avatar mood="encouraging" say="One thing at a time." />
     <Records table="home_items" title="Tasks, shopping and errands" fields={[['title', 'Item', 'text', true], ['kind', 'Type', ['Task', 'Shopping', 'Maintenance', 'Errand', 'Project']], ['due_date', 'Date', 'date'], ['status', 'Status', ['To do', 'In progress', 'Done']]]} />
   </>
 );
@@ -88,6 +90,7 @@ export const Home = () => (
 export const Reset = () => (
   <>
     <h1>Weekly Reset</h1>
+    <Avatar mood="calm" />
     <p className="muted">A Sunday check-in. Answer what you want and skip the rest.</p>
     <Records table="weekly_reviews" title="Reviews" fields={[['week_of', 'Week of', 'date', true], ['accomplished', 'What did I accomplish?', 'text'], ['unfinished', 'What did I not complete?', 'text'], ['learned', 'What did I learn?', 'text'], ['challenged', 'What challenged me?', 'text'], ['attention', 'What needs more attention?', 'text'], ['grateful', 'What am I grateful for?', 'text'], ['priorities', 'Priorities for next week', 'text']]} />
     <p><a href="#calendar">Plan the weekend in Calendar</a></p>
