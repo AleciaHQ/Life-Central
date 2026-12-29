@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { greeting } from '../lib/date';
 
-const SPOKES = [['today', 'Home', 'Dashboard'], ['calendar', 'Calendar', 'Month'], ['academics', 'School', 'Classes'], ['habits', 'Habits', 'Daily'], ['books', 'Books', 'Reading'], ['health', 'Health', 'Wellbeing'], ['home', 'To-do', 'Errands'], ['braindump', 'Notes', 'Thoughts'], ['reminders', 'Alerts', 'Emails'], ['reset', 'Reset', 'Weekly'], ['achievements', 'Wins', 'Milestones'], ['settings', 'You', 'Settings']];
+const SPOKES = [['today', 'Home', 'Dashboard'], ['calendar', 'Calendar', 'Month'], ['academics', 'School', 'Classes'], ['habits', 'Habits', 'Daily'], ['books', 'Books', 'Reading'], ['health', 'Health', 'Wellbeing'], ['home', 'To-do', 'Errands'], ['braindump', 'Notes', 'Thoughts'], ['reminders', 'Remind', 'Lever'], ['reset', 'Reset', 'Weekly'], ['achievements', 'Wins', 'Milestones'], ['settings', 'You', 'Settings']];
 const point = (deg: number, r: number) => [200 + r * Math.sin(deg * Math.PI / 180), 200 - r * Math.cos(deg * Math.PI / 180)];
 
 export function Wheel({ page }: { page: string }) {
@@ -20,7 +20,7 @@ export function Wheel({ page }: { page: string }) {
   }, []);
   return (
     <>
-      <button className="fab" aria-label="Life wheel" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '✕' : '☸'}</button>
+      <button className="fab" aria-label="Life wheel" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '✕' : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /></svg>}</button>
       {open && (
         <div className="wheel" role="dialog" aria-label="Life wheel">
           <div>

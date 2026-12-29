@@ -103,7 +103,7 @@ export function Settings() {
           ['Health', ['Log an activity, date and minutes. The chart shows the last 7 days.', 'Weight is optional.']],
           ['To-do', ['Add errands, shopping or maintenance.', 'Press Edit and set the status to Done when finished.']],
           ['Brain Dump', ['Type a thought and press Save thought.', 'Tap a note’s text to change it. It saves when you tap outside the note.']],
-          ['Reminders', ['Tick the emails you want, choose a time and press Save.', 'For a one-off reminder, give it a title, date and time. Emails go out on the hour.']],
+          ['Reminders', ['Type what to remember and choose a date and time.', 'Pull the lever to save it.', 'Tap Google Calendar or Apple Calendar and save the event so your phone alerts you.']],
           ['Weekly Reset and Achievements', ['On Sunday, pick the date and answer any questions you like.', 'Add an achievement to see your totals and a chart by area.']],
           ['Settings', ['Changes to colours, fonts, text size and background preview straight away.', 'Press Save settings to keep them.', 'Export backup downloads your entries. Erase removes them permanently.']],
         ].map(([t, steps]) => <details key={t as string}><summary>{t}</summary><ol>{(steps as string[]).map((d) => <li key={d}>{d}</li>)}</ol></details>)}
@@ -117,7 +117,7 @@ export function Settings() {
       {message && <p role="status">{message}</p>}
       <section>
         <h2>Reminders</h2>
-        <a href="#reminders">Choose emails and reminders</a>
+        <a href="#reminders">Set a reminder</a>
       </section>
       <section>
         <h2>Backup and data</h2>
@@ -125,7 +125,7 @@ export function Settings() {
       </section>
       <section className="know">
         <h2>Good <em>to know</em></h2>
-        {[['Your phone and computer stay in step.', 'Log in with the same account. Refresh to see changes made on the other device.'], ['Calendar entries are added by you.', 'Life Central does not connect to Google or Apple calendars.'], ['Reminders arrive by email.', 'There are no lock-screen alerts.'], ['Add to Home Screen.', 'On iPhone, open the site in Safari, tap Share, then Add to Home Screen. On Android, use the Chrome menu.'], ['Book covers need a picture link.', 'A link to a web page or PDF will not show as a cover.']].map(([t, d]) => <p key={t}><b>{t}</b> {d}</p>)}
+        {[['Your phone and computer stay in step.', 'Log in with the same account. Refresh to see changes made on the other device.'], ['Calendar entries are added by you.', 'Life Central does not connect to Google or Apple calendars.'], ['Phone alerts come from your calendar.', 'Add a reminder to Google or Apple Calendar to be notified. Deleting it here does not delete it there.'], ['Add to Home Screen.', 'On iPhone, open the site in Safari, tap Share, then Add to Home Screen. On Android, use the Chrome menu.'], ['Book covers need a picture link.', 'A link to a web page or PDF will not show as a cover.']].map(([t, d]) => <p key={t}><b>{t}</b> {d}</p>)}
       </section>
       <button onClick={() => supabase.auth.signOut()}>Log out</button>
     </>
