@@ -3,6 +3,7 @@ export const NAV = [
   { id: 'calendar', label: 'Calendar', icon: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4' },
   { id: 'academics', label: 'School', icon: 'M2 9l10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6' },
   { id: 'habits', label: 'Habits', icon: 'M20 12a8 8 0 11-4-7M8 11l4 4 9-10' },
+  { id: 'books', label: 'Books', icon: 'M4 5c3-2 6-1 8 1 2-2 5-3 8-1v14c-3-2-6-1-8 1-2-2-5-3-8-1zM12 6v14' },
   { id: 'health', label: 'Health', icon: 'M12 20S3 15 3 9a4.5 4.5 0 019-1 4.5 4.5 0 019 1c0 6-9 11-9 11z' },
   { id: 'home', label: 'To-do', icon: 'M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2' },
   { id: 'braindump', label: 'Brain Dump', icon: 'M5 3h14v12l-6 6H5zM13 21v-6h6M8 8h8M8 12h5' },

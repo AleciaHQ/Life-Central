@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
 import { todayISO, weekdayOf } from '../lib/date';
-import { Avatar, celebrate } from './Avatar';
+import { celebrate } from './Avatar';
 import { useEvents, Chip } from './Events';
 import { Tasks } from './Tasks';
 
@@ -105,7 +105,7 @@ export function Side() {
   const list = events.filter((e) => e.date === day);
   return (
     <aside className="side">
-      <section className="card nudge"><Avatar mood="encouraging" /><a className="pill" href="#braindump">Check in with my thoughts</a></section>
+      <section className="card nudge"><p>🌷 Take a breath. What is on your mind?</p><a className="pill" href="#braindump">Check in with my thoughts</a></section>
       <section className="card">
         <div className="row between"><h2>Calendar</h2><a href="#calendar">Open</a></div>
         <div className="row between"><button onClick={() => move(-1)} aria-label="Previous month">‹</button><b>{new Date(day).toLocaleDateString('en-JM', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</b><button onClick={() => move(1)} aria-label="Next month">›</button></div>

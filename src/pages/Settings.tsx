@@ -6,7 +6,7 @@ const PALETTES = [['plum', 'Plum night', '#3a0f22', '#ff8fab'], ['mint', 'Mint',
 const MODES = [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
 const FONTS = [['system', 'iPhone'], ['poppins', 'Poppins'], ['book', 'Book Antiqua'], ['arial', 'Arial']];
 const BACKGROUNDS = [['tint', 'Tinted'], ['cream', 'Cream'], ['white', 'White']];
-const TABLES = ['habit_logs', 'habits', 'tasks', 'goals', 'brain_dump_entries', 'timetable_entries', 'study_sessions', 'modules', 'assessments', 'grade_scale', 'money', 'budgets', 'savings', 'debts', 'bills', 'fitness_logs', 'home_items', 'weekly_reviews', 'achievements', 'reminders'];
+const TABLES = ['habit_logs', 'habits', 'tasks', 'goals', 'brain_dump_entries', 'timetable_entries', 'study_sessions', 'modules', 'assessments', 'grade_scale', 'money', 'budgets', 'savings', 'debts', 'bills', 'fitness_logs', 'home_items', 'weekly_reviews', 'achievements', 'reminders', 'books', 'day_stats', 'pantry', 'mood_logs', 'water_logs'];
 const START = { display_name: '', theme: 'system', palette: 'olive', font: 'system', extras: {} as Record<string, string> };
 
 export function Settings() {
@@ -74,7 +74,7 @@ export function Settings() {
 
   return (
     <>
-      <div className="hero center"><h1>Settings &amp; you</h1><p>Make Life Central yours.</p></div>
+      <div className="hero center"><h1>Settings &amp; <em>you</em></h1><p>Make Life Central yours.</p></div>
       <section>
         <h2>About you</h2>
         <label>Your name<input value={s.display_name} maxLength={60} onChange={(e) => setS({ ...s, display_name: e.target.value })} /></label>
@@ -122,6 +122,10 @@ export function Settings() {
       <section>
         <h2>Backup and data</h2>
         <div className="row"><button disabled={busy} onClick={backup}>Export backup</button><button disabled={busy} onClick={erase}>Erase my entries</button></div>
+      </section>
+      <section className="know">
+        <h2>Good <em>to know</em></h2>
+        {[['Your phone and computer stay in step.', 'Log in with the same account. Refresh to see changes made on the other device.'], ['Calendar entries are added by you.', 'Life Central does not connect to Google or Apple calendars.'], ['Reminders arrive by email.', 'There are no lock-screen alerts.'], ['Add to Home Screen.', 'On iPhone, open the site in Safari, tap Share, then Add to Home Screen. On Android, use the Chrome menu.'], ['Book covers need a picture link.', 'A link to a web page or PDF will not show as a cover.']].map(([t, d]) => <p key={t}><b>{t}</b> {d}</p>)}
       </section>
       <button onClick={() => supabase.auth.signOut()}>Log out</button>
     </>

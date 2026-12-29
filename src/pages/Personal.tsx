@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Bars, Water } from '../components/Trackers';
-import { Avatar, celebrate } from '../components/Avatar';
+import { celebrate } from '../components/Avatar';
 import { Records } from '../components/Records';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
@@ -15,6 +15,7 @@ export function Habits() {
   const habits = useRows<Habit>('habits');
   const logs = useRows<Log>('habit_logs');
   const [name, setName] = useState('');
+  const [icon, setIcon] = useState('🌱');
   const [routine, setRoutine] = useState('Morning');
   const today = todayISO();
   const has = (id: string, day: string) => logs.rows.some((l) => l.habit_id === id && l.log_date === day);
@@ -32,10 +33,10 @@ export function Habits() {
       : supabase.from('habit_logs').delete().eq('habit_id', id).eq('log_date', today));
     if (ok && on) celebrate('Habit complete.');
   };
-  const ideas = ['🏃 Exercise', '📖 Read', '🙏 Pray', '📵 Digital detox', '😴 Sleep on time', '🥗 Eat vegetables', '🧘 Stretch', '📚 Study'].filter((i) => !habits.rows.some((h) => h.name === i));
+  const ideas = ['🏃 Exercise', '📖 Read more', '🙏 Pray', '📵 Digital detox', '😴 Sleep on time', '🥗 Eat vegetables', '🧘 Stretch', '📚 Study'].filter((i) => !habits.rows.some((h) => h.name === i));
   const add = async (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim() && await habits.run(supabase.from('habits').insert({ name: name.trim(), routine }))) setName('');
+    if (name.trim() && await habits.run(supabase.from('habits').insert({ name: `${icon} ${name.trim()}`, routine }))) setName('');
   };
   return (
     <>
@@ -45,6 +46,7 @@ export function Habits() {
         <p>{done(today)} of {habits.rows.length} done today</p>
       </div>
       <Water />
+      <p><a className="pill" href="#books">📚 Open my bookshelf</a></p>
       <section>
         <h2>Suggested habits</h2>
         <div className="row">{ideas.map((i) => <button key={i} onClick={() => habits.run(supabase.from('habits').insert({ name: i, routine }))}>{i}</button>)}</div>
@@ -63,11 +65,20 @@ export function Habits() {
         return list.length > 0 && (
           <section key={r} className={`routine ${r}`}>
             <h2>{r}</h2>
-            <ul>{list.map((h) => (
-              <li key={h.id}>
-                <label className="check"><input type="checkbox" checked={has(h.id, today)} onChange={(e) => toggle(h.id, e.target.checked)} /><span>{h.name}<small className="muted"> {streak(h.id)} day streak</small></span></label>
-                <button onClick={() => window.confirm('Delete this habit and its history?') && habits.run(supabase.from('habits').delete().eq('id', h.id))}>Delete</button>
-              </li>))}</ul>
+            <div className="habits">{list.map((h) => {
+              const on = has(h.id, today);
+              const [first, ...rest] = h.name.split(' ');
+              const emoji = /\p{Extended_Pictographic}/u.test(first) ? first : '🌱';
+              const label = emoji === first ? rest.join(' ') : h.name;
+              return (
+                <div key={h.id}>
+                  <button className={on ? 'emoji on' : 'emoji'} aria-pressed={on} aria-label={label} onClick={() => toggle(h.id, !on)}>{emoji}</button>
+                  <b>{label}</b>
+                  <small className="muted">{on ? 'Done today' : 'Tap when done'} · {streak(h.id)} day streak</small>
+                  <button className="quiet" onClick={() => window.confirm('Delete this habit and its history?') && habits.run(supabase.from('habits').delete().eq('id', h.id))}>Delete</button>
+                </div>
+              );
+            })}</div>
           </section>
         );
       })}
@@ -75,6 +86,7 @@ export function Habits() {
         <h2>New habit</h2>
         <form onSubmit={add}>
           <input aria-label="Habit name" placeholder="e.g. Digital detox" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+          <div className="row">{['🌱', '💧', '📖', '🏃', '🙏', '📵', '😴', '🥗', '🧘', '📚', '🧹', '🎨'].map((i) => <button type="button" key={i} aria-label={`Emoji ${i}`} aria-pressed={icon === i} onClick={() => setIcon(i)}>{i}</button>)}</div>
           <div className="row"><select aria-label="Routine" value={routine} onChange={(e) => setRoutine(e.target.value)}><option>Morning</option><option>Afternoon</option><option>Evening</option></select><button disabled={!name.trim()}>Add habit</button></div>
         </form>
         {(habits.error || logs.error) && <p role="alert">{habits.error || logs.error}</p>}
@@ -99,7 +111,6 @@ export const Health = () => (
 export const Home = () => (
   <>
     <h1>To-do</h1>
-    <Avatar mood="encouraging" say="One thing at a time." />
     <Records table="home_items" title="Tasks, shopping and errands" fields={[['title', 'Item', 'text', true], ['kind', 'Type', ['Task', 'Shopping', 'Maintenance', 'Errand', 'Project']], ['due_date', 'Date', 'date'], ['status', 'Status', ['To do', 'In progress', 'Done']]]} />
   </>
 );
@@ -107,7 +118,6 @@ export const Home = () => (
 export const Reset = () => (
   <>
     <h1>Weekly Reset</h1>
-    <Avatar mood="calm" />
     <p className="muted">A Sunday check-in. Answer what you want and skip the rest.</p>
     <Records table="weekly_reviews" title="Reviews" fields={[['week_of', 'Week of', 'date', true], ['accomplished', 'What did I accomplish?', 'text'], ['unfinished', 'What did I not complete?', 'text'], ['learned', 'What did I learn?', 'text'], ['challenged', 'What challenged me?', 'text'], ['attention', 'What needs more attention?', 'text'], ['grateful', 'What am I grateful for?', 'text'], ['priorities', 'Priorities for next week', 'text']]} />
     <p><a href="#calendar">Plan the weekend in Calendar</a></p>

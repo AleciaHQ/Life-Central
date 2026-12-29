@@ -6,13 +6,14 @@ import { Calendar } from './pages/Calendar';
 import { Reminders } from './pages/Reminders';
 import { Settings } from './pages/Settings';
 import * as P from './pages/Personal';
-import { Avatar, Celebration } from './components/Avatar';
+import { Celebration } from './components/Avatar';
+import { Books } from './pages/Books';
 import { NAV } from './lib/nav';
 
 const route = () => window.location.hash.slice(1) || 'today';
 const PAGES: Record<string, () => JSX.Element> = {
   today: () => <Analytics />, calendar: () => <Calendar />, academics: () => <Academics />, habits: () => <P.Habits />,
-  health: () => <P.Health />, home: () => <P.Home />, braindump: () => <><h1>Brain Dump</h1><Avatar mood="thinking" /><BrainDump /></>,
+  books: () => <Books />, health: () => <P.Health />, home: () => <P.Home />, braindump: () => <><h1>Brain Dump</h1><BrainDump /></>,
   reminders: () => <Reminders />, reset: () => <P.Reset />, achievements: () => <P.Achievements />, settings: () => <Settings />,
 };
 
@@ -38,6 +39,7 @@ export default function App() {
           </a>))}</nav>
       </aside>
       <Celebration />
+      <a className="fab" href="#braindump" aria-label="New thought">＋</a>
       <main key={id}>{PAGES[id]()}</main>
     </div>
   );
