@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { greeting } from '../lib/date';
 
-const SPOKES = [['today', 'Home', 'Dashboard'], ['calendar', 'Calendar', 'Month'], ['academics', 'School', 'Classes'], ['habits', 'Habits', 'Daily'], ['books', 'Books', 'Reading'], ['health', 'Health', 'Wellbeing'], ['home', 'To-do', 'Errands'], ['braindump', 'Notes', 'Thoughts'], ['reminders', 'Remind', 'Lever'], ['reset', 'Reset', 'Weekly'], ['achievements', 'Wins', 'Milestones'], ['settings', 'You', 'Settings']];
+const SPOKES = [['today', 'Home', 'Dashboard'], ['calendar', 'Calendar', 'Month'], ['academics', 'School', 'Classes'], ['habits', 'Habits', 'Daily'], ['books', 'Books', 'Reading'], ['health', 'Health', 'Wellbeing'], ['home', 'To-do', 'Errands'], ['braindump', 'Notes', 'Thoughts'], ['reminders', 'Remind', 'Alerts'], ['reset', 'Reset', 'Weekly'], ['achievements', 'Wins', 'Milestones'], ['settings', 'You', 'Settings']];
 const point = (deg: number, r: number) => [200 + r * Math.sin(deg * Math.PI / 180), 200 - r * Math.cos(deg * Math.PI / 180)];
 
 export function Wheel({ page }: { page: string }) {

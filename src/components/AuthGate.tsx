@@ -51,15 +51,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   return (
     <div className="login"><form className="auth" onSubmit={submit}>
-      <div className="logo" aria-hidden="true"><i /><i /><i /></div>
-      <h1>Life Central</h1>
+      <div className="row between"><span>Life Central</span>
+        <button type="button" className="textlink" onClick={() => go(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Sign up' : 'Log in'}</button></div>
+      <h1>{mode === 'login' ? 'Log in' : mode === 'register' ? 'Sign up' : mode === 'forgot' ? 'Reset' : 'New password'}</h1>
       <p className="muted">Your Life, Organized. Your Goals, in Motion.</p>
-      {mode !== 'reset' && <label>Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>}
-      {mode !== 'forgot' && <label>{mode === 'reset' ? 'New password' : 'Password'}<input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>}
-      <button className="primary" disabled={busy}>{TITLE[mode]}</button>
+      {mode !== 'reset' && <label className="field"><span aria-hidden="true">@</span><input type="email" aria-label="Email" placeholder="E-mail address" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>}
+      {mode !== 'forgot' && <label className="field"><span aria-hidden="true">🔑</span><input type="password" aria-label="Password" placeholder={mode === 'reset' ? 'New password' : 'Password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+        {mode === 'login' && <button type="button" onClick={() => go('forgot')}>I forgot</button>}</label>}
+      <div className="row between"><small>{TITLE[mode]}</small><button className="go" aria-label={TITLE[mode]} disabled={busy}>›</button></div>
       {message && <p role="status">{message}</p>}
-      {mode === 'login' && <><button type="button" onClick={() => go('register')}>Create an account</button><button type="button" onClick={() => go('forgot')}>Forgot password</button></>}
-      {(mode === 'register' || mode === 'forgot') && <button type="button" onClick={() => go('login')}>Back to log in</button>}
     </form></div>
   );
 }

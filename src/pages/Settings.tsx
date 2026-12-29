@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { applyTheme } from '../lib/theme';
 
-const PALETTES = [['plum', 'Plum night', '#3a0f22', '#ff8fab'], ['mint', 'Mint', '#cfe8d6', '#2f6b4f'], ['latte', 'Latte', '#ead9c3', '#8a5a36'], ['olive', 'Olive', '#3d451f', '#f0585d'], ['ocean', 'Sky', '#19a7e8', '#06357a'], ['blossom', 'Rose', '#ffc9e4', '#f2046f'], ['sunshine', 'Autumn', '#ffae3b', '#c0601c'], ['sage', 'Sage', '#8dbb8d', '#4f7a4a'], ['sepia', 'Sepia', '#d2691e', '#7a3f26'], ['lavender', 'Lavender', '#a99be8', '#5a47a8']];
+const PALETTES = [['blush', 'Blush', '#e9b4b4', '#b04a50'], ['plum', 'Plum night', '#3a0f22', '#ff8fab'], ['mint', 'Mint', '#cfe8d6', '#2f6b4f'], ['latte', 'Latte', '#ead9c3', '#8a5a36'], ['olive', 'Olive', '#3d451f', '#f0585d'], ['ocean', 'Sky', '#19a7e8', '#06357a'], ['blossom', 'Rose', '#ffc9e4', '#f2046f'], ['sunshine', 'Autumn', '#ffae3b', '#c0601c'], ['sage', 'Sage', '#8dbb8d', '#4f7a4a'], ['sepia', 'Sepia', '#d2691e', '#7a3f26'], ['lavender', 'Lavender', '#a99be8', '#5a47a8']];
 const MODES = [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
 const FONTS = [['system', 'iPhone'], ['poppins', 'Poppins'], ['book', 'Book Antiqua'], ['arial', 'Arial']];
 const BACKGROUNDS = [['tint', 'Tinted'], ['cream', 'Cream'], ['white', 'White']];
 const TABLES = ['habit_logs', 'habits', 'tasks', 'goals', 'brain_dump_entries', 'timetable_entries', 'study_sessions', 'modules', 'assessments', 'grade_scale', 'money', 'budgets', 'savings', 'debts', 'bills', 'fitness_logs', 'home_items', 'weekly_reviews', 'achievements', 'reminders', 'books', 'day_stats', 'pantry', 'mood_logs', 'water_logs'];
-const START = { display_name: '', theme: 'system', palette: 'olive', font: 'system', extras: {} as Record<string, string> };
+const START = { display_name: '', theme: 'system', palette: 'blush', font: 'poppins', extras: {} as Record<string, string> };
 
 export function Settings() {
   const [s, setS] = useState(START);
@@ -88,6 +88,7 @@ export function Settings() {
         <label>Or pick any accent colour<input type="color" value={s.extras.accent || '#007aff'} onChange={(e) => extra('accent', e.target.value)} /></label>
         <button onClick={() => extra('accent', '')}>Use theme colour</button>
         <h2>Text size</h2>{chips(s.extras.size ?? 'normal', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']], (v) => extra('size', v))}
+        <h2>Glass style</h2>{chips(s.extras.glass ?? 'frosted', [['clear', 'Clear'], ['frosted', 'Frosted'], ['blur', 'Blur']], (v) => extra('glass', v))}
         <h2>Background</h2>{chips(s.extras.background ?? 'tint', BACKGROUNDS, (v) => extra('background', v))}
         <h2>Mode</h2>{chips(s.theme, MODES, (v) => setS({ ...s, theme: v }))}
         <h2>Font</h2>{chips(s.font, FONTS, (v) => setS({ ...s, font: v }))}
@@ -103,7 +104,7 @@ export function Settings() {
           ['Health', ['Log an activity, date and minutes. The chart shows the last 7 days.', 'Weight is optional.']],
           ['To-do', ['Add errands, shopping or maintenance.', 'Press Edit and set the status to Done when finished.']],
           ['Brain Dump', ['Type a thought and press Save thought.', 'Tap a note’s text to change it. It saves when you tap outside the note.']],
-          ['Reminders', ['Type what to remember and choose a date and time.', 'Pull the lever to save it.', 'Tap Google Calendar or Apple Calendar and save the event so your phone alerts you.']],
+          ['Reminders', ['Type what to remember and choose a date and time.', 'Press Save reminder.', 'Tap Google Calendar or Apple Calendar and save the event so your phone alerts you.']],
           ['Weekly Reset and Achievements', ['On Sunday, pick the date and answer any questions you like.', 'Add an achievement to see your totals and a chart by area.']],
           ['Settings', ['Changes to colours, fonts, text size and background preview straight away.', 'Press Save settings to keep them.', 'Export backup downloads your entries. Erase removes them permanently.']],
         ].map(([t, steps]) => <details key={t as string}><summary>{t}</summary><ol>{(steps as string[]).map((d) => <li key={d}>{d}</li>)}</ol></details>)}

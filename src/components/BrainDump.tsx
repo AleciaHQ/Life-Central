@@ -1,54 +1,60 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { useRows } from '../lib/useRows';
 
-type Thought = { id: string; content: string; created_at: string };
-const OLD = 'lc-braindump';
-const oldItems = (): { text: string; at: string }[] => {
-  try { return JSON.parse(localStorage.getItem(OLD) ?? '[]'); } catch { return []; }
-};
+type Note = { id: string; content: string; created_at: string; focus: number | null };
 
-export function BrainDump({ limit }: { limit?: number }) {
-  const [items, setItems] = useState<Thought[]>([]);
+export function BrainDump(_props: { limit?: number }) {
+  const notes = useRows<Note>('brain_dump_entries');
   const [text, setText] = useState('');
-  const [error, setError] = useState('');
-  const [local, setLocal] = useState(oldItems);
-  const [busy, setBusy] = useState(false);
-
-  const load = async () => {
-    const { data, error } = await supabase.from('brain_dump_entries').select('id, content, created_at').order('created_at', { ascending: false });
-    if (error) setError('Could not load your thoughts. Check your connection.');
-    else setItems(data);
-  };
-  useEffect(() => { load(); }, []);
-
-  const run = async (action: PromiseLike<{ error: unknown }>) => {
-    setBusy(true);
-    const { error } = await action;
-    setBusy(false);
-    setError(error ? 'That didn’t save. Please try again.' : '');
-    if (!error) await load();
-    return !error;
-  };
+  const focus = notes.rows.filter((n) => n.focus).sort((a, b) => a.focus! - b.focus!);
+  const parked = notes.rows.filter((n) => !n.focus).reverse();
+  const order = (ids: string[]) => notes.run(supabase.rpc('set_focus', { ids }));
+  const ids = focus.map((n) => n.id);
+  const swap = (i: number, j: number) => { const next = [...ids]; [next[i], next[j]] = [next[j], next[i]]; order(next); };
   const add = async () => {
-    if (await run(supabase.from('brain_dump_entries').insert({ content: text.trim() }))) setText('');
+    if (text.trim() && await notes.run(supabase.from('brain_dump_entries').insert({ content: text.trim() }))) setText('');
   };
-  const move = async () => {
-    const rows = local.map((t) => ({ content: t.text.slice(0, 5000), created_at: t.at }));
-    if (await run(supabase.from('brain_dump_entries').insert(rows))) { localStorage.removeItem(OLD); setLocal([]); }
-  };
+  const body = (n: Note) => (
+    <textarea rows={4} aria-label="Note" maxLength={5000} defaultValue={n.content} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== n.content) notes.run(supabase.from('brain_dump_entries').update({ content: v }).eq('id', n.id)); }} />
+  );
+  const remove = (n: Note) => window.confirm('Delete this note?') && notes.run(supabase.from('brain_dump_entries').delete().eq('id', n.id));
 
   return (
-    <div>
-      <textarea rows={3} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} placeholder="What’s on your mind?" aria-label="New thought" />
-      <button className="primary" onClick={add} disabled={busy || !text.trim()}>Save thought</button>
-      {local.length > 0 && <p><button onClick={move} disabled={busy}>Move {local.length} saved on this device to my account</button></p>}
-      {error && <p role="alert">{error}</p>}
-      {[...new Set(items.slice(0, limit).map((t) => new Date(t.created_at).toLocaleDateString('en-JM', { timeZone: 'America/Jamaica', weekday: 'short', day: 'numeric', month: 'short' })))].map((date) => (
-        <div key={date}>
-          <h2 className="date">{date}</h2>
-          <div className="notes">{items.slice(0, limit).filter((t) => new Date(t.created_at).toLocaleDateString('en-JM', { timeZone: 'America/Jamaica', weekday: 'short', day: 'numeric', month: 'short' }) === date).map((t) => (
-            <article key={t.id}><textarea rows={5} aria-label="Note" maxLength={5000} defaultValue={t.content} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== t.content) run(supabase.from('brain_dump_entries').update({ content: v }).eq('id', t.id)); }} /><button disabled={busy} onClick={() => window.confirm('Delete this thought?') && run(supabase.from('brain_dump_entries').delete().eq('id', t.id))}>Delete</button></article>))}</div>
-        </div>))}
-    </div>
+    <>
+      <section>
+        <form className="capture" onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <input aria-label="New thought" placeholder="What’s on your mind?" maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} />
+          <button className="go" aria-label="Pin this thought" disabled={!text.trim()}>›</button>
+        </form>
+        {notes.error && <p role="alert">{notes.error}</p>}
+      </section>
+      <section>
+        <h2>First 2 hours of focus</h2>
+        <p className="muted">{focus.length} of 3. {focus.length === 3 ? 'That’s plenty. The rest can wait.' : 'Move your most important notes here, in order.'}</p>
+        <ol className="pins">{focus.map((n, i) => (
+          <li key={n.id} className={`pinned tint${i}`}>
+            <b>0{i + 1}</b>{body(n)}
+            <div className="row">
+              <button disabled={i === 0} aria-label="Move earlier" onClick={() => swap(i, i - 1)}>↑</button>
+              <button disabled={i === focus.length - 1} aria-label="Move later" onClick={() => swap(i, i + 1)}>↓</button>
+              <button onClick={() => order(ids.filter((id) => id !== n.id))}>Park</button>
+              <button onClick={() => remove(n)}>Delete</button>
+            </div>
+          </li>))}</ol>
+      </section>
+      <section>
+        <h2>Parked thoughts</h2>
+        {!notes.loading && !parked.length && <p className="muted">Nothing parked.</p>}
+        <ul className="pins">{parked.map((n, i) => (
+          <li key={n.id} className={`pinned tint${i % 3}`}>
+            <small>{new Date(n.created_at).toLocaleDateString('en-JM', { timeZone: 'America/Jamaica', day: 'numeric', month: 'short' })}</small>{body(n)}
+            <div className="row">
+              <button disabled={focus.length >= 3} onClick={() => order([...ids, n.id])}>Focus</button>
+              <button onClick={() => remove(n)}>Delete</button>
+            </div>
+          </li>))}</ul>
+      </section>
+    </>
   );
 }

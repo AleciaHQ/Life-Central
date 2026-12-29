@@ -14,7 +14,7 @@ import { NAV } from './lib/nav';
 const route = () => window.location.hash.slice(1) || 'today';
 const PAGES: Record<string, () => JSX.Element> = {
   today: () => <Analytics />, calendar: () => <Calendar />, academics: () => <Academics />, habits: () => <P.Habits />,
-  books: () => <Books />, health: () => <P.Health />, home: () => <P.Home />, braindump: () => <><h1>Brain Dump</h1><BrainDump /></>,
+  books: () => <Books />, health: () => <P.Health />, home: () => <P.Home />, braindump: () => <><h1>Brain Dump</h1><BrainDump {...{}} /></>,
   reminders: () => <Reminders />, reset: () => <P.Reset />, achievements: () => <P.Achievements />, settings: () => <Settings />,
 };
 
@@ -40,6 +40,12 @@ export default function App() {
           </a>))}</nav>
       </aside>
       <Celebration />
+      {open && <div className="scrim" onClick={() => setOpen(false)} />}
+      <nav className="tabs" aria-label="Main">
+        {NAV.filter((n) => ['today', 'calendar', 'braindump', 'habits'].includes(n.id)).map((n) => (
+          <a key={n.id} href={`#${n.id}`} aria-current={n.id === id ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>{n.id === 'braindump' ? 'Notes' : n.label}</a>))}
+        <button onClick={() => setOpen(true)} aria-expanded={open}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>More</button>
+      </nav>
       <Wheel page={id} />
       <main key={id}>{PAGES[id]()}</main>
     </div>

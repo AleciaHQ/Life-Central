@@ -17,7 +17,7 @@ const VERSES = [
   ['Galatians 6:9', 'And let us not be weary in well doing: for in due season we shall reap, if we faint not.', 'Paul writing to churches in Galatia about caring for one another.', 'Good work is like sowing seed. The harvest comes later, so do not give up.', 'Take one small step on something that feels slow.'],
   ['1 Peter 5:7', 'Casting all your care upon him; for he careth for you.', 'Written to believers who were suffering, right after a call to humility.', 'Handing God your worries is an act of trust, because he cares about you personally.', 'Name one care and give it to him in prayer.'],
 ];
-const AREAS = [['tasks', 'Tasks', '#8c6d24'], ['brain_dump_entries', 'Brain Dump', '#2f7d6d'], ['assessments', 'School', '#5b6bb0'], ['habit_logs', 'Habits', '#b0563f'], ['fitness_logs', 'Health', '#4d8a3d'], ['home_items', 'To-do', '#a67c99'], ['study_sessions', 'Planned sessions', '#8a5a8c']];
+const AREAS = [['tasks', 'Tasks', 'var(--accent)'], ['brain_dump_entries', 'Brain Dump', 'color-mix(in srgb, var(--accent) 45%, var(--ink))'], ['assessments', 'School', 'color-mix(in srgb, var(--accent) 45%, #fff)'], ['habit_logs', 'Habits', 'color-mix(in srgb, var(--accent) 70%, #000)'], ['fitness_logs', 'Health', 'color-mix(in srgb, var(--accent) 25%, #fff)'], ['home_items', 'To-do', 'color-mix(in srgb, var(--ink) 75%, #fff)'], ['study_sessions', 'Planned sessions', 'color-mix(in srgb, var(--accent) 60%, #f2a65a)']];
 const RANGES = { Daily: 1, Weekly: 7, Monthly: 30 };
 
 export function Analytics() {
@@ -42,6 +42,11 @@ export function Analytics() {
         <h1>{greeting()}{name && <>, <em>{name}</em></>}</h1>
         <p className="nudgeline">✦ {nudge()} {!name && <a href="#settings">Add your name</a>}</p>
         <a className="pill" href="#settings">🎨 Change theme</a>
+        <a className="datecard" href="#calendar">
+          <span>{new Date(now).toLocaleDateString('en-JM', { weekday: 'short', timeZone: 'UTC' })}</span>
+          <strong>{new Date(now).toLocaleDateString('en-JM', { day: 'numeric', month: 'long', timeZone: 'UTC' })}</strong>
+          <em>Open calendar <i>›</i></em>
+        </a>
         <QuickAdd />
       </div>
       <DayStrip />

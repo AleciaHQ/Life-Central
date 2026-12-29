@@ -75,7 +75,7 @@ export function Habits() {
               const week = [6, 5, 4, 3, 2, 1, 0].map((n) => back(today, n));
               const count = week.filter((d) => has(h.id, d)).length;
               return (
-                <article key={h.id} style={{ ['--tone' as string]: ['#9a3b4f', '#4f6f8f', '#8a5a36', '#4f7a4a', '#6a55a8', '#b0703a'][habits.rows.indexOf(h) % 6] }}>
+                <article key={h.id}>
                   <div className="row between">
                     <button className={on ? 'emoji on' : 'emoji'} aria-pressed={on} aria-label={label} onClick={() => toggle(h.id, !on)}><Emoji e={emoji} size={44} /></button>
                     <span className="grow"><b>{label}</b><small className="muted">{streak(h.id)} day streak</small></span>

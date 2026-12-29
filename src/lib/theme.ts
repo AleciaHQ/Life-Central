@@ -1,6 +1,6 @@
-export function applyTheme(theme: string, palette = 'olive', font = 'system', extras: Record<string, string> = {}) {
+export function applyTheme(theme: string, palette = 'blush', font = 'poppins', extras: Record<string, string> = {}) {
   const el = document.documentElement;
-  Object.assign(el.dataset, { theme, palette, font, bg: extras.background ?? 'tint', size: extras.size ?? 'normal' });
+  Object.assign(el.dataset, { theme, palette, font, bg: extras.background ?? 'tint', size: extras.size ?? 'normal', glass: extras.glass ?? 'frosted' });
   if (extras.accent) el.style.setProperty('--accent', extras.accent);
   else el.style.removeProperty('--accent');
 }
