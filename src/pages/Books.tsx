@@ -43,18 +43,28 @@ export function Books() {
     <>
       <h1>My <em>books</em></h1>
       <section>
-        <h2>The <em>stack</em></h2>
-        <p className="muted">{finished.length ? `${finished.length} finished. One spine for every book.` : 'Your stack starts with the first book you finish.'}</p>
-        <div className="stack">{finished.map((b, i) => <button key={b.id} style={{ background: b.colour, width: `${88 - (i % 3) * 8}%` }} onClick={() => setOpenId(b.id)}>{b.title}</button>)}</div>
+        <h2>My finished <em>pile</em></h2>
+        <p className="muted">{finished.length ? `${finished.length} finished. Tap a spine to open the book.` : 'Finish a book and it lands here.'}</p>
+        <div className="pile">{finished.map((b, i) => (
+          <button key={b.id} onClick={() => setOpenId(b.id)} style={{ background: b.colour, width: `${94 - (i * 7) % 16}%`, minHeight: Math.min(58, 34 + (b.total_pages ?? 200) / 25), marginLeft: `${((i * 5) % 9) - 4}%` }}>
+            <b>{b.title}</b><small>{b.author}</small>
+          </button>))}</div>
+        <button onClick={() => setForm({ ...BLANK, shelf: 'Finished' })}>＋ Add a finished book</button>
       </section>
-      {SHELVES.map((shelf) => {
+      {['Reading', 'Want to read'].map((shelf) => {
         const list = books.rows.filter((b) => b.shelf === shelf);
         return (
           <section key={shelf}>
-            <div className="row between"><h2>{shelf}</h2><button onClick={() => setForm({ ...BLANK, shelf })}>＋ Add</button></div>
-            <p className="muted">{list.length} {list.length === 1 ? 'book' : 'books'}</p>
-            <div className="bookrow">{list.map((b) => (
-              <button key={b.id} className="book" onClick={() => setOpenId(b.id)}><Cover b={b} /><strong>{b.favourite ? '♥ ' : ''}{b.title}</strong><small>{b.author}</small></button>))}</div>
+            <div className="row between"><h2>{shelf === 'Reading' ? 'On my nightstand' : 'Up next'}</h2><button onClick={() => setForm({ ...BLANK, shelf })}>＋ Add</button></div>
+            {!list.length && <p className="muted">Nothing here yet.</p>}
+            <ul>{list.map((b) => (
+              <li key={b.id}>
+                <button className="bookline" onClick={() => setOpenId(b.id)}>
+                  <Cover b={b} />
+                  <span><strong>{b.favourite ? '♥ ' : ''}{b.title}</strong><small className="muted">{b.author} · {b.category}</small>
+                    {shelf === 'Reading' && b.total_pages ? <><progress value={b.page ?? 0} max={b.total_pages} /><small className="muted">Page {b.page ?? 0} of {b.total_pages}</small></> : null}</span>
+                </button>
+              </li>))}</ul>
           </section>
         );
       })}

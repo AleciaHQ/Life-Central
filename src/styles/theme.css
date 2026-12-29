@@ -201,3 +201,26 @@ main { padding-bottom:90px; }
 .emo { object-fit:contain; filter:drop-shadow(0 4px 6px rgb(0 0 0 / .22)); transition:transform .2s; }
 button:hover > .emo { transform:translateY(-3px) scale(1.08); }
 .cheer .emo { display:block; margin:0 auto; animation:pop .6s ease; }
+.emo, button:hover > .emo { display:inline-grid; place-items:center; flex:none; line-height:1; overflow:visible; filter:none; transform:none; font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif; }
+.cheer .emo { display:grid; margin:0 auto; }
+.emoji .emo { filter:grayscale(.85); } .emoji.on .emo, .vitamin.taken .emo { filter:none; }
+.shelf { grid-template-columns:repeat(auto-fill,minmax(78px,1fr)); }
+.shelf button { min-width:0; padding:10px 2px 8px; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
+.row input.pick { flex:0 0 68px; text-align:center; } input.pick { text-align:center; font-size:22px; }
+.pile { display:flex; flex-direction:column-reverse; align-items:center; margin-bottom:14px; padding-bottom:5px; border-bottom:6px solid var(--line); }
+.pile button { display:flex; justify-content:space-between; align-items:center; gap:10px; color:#fff; border-radius:4px 7px 7px 4px; padding:4px 22px; margin-bottom:1px; max-width:460px; position:relative; box-shadow:inset 12px 0 0 rgb(0 0 0 / .2), inset -8px 0 0 rgb(255 255 255 / .55), 0 2px 3px rgb(0 0 0 / .2); }
+.pile b { font-family:'DM Serif Display', Georgia, serif; font-weight:400; text-align:left; line-height:1.15; overflow-wrap:anywhere; }
+.pile small { font-size:11px; opacity:.85; text-align:right; max-width:40%; overflow-wrap:anywhere; }
+.bookline { display:flex; gap:14px; align-items:center; width:100%; background:none; text-align:left; padding:0; }
+.bookline .cover { width:52px; height:76px; } .bookline .cover b { display:none; }
+.bookline > span:last-child { flex:1; min-width:0; } .bookline strong, .bookline small { display:block; }
+.fab { border:0; font-size:28px; padding:0; }
+.wheel { position:fixed; inset:0; z-index:7; background:rgb(0 0 0 / .5); backdrop-filter:blur(6px); display:grid; place-items:center; padding:12px; }
+.wheel svg { width:min(100%, 440px, 85vh); animation:spin .35s ease both; }
+.wheel path { fill:color-mix(in srgb, var(--accent) 16%, var(--card)); transition:fill .2s; }
+.wheel path.alt { fill:color-mix(in srgb, var(--accent) 30%, var(--card)); }
+.wheel a:hover path, .wheel a:focus path { fill:color-mix(in srgb, var(--accent) 55%, var(--card)); }
+.wheel circle { fill:var(--accent); }
+.wheel text { text-anchor:middle; fill:var(--ink); font-size:14px; font-weight:600; } .wheel text.icon { font-size:24px; } .wheel text.hub { fill:#fff; font-size:19px; }
+@keyframes spin { from { opacity:0; transform:rotate(-30deg) scale(.8); } }
+@media (max-width:760px) { .habits { grid-template-columns:repeat(2,minmax(0,1fr)); } .habits > div { min-width:0; overflow-wrap:anywhere; } .shelf { grid-template-columns:repeat(3,minmax(0,1fr)); } }

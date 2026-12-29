@@ -98,14 +98,17 @@ const ALL = CATALOG.flatMap(([, list]) => list);
 export function Shelf() {
   const items = useRows<{ id: string; name: string; icon: string; low: boolean }>('pantry');
   const [name, setName] = useState('');
+  const [icon, setIcon] = useState('');
+  const [editing, setEditing] = useState(false);
   const mark = (id: string, low: boolean) => items.run(supabase.from('pantry').update({ low }).eq('id', id));
   const add = async (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim() && await items.run(supabase.from('pantry').insert({ name: name.trim(), icon: ALL.find(([, n]) => n.toLowerCase() === name.trim().toLowerCase())?.[0] ?? '🛒' }))) setName('');
+    if (name.trim() && await items.run(supabase.from('pantry').insert({ name: name.trim(), icon: icon.trim() || (ALL.find(([, n]) => n.toLowerCase() === name.trim().toLowerCase())?.[0] ?? '🛒') }))) { setName(''); setIcon(''); }
   };
   return (
     <section className="card">
-      <h2>Running low</h2>
+      <div className="row between"><h2>Running low</h2><button aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit list'}</button></div>
+      {editing && <p className="muted">Tap an item to take it off your list.</p>}
       <details open={!items.loading && !items.rows.length}>
         <summary>Choose items to keep an eye on</summary>
         {CATALOG.map(([group, list]) => (
@@ -113,13 +116,13 @@ export function Shelf() {
             <div className="shelf">{list.filter(([, n]) => !items.rows.some((i) => i.name === n)).map(([icon, n]) => <button key={n} onClick={() => items.run(supabase.from('pantry').insert({ icon, name: n }))}><Emoji e={icon} size={40} />{n}</button>)}</div>
           </div>))}
       </details>
-      <div className="shelf">{items.rows.map((i) => <button key={i.id} aria-pressed={i.low} onClick={() => mark(i.id, !i.low)}><Emoji e={i.icon} />{i.name}{i.low && <em>LOW</em>}</button>)}</div>
+      <div className="shelf">{items.rows.map((i) => <button key={i.id} aria-pressed={i.low} onClick={() => editing ? items.run(supabase.from('pantry').delete().eq('id', i.id)) : mark(i.id, !i.low)}><Emoji e={i.icon} />{i.name}{editing ? <em>✕</em> : i.low && <em>LOW</em>}</button>)}</div>
       <div className="tobuy">
         <h2>To buy</h2>
         {items.rows.filter((i) => i.low).map((i) => <label key={i.id} className="check"><input type="checkbox" checked={false} onChange={() => mark(i.id, false)} />{i.name}</label>)}
         <small>Tap an item above when it runs low. Tick it once it’s home.</small>
       </div>
-      <form className="row" onSubmit={add}><input aria-label="New item" placeholder="Another item" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} /><button>Add</button></form>
+      <form className="row" onSubmit={add}><input className="pick" aria-label="Emoji" placeholder="🙂" maxLength={8} value={icon} onChange={(e) => setIcon(e.target.value)} /><input aria-label="New item" placeholder="Another item" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} /><button>Add</button></form>
       {items.error && <p role="alert">{items.error}</p>}
     </section>
   );

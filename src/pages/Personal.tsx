@@ -37,7 +37,7 @@ export function Habits() {
   const ideas = ['🏃 Exercise', '📖 Read more', '🙏 Pray', '📵 Digital detox', '😴 Sleep on time', '🥗 Eat vegetables', '🧘 Stretch', '📚 Study'].filter((i) => !habits.rows.some((h) => h.name === i));
   const add = async (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim() && await habits.run(supabase.from('habits').insert({ name: `${icon} ${name.trim()}`, routine }))) setName('');
+    if (name.trim() && await habits.run(supabase.from('habits').insert({ name: `${icon || '🌱'} ${name.trim()}`, routine }))) setName('');
   };
   return (
     <>
@@ -87,6 +87,7 @@ export function Habits() {
         <h2>New habit</h2>
         <form onSubmit={add}>
           <input aria-label="Habit name" placeholder="e.g. Digital detox" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+          <label>Or type any emoji from your keyboard<input className="pick" maxLength={8} value={icon} onChange={(e) => setIcon(e.target.value.trim())} /></label>
           <div className="row">{['🌱', '💧', '📖', '🏃', '🙏', '📵', '😴', '🥗', '🧘', '📚', '🧹', '🎨'].map((i) => <button type="button" key={i} aria-label={`Emoji ${i}`} aria-pressed={icon === i} onClick={() => setIcon(i)}><Emoji e={i} size={32} /></button>)}</div>
           <div className="row"><select aria-label="Routine" value={routine} onChange={(e) => setRoutine(e.target.value)}><option>Morning</option><option>Afternoon</option><option>Evening</option></select><button disabled={!name.trim()}>Add habit</button></div>
         </form>
