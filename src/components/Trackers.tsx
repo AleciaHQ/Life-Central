@@ -33,3 +33,9 @@ export function Bars({ title, data }: { title: string; data: [string, number][] 
     </>
   );
 }
+
+export function WaterWeek() {
+  const rows = useRows<{ log_date: string; cups: number }>('water_logs').rows;
+  const days = [6, 5, 4, 3, 2, 1, 0].map((n) => new Date(Date.parse(todayISO()) - n * 864e5).toISOString().slice(0, 10));
+  return <section><Bars title="Water this week (cups)" data={days.map((d) => [d.slice(8), rows.find((r) => r.log_date === d)?.cups ?? 0])} /></section>;
+}

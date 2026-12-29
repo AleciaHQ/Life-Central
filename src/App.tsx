@@ -40,7 +40,7 @@ export default function App() {
           </a>))}</nav>
       </aside>
       <Celebration />
-      <Wheel />
+      <Wheel page={id} />
       <main key={id}>{PAGES[id]()}</main>
     </div>
   );

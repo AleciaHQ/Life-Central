@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Bars, Water } from '../components/Trackers';
+import { Bars, Water, WaterWeek } from '../components/Trackers';
 import { celebrate } from '../components/Avatar';
 import { Emoji } from '../components/Emoji';
 import { Records } from '../components/Records';
@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
 import { todayISO } from '../lib/date';
 
-type Habit = { id: string; name: string; routine: string };
+type Habit = { id: string; name: string; routine: string; target: number };
 type Log = { id: string; habit_id: string; log_date: string };
 
 const back = (iso: string, n: number) => new Date(Date.parse(iso) - n * 864e5).toISOString().slice(0, 10);
@@ -28,11 +28,11 @@ export function Habits() {
     while (has(id, back(today, n))) { count++; n++; }
     return count;
   };
-  const toggle = async (id: string, on: boolean) => {
+  const toggle = async (id: string, on: boolean, day = today) => {
     const ok = await logs.run(on
-      ? supabase.from('habit_logs').insert({ habit_id: id, log_date: today })
-      : supabase.from('habit_logs').delete().eq('habit_id', id).eq('log_date', today));
-    if (ok && on) celebrate('Habit complete.');
+      ? supabase.from('habit_logs').insert({ habit_id: id, log_date: day })
+      : supabase.from('habit_logs').delete().eq('habit_id', id).eq('log_date', day));
+    if (ok && on && day === today) celebrate('Habit complete.');
   };
   const ideas = ['🏃 Exercise', '📖 Read more', '🙏 Pray', '📵 Digital detox', '😴 Sleep on time', '🥗 Eat vegetables', '🧘 Stretch', '📚 Study'].filter((i) => !habits.rows.some((h) => h.name === i));
   const add = async (e: FormEvent) => {
@@ -47,6 +47,7 @@ export function Habits() {
         <p>{done(today)} of {habits.rows.length} done today</p>
       </div>
       <Water />
+      <WaterWeek />
       <p><a className="pill" href="#books">📚 Open my bookshelf</a></p>
       <section>
         <h2>Suggested habits</h2>
@@ -66,18 +67,26 @@ export function Habits() {
         return list.length > 0 && (
           <section key={r} className={`routine ${r}`}>
             <h2>{r}</h2>
-            <div className="habits">{list.map((h) => {
+            <div className="tracker">{list.map((h) => {
               const on = has(h.id, today);
               const [first, ...rest] = h.name.split(' ');
               const emoji = /\p{Extended_Pictographic}/u.test(first) ? first : '🌱';
               const label = emoji === first ? rest.join(' ') : h.name;
+              const week = [6, 5, 4, 3, 2, 1, 0].map((n) => back(today, n));
+              const count = week.filter((d) => has(h.id, d)).length;
               return (
-                <div key={h.id}>
-                  <button className={on ? 'emoji on' : 'emoji'} aria-pressed={on} aria-label={label} onClick={() => toggle(h.id, !on)}><Emoji e={emoji} size={64} /></button>
-                  <b>{label}</b>
-                  <small className="muted">{on ? 'Done today' : 'Tap when done'} · {streak(h.id)} day streak</small>
-                  <button className="quiet" onClick={() => window.confirm('Delete this habit and its history?') && habits.run(supabase.from('habits').delete().eq('id', h.id))}>Delete</button>
-                </div>
+                <article key={h.id} style={{ ['--tone' as string]: ['#9a3b4f', '#4f6f8f', '#8a5a36', '#4f7a4a', '#6a55a8', '#b0703a'][habits.rows.indexOf(h) % 6] }}>
+                  <div className="row between">
+                    <button className={on ? 'emoji on' : 'emoji'} aria-pressed={on} aria-label={label} onClick={() => toggle(h.id, !on)}><Emoji e={emoji} size={44} /></button>
+                    <span className="grow"><b>{label}</b><small className="muted">{streak(h.id)} day streak</small></span>
+                    <span><small>{count}/{h.target} this week</small><progress value={count} max={h.target} /></span>
+                  </div>
+                  <div className="days">{week.map((d) => <button key={d} aria-pressed={has(h.id, d)} aria-label={`${label}, ${d}`} onClick={() => toggle(h.id, !has(h.id, d), d)}><small>{new Date(d).toLocaleDateString('en-JM', { weekday: 'narrow', timeZone: 'UTC' })}</small>{Number(d.slice(8))}</button>)}</div>
+                  <div className="row between">
+                    <label className="goal">Days a week<select value={h.target} onChange={(e) => habits.run(supabase.from('habits').update({ target: Number(e.target.value) }).eq('id', h.id))}>{[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n}>{n}</option>)}</select></label>
+                    <button className="quiet" onClick={() => window.confirm('Delete this habit and its history?') && habits.run(supabase.from('habits').delete().eq('id', h.id))}>Delete</button>
+                  </div>
+                </article>
               );
             })}</div>
           </section>

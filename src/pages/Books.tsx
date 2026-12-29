@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
+import { todayISO } from '../lib/date';
 import { celebrate } from '../components/Avatar';
 
-type Book = { id: string; title: string; author: string | null; category: string; shelf: string; total_pages: number | null; page: number | null; colour: string; cover_url: string | null; book_url: string | null; rating: number; favourite: boolean; quotes: string[] };
+type Book = { id: string; title: string; author: string | null; category: string; shelf: string; total_pages: number | null; page: number | null; colour: string; cover_url: string | null; book_url: string | null; rating: number; favourite: boolean; quotes: string[]; finished_at: string | null };
 const SHELVES = ['Want to read', 'Reading', 'Finished'];
 const TYPES = ['Fiction', 'Life story', 'Self-growth', 'Faith', 'Business', 'Tech & data', 'Study', 'Romance', 'Other'];
 const COLOURS = [['#3b8fd0', 'Cobalt'], ['#465c2f', 'Olive'], ['#c2607a', 'Rose'], ['#7b68c4', 'Lavender'], ['#d9803a', 'Tangerine'], ['#2b2926', 'Charcoal'], ['#9a2f3f', 'Cherry']];
@@ -42,6 +43,7 @@ export function Books() {
   return (
     <>
       <h1>My <em>books</em></h1>
+      <Goal done={books.rows.filter((b) => b.finished_at?.startsWith(todayISO().slice(0, 4))).length} />
       <section>
         <h2>My finished <em>pile</em></h2>
         <p className="muted">{finished.length ? `${finished.length} finished. Tap a spine to open the book.` : 'Finish a book and it lands here.'}</p>
@@ -51,7 +53,7 @@ export function Books() {
           </button>))}</div>
         <button onClick={() => setForm({ ...BLANK, shelf: 'Finished' })}>＋ Add a finished book</button>
       </section>
-      {['Reading', 'Want to read'].map((shelf) => {
+      {['Reading'].map((shelf) => {
         const list = books.rows.filter((b) => b.shelf === shelf);
         return (
           <section key={shelf}>
@@ -68,6 +70,11 @@ export function Books() {
           </section>
         );
       })}
+      <section>
+        <div className="row between"><h2>Want to <em>read</em></h2><button onClick={() => setForm({ ...BLANK, shelf: 'Want to read' })}>＋ Add</button></div>
+        <div className="bookshelf">{books.rows.filter((b) => b.shelf === 'Want to read').map((b, i) => (
+          <button key={b.id} title={b.title} onClick={() => setOpenId(b.id)} style={{ background: b.colour, height: 150 + (i * 23) % 46, width: Math.min(52, 30 + (b.total_pages ?? 250) / 30) }}><span>{b.title}</span></button>))}</div>
+      </section>
       {books.error && !form && <p role="alert">{books.error}</p>}
       {(open || form) && (
         <div className="modal" role="dialog" aria-modal="true" aria-label={form ? 'Edit book' : open!.title}>
@@ -110,5 +117,28 @@ export function Books() {
         </div>
       )}
     </>
+  );
+}
+
+function Goal({ done }: { done: number }) {
+  const [extras, setExtras] = useState<Record<string, string> | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => { supabase.from('profiles').select('extras').maybeSingle().then(({ data, error }) => error ? setError('Could not load your goal.') : setExtras(data?.extras ?? {})); }, []);
+  const goal = Number(extras?.bookGoal) || 12;
+  const save = async (value: string) => {
+    const id = (await supabase.auth.getUser()).data.user?.id;
+    const current = await supabase.from('profiles').select('extras').maybeSingle();
+    if (!id || current.error) return setError('Could not save your goal.');
+    const next = { ...current.data?.extras, bookGoal: value };
+    const { error } = await supabase.from('profiles').upsert({ id, extras: next });
+    if (error) setError('Could not save your goal.'); else { setExtras(next); setError(''); }
+  };
+  return (
+    <section className="readgoal">
+      <div className="row between"><div><p className="kicker">{todayISO().slice(0, 4)} reading goal</p><p className="bigday">{done} of {goal} books</p></div>
+        <label className="goal">Goal<input type="number" min={1} key={goal} defaultValue={goal} disabled={!extras} onBlur={(e) => Number(e.target.value) > 0 && save(e.target.value)} /></label></div>
+      <progress value={done} max={goal} />
+      {error && <p role="alert">{error}</p>}
+    </section>
   );
 }

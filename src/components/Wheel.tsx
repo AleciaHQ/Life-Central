@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
+import { greeting } from '../lib/date';
 
-const SPOKES = [['calendar', '🗓️', 'Calendar'], ['academics', '🎓', 'School'], ['habits', '🔁', 'Habits'], ['books', '📚', 'Books'], ['health', '💪', 'Health'], ['home', '✅', 'To-do'], ['braindump', '📝', 'Notes'], ['reminders', '🔔', 'Remind'], ['reset', '🌿', 'Reset'], ['achievements', '🏆', 'Wins'], ['settings', '⚙️', 'Settings']];
-const point = (deg: number, r: number) => `${200 + r * Math.sin(deg * Math.PI / 180)} ${200 - r * Math.cos(deg * Math.PI / 180)}`;
+const SPOKES = [['today', 'Home', 'Dashboard'], ['calendar', 'Calendar', 'Month'], ['academics', 'School', 'Classes'], ['habits', 'Habits', 'Daily'], ['books', 'Books', 'Reading'], ['health', 'Health', 'Wellbeing'], ['home', 'To-do', 'Errands'], ['braindump', 'Notes', 'Thoughts'], ['reminders', 'Alerts', 'Emails'], ['reset', 'Reset', 'Weekly'], ['achievements', 'Wins', 'Milestones'], ['settings', 'You', 'Settings']];
+const point = (deg: number, r: number) => [200 + r * Math.sin(deg * Math.PI / 180), 200 - r * Math.cos(deg * Math.PI / 180)];
 
-export function Wheel() {
+export function Wheel({ page }: { page: string }) {
   const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  useEffect(() => {
+    if (open) supabase.from('profiles').select('display_name').maybeSingle().then(({ data }) => setName(data?.display_name ?? ''));
+  }, [open]);
   useEffect(() => {
     const close = () => setOpen(false);
     const key = (e: KeyboardEvent) => e.key === 'Escape' && close();
@@ -12,26 +18,34 @@ export function Wheel() {
     window.addEventListener('keydown', key);
     return () => { window.removeEventListener('hashchange', close); window.removeEventListener('keydown', key); };
   }, []);
-  const step = 360 / SPOKES.length;
   return (
     <>
       <button className="fab" aria-label="Life wheel" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '✕' : '☸'}</button>
       {open && (
-        <div className="wheel" role="dialog" aria-label="Life wheel" onClick={() => setOpen(false)}>
-          <svg viewBox="0 0 400 400">
-            {SPOKES.map(([id, emoji, label], i) => {
-              const a = i * step - step / 2 + 0.8, b = a + step - 1.6, mid = i * step;
-              const [x, y] = point(mid, 135).split(' ').map(Number);
-              return (
-                <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
-                  <path className={i % 2 ? 'alt' : ''} d={`M${point(a, 196)} A196 196 0 0 1 ${point(b, 196)} L${point(b, 74)} A74 74 0 0 0 ${point(a, 74)} Z`} />
-                  <text x={x} y={y - 4} className="icon">{emoji}</text>
-                  <text x={x} y={y + 19}>{label}</text>
-                </a>
-              );
-            })}
-            <a href="#today" onClick={() => setOpen(false)}><circle cx="200" cy="200" r="66" /><text x="200" y="195" className="hub">🏠</text><text x="200" y="224" className="hub">Home</text></a>
-          </svg>
+        <div className="wheel" role="dialog" aria-label="Life wheel">
+          <div>
+            <p className="kicker">{greeting()}{name && `, ${name}`}</p>
+            <p className="yours">Your <em>2027</em></p>
+            <svg viewBox="0 0 400 400">
+              <circle className="rim" cx="200" cy="200" r="198" />
+              {SPOKES.map(([id, label, sub], i) => {
+                const a = i * 30 - 14.4, b = i * 30 + 14.4;
+                const [x, y] = point(i * 30, 138);
+                return (
+                  <a key={id} href={`#${id}`} className={id === page ? 'on' : ''} onClick={() => setOpen(false)}>
+                    <path d={`M${point(a, 192)} A192 192 0 0 1 ${point(b, 192)} L${point(b, 80)} A80 80 0 0 0 ${point(a, 80)} Z`} />
+                    <text x={x} y={y}>{label}</text>
+                    <text x={x} y={y + 13} className="sub">{sub.toUpperCase()}</text>
+                  </a>
+                );
+              })}
+              <circle className="core" cx="200" cy="200" r="72" />
+              <text x="200" y="197" className="hub">Life Central</text>
+              <text x="200" y="220" className="year">2027</text>
+            </svg>
+            <p className="muted">Tap a part of your year</p>
+            <a className="open" href="#today" onClick={() => setOpen(false)}>Open today →</a>
+          </div>
         </div>
       )}
     </>
