@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Bars, Water } from '../components/Trackers';
 import { celebrate } from '../components/Avatar';
+import { Emoji } from '../components/Emoji';
 import { Records } from '../components/Records';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
@@ -72,7 +73,7 @@ export function Habits() {
               const label = emoji === first ? rest.join(' ') : h.name;
               return (
                 <div key={h.id}>
-                  <button className={on ? 'emoji on' : 'emoji'} aria-pressed={on} aria-label={label} onClick={() => toggle(h.id, !on)}>{emoji}</button>
+                  <button className={on ? 'emoji on' : 'emoji'} aria-pressed={on} aria-label={label} onClick={() => toggle(h.id, !on)}><Emoji e={emoji} size={64} /></button>
                   <b>{label}</b>
                   <small className="muted">{on ? 'Done today' : 'Tap when done'} · {streak(h.id)} day streak</small>
                   <button className="quiet" onClick={() => window.confirm('Delete this habit and its history?') && habits.run(supabase.from('habits').delete().eq('id', h.id))}>Delete</button>
@@ -86,7 +87,7 @@ export function Habits() {
         <h2>New habit</h2>
         <form onSubmit={add}>
           <input aria-label="Habit name" placeholder="e.g. Digital detox" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
-          <div className="row">{['🌱', '💧', '📖', '🏃', '🙏', '📵', '😴', '🥗', '🧘', '📚', '🧹', '🎨'].map((i) => <button type="button" key={i} aria-label={`Emoji ${i}`} aria-pressed={icon === i} onClick={() => setIcon(i)}>{i}</button>)}</div>
+          <div className="row">{['🌱', '💧', '📖', '🏃', '🙏', '📵', '😴', '🥗', '🧘', '📚', '🧹', '🎨'].map((i) => <button type="button" key={i} aria-label={`Emoji ${i}`} aria-pressed={icon === i} onClick={() => setIcon(i)}><Emoji e={i} size={32} /></button>)}</div>
           <div className="row"><select aria-label="Routine" value={routine} onChange={(e) => setRoutine(e.target.value)}><option>Morning</option><option>Afternoon</option><option>Evening</option></select><button disabled={!name.trim()}>Add habit</button></div>
         </form>
         {(habits.error || logs.error) && <p role="alert">{habits.error || logs.error}</p>}

@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
 import { todayISO, isWeekend, hour } from '../lib/date';
 import { useEvents } from './Events';
+import { Emoji } from './Emoji';
 import { celebrate } from './Avatar';
 
 const NUDGES = ['Small steps still move you forward.', 'Done is better than perfect.', 'Rest is part of the plan.', 'One thing at a time.', 'You have handled hard days before.'];
@@ -73,7 +74,7 @@ export function Wellbeing() {
         <p><b>{cups} of 8 cups</b><br /><small>Tap the glass</small></p>
       </section>
       <section className="card center">
-        <button className={s?.vitamin_at ? 'vitamin taken' : 'vitamin'} onClick={() => save({ vitamin_at: s?.vitamin_at ? null : new Date().toISOString() })} aria-pressed={!!s?.vitamin_at} aria-label="Daily vitamin">💊</button>
+        <button className={s?.vitamin_at ? 'vitamin taken' : 'vitamin'} onClick={() => save({ vitamin_at: s?.vitamin_at ? null : new Date().toISOString() })} aria-pressed={!!s?.vitamin_at} aria-label="Daily vitamin"><Emoji e="💊" size={72} /></button>
         <p><b>{s?.vitamin_at ? `Taken ${new Date(s.vitamin_at).toLocaleTimeString('en-JM', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Jamaica' })}` : 'Vitamin not taken'}</b><br /><small>{s?.vitamin_at ? 'Tap to undo' : 'Tap the pill'}</small></p>
       </section>
       <section className="card rings">
@@ -87,7 +88,12 @@ export function Wellbeing() {
   );
 }
 
-const STARTERS = [['🥛', 'Milk'], ['🥚', 'Eggs'], ['🍞', 'Bread'], ['🍚', 'Rice'], ['🧴', 'Toiletries'], ['🧼', 'Detergent']];
+const CATALOG: [string, [string, string][]][] = [
+  ['Food', [['🥛', 'Milk'], ['🥚', 'Eggs'], ['🍞', 'Bread'], ['🍚', 'Rice'], ['🍗', 'Chicken'], ['🥩', 'Meat'], ['🥓', 'Bacon'], ['🐟', 'Fish'], ['🧀', 'Cheese'], ['🧈', 'Butter'], ['🍝', 'Pasta'], ['🥫', 'Tinned food'], ['🧂', 'Salt'], ['🍯', 'Honey'], ['☕', 'Coffee'], ['🧃', 'Juice']]],
+  ['Fruit and vegetables', [['🍌', 'Bananas'], ['🍎', 'Apples'], ['🍊', 'Oranges'], ['🍅', 'Tomatoes'], ['🥔', 'Potatoes'], ['🧅', 'Onions'], ['🧄', 'Garlic'], ['🥕', 'Carrots'], ['🥬', 'Greens'], ['🌽', 'Corn']]],
+  ['Toiletries and cleaning', [['🧼', 'Soap'], ['🪥', 'Toothbrush'], ['🦷', 'Toothpaste'], ['🧴', 'Shampoo and lotion'], ['🧻', 'Toilet paper'], ['🪒', 'Razor'], ['🧺', 'Detergent'], ['🧽', 'Sponge'], ['🧹', 'Broom']]],
+];
+const ALL = CATALOG.flatMap(([, list]) => list);
 
 export function Shelf() {
   const items = useRows<{ id: string; name: string; icon: string; low: boolean }>('pantry');
@@ -95,13 +101,19 @@ export function Shelf() {
   const mark = (id: string, low: boolean) => items.run(supabase.from('pantry').update({ low }).eq('id', id));
   const add = async (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim() && await items.run(supabase.from('pantry').insert({ name: name.trim() }))) setName('');
+    if (name.trim() && await items.run(supabase.from('pantry').insert({ name: name.trim(), icon: ALL.find(([, n]) => n.toLowerCase() === name.trim().toLowerCase())?.[0] ?? '🛒' }))) setName('');
   };
   return (
     <section className="card">
       <h2>Running low</h2>
-      {!items.loading && !items.rows.length && <button onClick={() => items.run(supabase.from('pantry').insert(STARTERS.map(([icon, n]) => ({ icon, name: n }))))}>Add starter items</button>}
-      <div className="shelf">{items.rows.map((i) => <button key={i.id} aria-pressed={i.low} onClick={() => mark(i.id, !i.low)}><span>{i.icon}</span>{i.name}{i.low && <em>LOW</em>}</button>)}</div>
+      <details open={!items.loading && !items.rows.length}>
+        <summary>Choose items to keep an eye on</summary>
+        {CATALOG.map(([group, list]) => (
+          <div key={group}><p><b>{group}</b></p>
+            <div className="shelf">{list.filter(([, n]) => !items.rows.some((i) => i.name === n)).map(([icon, n]) => <button key={n} onClick={() => items.run(supabase.from('pantry').insert({ icon, name: n }))}><Emoji e={icon} size={40} />{n}</button>)}</div>
+          </div>))}
+      </details>
+      <div className="shelf">{items.rows.map((i) => <button key={i.id} aria-pressed={i.low} onClick={() => mark(i.id, !i.low)}><Emoji e={i.icon} />{i.name}{i.low && <em>LOW</em>}</button>)}</div>
       <div className="tobuy">
         <h2>To buy</h2>
         {items.rows.filter((i) => i.low).map((i) => <label key={i.id} className="check"><input type="checkbox" checked={false} onChange={() => mark(i.id, false)} />{i.name}</label>)}

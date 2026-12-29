@@ -1,40 +1,26 @@
 import { useEffect, useState } from 'react';
-import happy from '../assets/happy.webp';
-import sad from '../assets/sad.webp';
-import explaining from '../assets/explaining.webp';
-import encouraging from '../assets/encouraging.webp';
-import thinking from '../assets/thinking.webp';
-import calm from '../assets/calm.webp';
+import { Emoji } from './Emoji';
 
-const FACES = { happy, sad, explaining, encouraging, thinking, calm };
-
-export const Avatar = ({ mood, say }: { mood: keyof typeof FACES; say?: string }) => (
-  <div className="avatar">
-    <img key={mood} src={FACES[mood]} alt={`My avatar looking ${mood}`} />
-    {say && <p>{say}</p>}
-  </div>
-);
-
+// Celebrations only: the avatar was removed at the owner's request.
 export const celebrate = (message = 'You did it!') => window.dispatchEvent(new CustomEvent('celebrate', { detail: message }));
 
 export function Celebration() {
-  const [show, setShow] = useState(0);
-  const [message, setMessage] = useState('');
+  const [show, setShow] = useState({ at: 0, message: '' });
   useEffect(() => {
-    const on = (e: Event) => { setMessage((e as CustomEvent<string>).detail); setShow(Date.now()); };
+    const on = (e: Event) => setShow({ at: Date.now(), message: (e as CustomEvent<string>).detail });
     window.addEventListener('celebrate', on);
     return () => window.removeEventListener('celebrate', on);
   }, []);
   useEffect(() => {
-    if (!show) return;
-    const timer = setTimeout(() => setShow(0), 3500);
+    if (!show.at) return;
+    const timer = setTimeout(() => setShow({ at: 0, message: '' }), 3500);
     return () => clearTimeout(timer);
-  }, [show]);
-  if (!show) return null;
+  }, [show.at]);
+  if (!show.at) return null;
   return (
-    <div className="party" key={show} role="status" onClick={() => setShow(0)}>
+    <div className="party" key={show.at} role="status" onClick={() => setShow({ at: 0, message: '' })}>
       {Array.from({ length: 70 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, background: ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#007aff', '#af52de'][i % 6], animationDelay: `${(i % 14) * 0.08}s` }} />)}
-      <Avatar mood="happy" say={`Congratulations! ${message}`} />
+      <div className="cheer"><Emoji e="🎉" size={80} />Congratulations!<br />{show.message}</div>
     </div>
   );
 }
