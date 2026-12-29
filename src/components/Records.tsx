@@ -17,7 +17,10 @@ export function Records({ table, title, fields, summary }: { table: string; titl
     const values = Object.fromEntries(Object.entries(form).filter(([, v]) => edit || v !== '').map(([k, v]) => [k, v === '' ? null : v]));
     const ok = await run(edit ? supabase.from(table).update(values).eq('id', edit) : supabase.from(table).insert(values));
     const scored = table === 'assessments' && form.result && form.result !== rows.find((r) => r.id === edit)?.result;
-    if (ok && scored) celebrate();
+    const finished = ['Done', 'Submitted'].includes(form.status) && form.status !== rows.find((r) => r.id === edit)?.status;
+    if (ok && table === 'achievements' && !edit) celebrate('A new achievement.');
+    else if (ok && (table === 'assessments' || table === 'home_items') && finished) celebrate('Another one complete.');
+    else if (ok && scored) celebrate('Your result is in.');
     if (ok) { setForm(blank()); setEdit(''); }
   };
   return (

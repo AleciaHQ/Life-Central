@@ -32,7 +32,7 @@ export function Tasks({ goalId, date }: { goalId?: string; date?: string }) {
       {!loading && !shown.length && <p className="muted">No tasks here yet.</p>}
       <ul>{shown.map((t) => (
         <li key={t.id}>
-          <label className="check"><input type="checkbox" checked={!!t.completed_at} onChange={async (e) => { const done = e.target.checked; if (await run(supabase.from('tasks').update({ completed_at: done ? new Date().toISOString() : null }).eq('id', t.id)) && done) celebrate(); }} />
+          <label className="check"><input type="checkbox" checked={!!t.completed_at} onChange={async (e) => { const done = e.target.checked; if (await run(supabase.from('tasks').update({ completed_at: done ? new Date().toISOString() : null }).eq('id', t.id)) && done) celebrate('You finished a task.'); }} />
             <span>{t.title}<small className="muted"> {t.due_date}{t.priority === 1 ? ' (high)' : ''}</small></span></label>
           <button onClick={() => { const next = window.prompt('Edit task', t.title)?.trim(); if (next) run(supabase.from('tasks').update({ title: next.slice(0, 200) }).eq('id', t.id)); }}>Edit</button>
           <button onClick={() => window.confirm('Delete this task?') && run(supabase.from('tasks').delete().eq('id', t.id))}>Delete</button>

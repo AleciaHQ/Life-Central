@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Avatar } from '../components/Avatar';
+import { Bars, Water } from '../components/Trackers';
+import { Avatar, celebrate } from '../components/Avatar';
 import { Records } from '../components/Records';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
@@ -25,9 +26,13 @@ export function Habits() {
     while (has(id, back(today, n))) { count++; n++; }
     return count;
   };
-  const toggle = (id: string, on: boolean) => logs.run(on
-    ? supabase.from('habit_logs').insert({ habit_id: id, log_date: today })
-    : supabase.from('habit_logs').delete().eq('habit_id', id).eq('log_date', today));
+  const toggle = async (id: string, on: boolean) => {
+    const ok = await logs.run(on
+      ? supabase.from('habit_logs').insert({ habit_id: id, log_date: today })
+      : supabase.from('habit_logs').delete().eq('habit_id', id).eq('log_date', today));
+    if (ok && on) celebrate('Habit complete.');
+  };
+  const ideas = ['🏃 Exercise', '📖 Read', '🙏 Pray', '📵 Digital detox', '😴 Sleep on time', '🥗 Eat vegetables', '🧘 Stretch', '📚 Study'].filter((i) => !habits.rows.some((h) => h.name === i));
   const add = async (e: FormEvent) => {
     e.preventDefault();
     if (name.trim() && await habits.run(supabase.from('habits').insert({ name: name.trim(), routine }))) setName('');
@@ -39,6 +44,12 @@ export function Habits() {
         <p className="big">{percent(done(today))}%</p>
         <p>{done(today)} of {habits.rows.length} done today</p>
       </div>
+      <Water />
+      <section>
+        <h2>Suggested habits</h2>
+        <div className="row">{ideas.map((i) => <button key={i} onClick={() => habits.run(supabase.from('habits').insert({ name: i, routine }))}>{i}</button>)}</div>
+        <p className="muted">Tap one to add it to your {routine.toLowerCase()} routine. Change the routine in New habit below.</p>
+      </section>
       <section>
         <h2>Last 7 days</h2>
         <div className="bars">{[6, 5, 4, 3, 2, 1, 0].map((n) => {
@@ -75,7 +86,13 @@ export function Habits() {
 export const Health = () => (
   <>
     <h1>Health</h1>
-    <Records table="fitness_logs" title="Activity log" fields={[['activity', 'Activity', 'text', true], ['log_date', 'Date', 'date', true], ['minutes', 'Minutes', 'number'], ['weight', 'Weight (optional)', 'number']]} />
+    <Water />
+    <Records table="fitness_logs" title="Activity log" summary={(rows) => {
+      const days = [6, 5, 4, 3, 2, 1, 0].map((n) => back(todayISO(), n));
+      const minutes = (d: string) => rows.filter((r) => r.log_date === d).reduce((a, r) => a + (r.minutes ?? 0), 0);
+      const week = days.reduce((a, d) => a + minutes(d), 0);
+      return <><p><strong>{week}</strong> active minutes and <strong>{days.filter((d) => rows.some((r) => r.log_date === d)).length}</strong> active days in the last 7 days.</p><Bars title="Minutes per day" data={days.map((d) => [d.slice(5), minutes(d)])} /></>;
+    }} fields={[['activity', 'Activity', 'text', true], ['log_date', 'Date', 'date', true], ['minutes', 'Minutes', 'number'], ['weight', 'Weight (optional)', 'number']]} />
   </>
 );
 
@@ -100,6 +117,6 @@ export const Reset = () => (
 export const Achievements = () => (
   <>
     <h1>Achievements</h1>
-    <Records table="achievements" title="Things to celebrate" fields={[['title', 'Achievement', 'text', true], ['area', 'Area', ['School', 'Work', 'Health', 'Home', 'Personal']], ['achieved_on', 'Date', 'date'], ['note', 'Note', 'text']]} />
+    <Records table="achievements" title="Things to celebrate" summary={(rows) => <><p><strong>{rows.length}</strong> in total, <strong>{rows.filter((r) => r.achieved_on?.startsWith(todayISO().slice(0, 7))).length}</strong> this month.</p><Bars title="By area" data={['School', 'Work', 'Health', 'Home', 'Personal'].map((a) => [a, rows.filter((r) => r.area === a).length])} /></>} fields={[['title', 'Achievement', 'text', true], ['area', 'Area', ['School', 'Work', 'Health', 'Home', 'Personal']], ['achieved_on', 'Date', 'date'], ['note', 'Note', 'text']]} />
   </>
 );

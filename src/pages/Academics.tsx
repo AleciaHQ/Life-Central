@@ -1,7 +1,8 @@
 import { CalendarView, ClassForm } from '../components/Events';
 import { Planner } from '../components/Planner';
 import { Records, type Row } from '../components/Records';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
 
 export function Academics() {
@@ -33,6 +34,7 @@ export function Academics() {
   return (
     <>
       <h1>School</h1>
+      <MySchool />
       <CalendarView />
       <ClassForm />
       <Planner />
@@ -44,4 +46,27 @@ export function Academics() {
 }
 function Modules({ summary }: { summary: (r: Row[]) => JSX.Element }) {
   return <Records table="modules" title="Modules" summary={summary} fields={[['name', 'Module name', 'text', true], ['code', 'Code', 'text'], ['credits', 'Credits', 'number'], ['semester', 'Semester', 'text'], ['lecturer', 'Lecturer', 'text'], ['grade', 'Grade', 'text'], ['notes', 'Notes', 'text']]} />;
+}
+
+function MySchool() {
+  const [extras, setExtras] = useState<Record<string, string> | null>(null);
+  const [message, setMessage] = useState('');
+  useEffect(() => { supabase.from('profiles').select('extras').maybeSingle().then(({ data, error }) => error ? setMessage('Could not load your school. Reload to try again.') : setExtras(data?.extras ?? {})); }, []);
+  const save = async () => {
+    const id = (await supabase.auth.getUser()).data.user?.id;
+    const current = (await supabase.from('profiles').select('extras').maybeSingle());
+    if (!id || current.error) return setMessage('Could not save. Please try again.');
+    const { school = '', programme = '', graduation = '' } = extras ?? {};
+    const { error } = await supabase.from('profiles').upsert({ id, extras: { ...current.data?.extras, school, programme, graduation } });
+    setMessage(error ? 'Could not save. Please try again.' : 'Saved.');
+  };
+  return (
+    <section>
+      <h2>🎓 {extras?.school || 'My school'}</h2>
+      {[['school', 'School or university'], ['programme', 'Programme'], ['graduation', 'Expected graduation']].map(([k, label]) => (
+        <label key={k}>{label}<input maxLength={100} value={extras?.[k] ?? ''} onChange={(e) => setExtras({ ...extras, [k]: e.target.value })} /></label>))}
+      <button disabled={!extras} onClick={save}>Save</button>
+      {message && <p role="status">{message}</p>}
+    </section>
+  );
 }
