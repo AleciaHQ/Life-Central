@@ -16,7 +16,7 @@ export function Settings() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const extra = (k: string, v: string) => setS({ ...s, extras: { ...s.extras, [k]: v } });
-  const paint = (v: typeof START) => applyTheme(v.theme, v.palette, v.font, v.extras.background);
+  const paint = (v: typeof START) => applyTheme(v.theme, v.palette, v.font, v.extras);
 
   useEffect(() => {
     supabase.from('profiles').select('display_name, theme, palette, font, extras').maybeSingle().then(({ data, error }) => {

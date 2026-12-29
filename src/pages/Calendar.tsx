@@ -57,7 +57,7 @@ export function Calendar() {
         </form>
         {slots.error && <p role="alert">{slots.error}</p>}
       </section>
-      <Planner slots={slots.rows} />
+      <Planner />
     </>
   );
 }
