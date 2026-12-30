@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Bars, Water, WaterWeek } from '../components/Trackers';
 import { celebrate } from '../components/Avatar';
 import { Emoji } from '../components/Emoji';
+import { Line, Pie } from '../components/Charts';
 import { Meals } from '../components/Meals';
 import { Records } from '../components/Records';
 import { supabase } from '../lib/supabase';
@@ -116,7 +117,7 @@ export const Health = () => (
       const days = [6, 5, 4, 3, 2, 1, 0].map((n) => back(todayISO(), n));
       const minutes = (d: string) => rows.filter((r) => r.log_date === d).reduce((a, r) => a + (r.minutes ?? 0), 0);
       const week = days.reduce((a, d) => a + minutes(d), 0);
-      return <><p><strong>{week}</strong> active minutes and <strong>{days.filter((d) => rows.some((r) => r.log_date === d)).length}</strong> active days in the last 7 days.</p><Bars title="Minutes per day" data={days.map((d) => [d.slice(5), minutes(d)])} /></>;
+      return <><p><strong>{week}</strong> active minutes and <strong>{days.filter((d) => rows.some((r) => r.log_date === d)).length}</strong> active days in the last 7 days.</p><Bars title="Minutes per day" data={days.map((d) => [d.slice(5), minutes(d)])} /><Line data={days.map((d) => [d.slice(5), minutes(d)])} /></>;
     }} fields={[['activity', 'Activity', 'text', true], ['log_date', 'Date', 'date', true], ['minutes', 'Minutes', 'number'], ['weight', 'Weight (optional)', 'number']]} />
   </>
 );
@@ -140,6 +141,6 @@ export const Reset = () => (
 export const Achievements = () => (
   <>
     <h1>Achievements</h1>
-    <Records table="achievements" title="Things to celebrate" summary={(rows) => <><p><strong>{rows.length}</strong> in total, <strong>{rows.filter((r) => r.achieved_on?.startsWith(todayISO().slice(0, 7))).length}</strong> this month.</p><Bars title="By area" data={['School', 'Work', 'Health', 'Home', 'Personal'].map((a) => [a, rows.filter((r) => r.area === a).length])} /></>} fields={[['title', 'Achievement', 'text', true], ['area', 'Area', ['School', 'Work', 'Health', 'Home', 'Personal']], ['achieved_on', 'Date', 'date'], ['note', 'Note', 'text']]} />
+    <Records table="achievements" title="Things to celebrate" summary={(rows) => <><p><strong>{rows.length}</strong> in total, <strong>{rows.filter((r) => r.achieved_on?.startsWith(todayISO().slice(0, 7))).length}</strong> this month.</p><Pie data={['School', 'Work', 'Health', 'Home', 'Personal'].map((a) => [a, rows.filter((r) => r.area === a).length])} /><Bars title="By area" data={['School', 'Work', 'Health', 'Home', 'Personal'].map((a) => [a, rows.filter((r) => r.area === a).length])} /></>} fields={[['title', 'Achievement', 'text', true], ['area', 'Area', ['School', 'Work', 'Health', 'Home', 'Personal']], ['achieved_on', 'Date', 'date'], ['note', 'Note', 'text']]} />
   </>
 );

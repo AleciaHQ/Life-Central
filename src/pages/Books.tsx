@@ -11,6 +11,8 @@ const TYPES = ['Fiction', 'Life story', 'Self-growth', 'Faith', 'Business', 'Tec
 const COLOURS = [['#3b8fd0', 'Cobalt'], ['#465c2f', 'Olive'], ['#c2607a', 'Rose'], ['#7b68c4', 'Lavender'], ['#d9803a', 'Tangerine'], ['#2b2926', 'Charcoal'], ['#9a2f3f', 'Cherry']];
 const BLANK = { title: '', author: '', category: 'Fiction', shelf: 'Want to read', total_pages: '', page: '', colour: '#3b8fd0', cover_url: '', book_url: '' };
 
+// The cover picture wraps the side of the book, with a shade so the title stays readable.
+const spine = (b: Book) => (b.cover_url ? `linear-gradient(rgb(0 0 0 / .42), rgb(0 0 0 / .42)), url("${encodeURI(b.cover_url)}") center / cover, ${b.colour}` : b.colour);
 const Cover = ({ b }: { b: Book }) => (
   <span className="cover" style={{ background: b.colour }}>
     <b>{b.title}</b>
@@ -50,7 +52,7 @@ export function Books() {
         <h2>My finished <em>pile</em></h2>
         <p className="muted">{finished.length ? `${finished.length} finished. Tap a spine to open the book.` : 'Finish a book and it lands here.'}</p>
         <div className="pile">{finished.map((b, i) => (
-          <button key={b.id} onClick={() => setOpenId(b.id)} style={{ background: b.colour, width: `${94 - (i * 7) % 16}%`, minHeight: Math.min(58, 34 + (b.total_pages ?? 200) / 25), marginLeft: `${((i * 5) % 9) - 4}%` }}>
+          <button key={b.id} onClick={() => setOpenId(b.id)} style={{ background: spine(b), width: `${94 - (i * 7) % 16}%`, minHeight: Math.min(58, 34 + (b.total_pages ?? 200) / 25), marginLeft: `${((i * 5) % 9) - 4}%` }}>
             <b>{b.title}</b><small>{b.author}</small>
           </button>))}</div>
         <button onClick={() => setForm({ ...BLANK, shelf: 'Finished' })}>＋ Add a finished book</button>
@@ -75,7 +77,7 @@ export function Books() {
       <section>
         <div className="row between"><h2>Want to <em>read</em></h2><button onClick={() => setForm({ ...BLANK, shelf: 'Want to read' })}>＋ Add</button></div>
         <div className="bookshelf">{books.rows.filter((b) => b.shelf === 'Want to read').map((b, i) => (
-          <button key={b.id} title={b.title} onClick={() => setOpenId(b.id)} style={{ background: b.colour, height: 150 + (i * 23) % 46, width: Math.min(52, 30 + (b.total_pages ?? 250) / 30) }}><span>{b.title}</span></button>))}</div>
+          <button key={b.id} title={b.title} onClick={() => setOpenId(b.id)} style={{ background: spine(b), height: 150 + (i * 23) % 46, width: Math.min(52, 30 + (b.total_pages ?? 250) / 30) }}><span>{b.title}</span></button>))}</div>
       </section>
       {books.error && !form && <p role="alert">{books.error}</p>}
       {(open || form) && (

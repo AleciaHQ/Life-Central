@@ -54,7 +54,6 @@ export function Analytics() {
       <Wellbeing />
       <div className="duo"><Mood /><HabitCards /></div>
       <div className="duo">
-      <section className="hero"><h2>About today’s verse</h2><h3>Background</h3><p>{context}</p><h3>What it means</h3><p>{meaning}</p><h3>Try this today</h3><p>{step}</p></section>
       <Due />
       </div>
       {late > 0 && <section><p>{`${late} overdue ${late === 1 ? 'task is' : 'tasks are'} waiting. Start with just one.`}</p></section>}

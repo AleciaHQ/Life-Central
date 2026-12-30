@@ -33,14 +33,19 @@ export function Reminders() {
       : await todos.run(supabase.from('home_items').insert({ title, kind: 'Task', due_date: f.date, due_time: f.time }));
     if (!ok) return setBusy(false);
     setResult({ title, at });
+    setChoose({ title, at });
     setBusy(false);
     setF((v) => ({ ...v, title: '' }));
     celebrate('Your reminder is saved.');
   };
-  const buttons = (title: string, at: string) => {
-    const url = links(title, at);
-    return <div className="row"><a className="pill" href={url.google} target="_blank" rel="noreferrer">Google Calendar</a><a className="pill" href={url.apple} download="life-central-reminder.ics">Apple Calendar</a></div>;
+  const [choose, setChoose] = useState<{ title: string; at: string } | null>(null);
+  // Apple has no web address for new events: opening the event without "download" lets an iPhone show Add to Calendar.
+  const openApple = (title: string, at: string) => {
+    const data = decodeURIComponent(links(title, at).apple.split(',')[1]);
+    window.location.href = URL.createObjectURL(new Blob([data], { type: 'text/calendar' }));
+    setChoose(null);
   };
+  const buttons = (title: string, at: string) => <button type="button" onClick={() => setChoose({ title, at })}>Add to phone calendar</button>;
   const when = (at: string) => new Date(at).toLocaleString('en-JM', { timeZone: 'America/Jamaica', dateStyle: 'medium', timeStyle: 'short' });
 
   return (
@@ -60,6 +65,16 @@ export function Reminders() {
         {(reminders.error || todos.error) && <p role="alert">{reminders.error || todos.error}</p>}
         {result && <div className="center" role="status"><h2>{result.title}</h2><p>{when(result.at)}</p>{buttons(result.title, result.at)}<p className="muted">Choose a calendar and save the event to get the alert on your phone.</p></div>}
       </section>
+      {choose && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="Choose a calendar">
+          <div className="center">
+            <h2>Saved. Where should it remind you?</h2><p>{choose.title}<br />{when(choose.at)}</p>
+            <a className="wheelopen wide" href={links(choose.title, choose.at).google} target="_blank" rel="noreferrer" onClick={() => setChoose(null)}>Google Calendar</a>
+            <button className="primary wide" onClick={() => openApple(choose.title, choose.at)}>Apple Calendar</button>
+            <button onClick={() => setChoose(null)}>Not now</button>
+          </div>
+        </div>
+      )}
       <section>
         <h2>Saved reminders</h2>
         {!reminders.rows.length && <p className="muted">Nothing saved yet.</p>}

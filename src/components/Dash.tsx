@@ -59,7 +59,7 @@ export function Mood() {
       <h2>💜 How you are today</h2>
       <div className="row between"><p className="feeling">{mood || 'Check in'}</p>
         <span className="energy" role="img" aria-label={`Energy ${energy} of 5`}>{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= energy ? 'on' : ''} style={{ height: 8 + n * 6 }} />)}</span></div>
-      <div className="row">{Object.keys(MOODS).map((m) => <button key={m} aria-pressed={m === mood} onClick={() => moods.run(supabase.from('mood_logs').insert({ mood: m }))}>{m}</button>)}</div>
+      <div className="row">{Object.keys(MOODS).map((m) => <button key={m} aria-pressed={m === mood} onClick={() => moods.run(supabase.from('mood_logs').insert({ mood: m }))}>{({ Great: '😄', Good: '🙂', Okay: '😐', Tired: '😴', Low: '😔' } as Record<string, string>)[m]} {m}</button>)}</div>
       <p className="bubble">{tip}</p>
       {moods.error && <p role="alert">{moods.error}</p>}
     </section>

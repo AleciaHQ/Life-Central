@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Bars } from './Trackers';
 import { useRows } from '../lib/useRows';
 import { todayISO } from '../lib/date';
 
@@ -39,6 +40,7 @@ export function Report() {
     <section>
       <h2>Progress report</h2>
       <div className="row">{Object.keys(PERIODS).map((p) => <button key={p} aria-pressed={p === period} onClick={() => setPeriod(p as keyof typeof PERIODS)}>{p}</button>)}</div>
+      <Bars title="At a glance" data={rows.filter((r) => typeof r[1] === 'number').map(([k, v]) => [k.replace('Tasks ', '').replace('Habit ', '').replace('Activity ', '').replace('Due in the next 7 days', 'due soon'), v as number])} />
       <ul>{rows.map(([k, v]) => <li key={k}><span>{k}</span><b>{v}</b></li>)}</ul>
       <button onClick={download}>Download CSV</button>
       <p className="muted">GPA by semester is on the Academics page.</p>

@@ -82,13 +82,14 @@ export function Settings() {
       <section>
         <h2>Look &amp; Feel</h2>
         <div className="swatches">{PALETTES.map(([v, label, a, b]) => (
-          <button key={v} aria-pressed={s.palette === v} onClick={() => setS({ ...s, palette: v })}>
+          <button key={v} aria-pressed={s.palette === v} onClick={() => setS({ ...s, palette: v, extras: { ...s.extras, accent: '' } })}>
             <span><i style={{ background: a }} /><i style={{ background: b }} /></span>{label}
           </button>))}</div>
         <label>Or pick any accent colour<input type="color" value={s.extras.accent || '#007aff'} onChange={(e) => extra('accent', e.target.value)} /></label>
         <button onClick={() => extra('accent', '')}>Use theme colour</button>
         <h2>Text size</h2>{chips(s.extras.size ?? 'normal', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']], (v) => extra('size', v))}
         <h2>Glass style</h2>{chips(s.extras.glass ?? 'frosted', [['clear', 'Clear'], ['frosted', 'Frosted'], ['blur', 'Blur']], (v) => extra('glass', v))}
+        <h2>Background shapes</h2>{chips(s.extras.backdrop ?? 'circles', [['circles', 'Circles'], ['stars', 'Stars'], ['hearts', 'Hearts'], ['none', 'Plain']], (v) => extra('backdrop', v))}
         <h2>Background</h2>{chips(s.extras.background ?? 'tint', BACKGROUNDS, (v) => extra('background', v))}
         <h2>Mode</h2>{chips(s.theme, MODES, (v) => setS({ ...s, theme: v }))}
         <h2>Font</h2>{chips(s.font, FONTS, (v) => setS({ ...s, font: v }))}

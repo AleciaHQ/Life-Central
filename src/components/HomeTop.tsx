@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
 import { todayISO } from '../lib/date';
-import { Bunny, useOutfit } from './Bunny';
+import { Buddy } from './Bunny';
+import { VerseCard } from './VerseCard';
 
 export function HomeTop({ verse, reference }: { verse: string; reference: string }) {
   const tasks = useRows<any>('tasks').rows, stats = useRows<any>('day_stats').rows, work = useRows<any>('assessments').rows;
-  const { wear } = useOutfit();
   const [x, setX] = useState<Record<string, string>>({});
   useEffect(() => { supabase.from('profiles').select('extras').maybeSingle().then(({ data }) => setX(data?.extras ?? {})); }, []);
   const today = todayISO();
@@ -23,9 +23,9 @@ export function HomeTop({ verse, reference }: { verse: string; reference: string
   ];
   return (
     <div className="hometop">
-      <section className="verse"><p className="kicker">Today’s verse · KJV</p><blockquote>“{verse}”</blockquote><b>{reference}</b></section>
+      <VerseCard verse={verse} reference={reference} />
       <div className="fourup">{tiles.map(([label, value, to]) => <a key={label} href={`#${to}`} className="card"><span className="kicker">{label}</span><strong>{value}</strong></a>)}</div>
-      <section className="buddy"><Bunny wear={wear} /><div><p className="bubble"><b>Hello! Ready when you are.</b><br />Pick one small thing to begin with.</p>{wear && <small className="muted">Wearing: {wear}</small>}</div></section>
+      <Buddy />
       <a className="datecard" href="#settings"><em className="kicker">Days until {x.label || (x.countdown ? target : '31 December 2027')}</em><span>{days}</span></a>
     </div>
   );
