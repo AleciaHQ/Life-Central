@@ -140,7 +140,7 @@ export const Reset = () => (
 
 export const Achievements = () => (
   <>
-    <h1>Achievements</h1>
+    <h2>Other wins I add myself</h2>
     <Records table="achievements" title="Things to celebrate" summary={(rows) => <><p><strong>{rows.length}</strong> in total, <strong>{rows.filter((r) => r.achieved_on?.startsWith(todayISO().slice(0, 7))).length}</strong> this month.</p><Pie data={['School', 'Work', 'Health', 'Home', 'Personal'].map((a) => [a, rows.filter((r) => r.area === a).length])} /><Bars title="By area" data={['School', 'Work', 'Health', 'Home', 'Personal'].map((a) => [a, rows.filter((r) => r.area === a).length])} /></>} fields={[['title', 'Achievement', 'text', true], ['area', 'Area', ['School', 'Work', 'Health', 'Home', 'Personal']], ['achieved_on', 'Date', 'date'], ['note', 'Note', 'text']]} />
   </>
 );

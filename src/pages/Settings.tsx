@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { GoalSettings } from '../components/Goals';
 import { applyTheme } from '../lib/theme';
 
 const PALETTES = [['blush', 'Blush', '#e9b4b4', '#b04a50'], ['plum', 'Plum night', '#3a0f22', '#ff8fab'], ['mint', 'Mint', '#cfe8d6', '#2f6b4f'], ['latte', 'Latte', '#ead9c3', '#8a5a36'], ['olive', 'Olive', '#3d451f', '#f0585d'], ['ocean', 'Sky', '#19a7e8', '#06357a'], ['blossom', 'Rose', '#ffc9e4', '#f2046f'], ['sunshine', 'Autumn', '#ffae3b', '#c0601c'], ['sage', 'Sage', '#8dbb8d', '#4f7a4a'], ['sepia', 'Sepia', '#d2691e', '#7a3f26'], ['lavender', 'Lavender', '#a99be8', '#5a47a8']];
@@ -110,6 +111,7 @@ export function Settings() {
           ['Settings', ['Changes to colours, fonts, text size and background preview straight away.', 'Press Save settings to keep them.', 'Export backup downloads your entries. Erase removes them permanently.']],
         ].map(([t, steps]) => <details key={t as string}><summary>{t}</summary><ol>{(steps as string[]).map((d) => <li key={d}>{d}</li>)}</ol></details>)}
       </section>
+      <GoalSettings />
       <section>
         <h2>Countdown</h2>
         {input('Count down to', 'countdown', 'date')}
