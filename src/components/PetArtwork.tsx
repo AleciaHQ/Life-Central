@@ -68,18 +68,36 @@ export function PetArtwork({ pet, small = false }: Props) {
           </g>}
 
           {pet.type === 'Cat' && <g>
-            <path className="pet-tail" d="M69 145 C40 153 36 123 51 112 C61 104 70 116 63 125" fill="none" stroke={fur} strokeWidth="12"/>
-            <path d="M71 129 C78 96 111 93 143 105 C171 116 180 148 160 173 Q113 189 77 169Z" fill={'url(#' + id + '-fur)'}/>
-            <path d="M91 158 L86 189 L105 189 L112 163 M140 160 L145 190 L163 189 L160 151" fill={fur}/>
-            <g transform={headTransform}>
-              <path d="M122 75 L122 27 L156 52 Q176 42 209 24 L207 81 Q204 124 166 128 Q128 121 122 75Z" fill={'url(#' + id + '-fur)'}/>
-              <path d="M132 55 L131 38 L149 57 M184 56 L200 37 L198 60" fill="#d88f91" strokeWidth="1.7"/>
-              {!sleepy ? <g fill={eye} stroke="none"><ellipse cx="148" cy="83" rx="4.7" ry="7"/><ellipse cx="183" cy="83" rx="4.7" ry="7"/></g> : <g fill="none"><path d="M140 85 Q149 92 157 85 M175 85 Q183 92 192 85"/></g>}
-              <path d="M160 98 L169 98 L165 103Z" fill="#a96878" strokeWidth="1.5"/>
-              <path d="M165 103 Q158 113 151 107 M165 103 Q173 113 180 107" fill="none" strokeWidth="2"/>
-              <path d="M145 103 L115 99 M145 109 L116 114 M184 103 L213 99 M184 109 L213 115" fill="none" stroke="#5b4848" strokeWidth="1.4"/>
-            </g>
-            <path d="M96 142 Q119 151 140 142" fill="none" stroke="#f5d9bd" strokeWidth="2"/>
+            {pet.breed === 'Persian' ? <g>
+              {/* Persian silhouette: broad round body, full ruff, round head and tiny ears set into the top of the head. */}
+              <path d="M55 145 C48 119 65 99 91 99 C106 82 137 83 153 98 C181 91 207 110 207 142 C207 170 184 184 132 184 C83 184 59 171 55 145Z" fill={'url(#' + id + '-fur)'}/>
+              <path d="M74 137 Q61 119 75 109 M88 158 Q72 150 78 137 M106 169 Q91 158 99 144 M155 169 Q170 157 164 143 M184 153 Q199 140 187 124" fill="none" stroke={fur} strokeWidth="8" strokeLinecap="round"/>
+              <path d="M81 145 C73 122 91 108 108 109 C124 93 151 95 165 110 C185 107 198 124 190 146 C181 168 98 174 81 145Z" fill={'url(#' + id + '-fur)'}/>
+              <path d="M111 62 Q107 43 121 38 Q135 35 143 56 Q158 35 174 40 Q187 47 178 65" fill={fur} strokeWidth="3"/>
+              <path d="M119 53 Q124 47 132 59 M158 59 Q169 46 177 54" fill="#d99a9c" strokeWidth="1.5"/>
+              <path d="M88 88 C88 58 113 38 148 38 C182 38 205 59 204 91 C203 122 180 140 146 140 C111 140 88 119 88 88Z" fill={'url(#' + id + '-fur)'}/>
+              <path d="M91 84 Q82 66 98 53 M100 55 Q112 35 129 43 M172 43 Q191 34 201 58 M198 72 Q212 89 199 108" fill="none" stroke={fur} strokeWidth="8" strokeLinecap="round"/>
+              <path d="M107 100 Q119 91 132 100 M160 100 Q174 91 185 100" fill="none" stroke="#594345" strokeWidth="2"/>
+              {!sleepy ? <g fill={eye} stroke="none"><ellipse cx="124" cy="88" rx="5.2" ry="6.5"/><ellipse cx="169" cy="88" rx="5.2" ry="6.5"/><circle cx="126" cy="86" r="1.7" fill="#fff"/><circle cx="171" cy="86" r="1.7" fill="#fff"/></g> : <g fill="none" stroke="#34292b" strokeWidth="3"><path d="M115 91 Q124 98 133 91"/><path d="M160 91 Q169 98 178 91"/></g>}
+              <ellipse cx="147" cy="108" rx="31" ry="23" fill={'url(#' + id + '-muzzle)'}/>
+              <ellipse cx="147" cy="103" rx="6" ry="4.5" fill="#a96878" strokeWidth="1.2"/>
+              <path d="M147 108 Q140 116 133 111 M147 108 Q154 116 161 111" fill="none" strokeWidth="2"/>
+              <path d="M121 108 L99 104 M122 115 L101 118 M174 108 L195 104 M173 115 L194 118" fill="none" stroke="#5b4848" strokeWidth="1.5"/>
+              <path d="M78 128 Q65 137 77 151 M190 128 Q205 139 193 153" fill="none" stroke="#fff" strokeWidth="3" opacity=".38"/>
+            </g> : <g>
+              <path className="pet-tail" d="M69 145 C40 153 36 123 51 112 C61 104 70 116 63 125" fill="none" stroke={fur} strokeWidth="12"/>
+              <path d="M71 129 C78 96 111 93 143 105 C171 116 180 148 160 173 Q113 189 77 169Z" fill={'url(#' + id + '-fur)'}/>
+              <path d="M91 158 L86 189 L105 189 L112 163 M140 160 L145 190 L163 189 L160 151" fill={fur}/>
+              <g transform={headTransform}>
+                <path d="M122 75 L122 27 L156 52 Q176 42 209 24 L207 81 Q204 124 166 128 Q128 121 122 75Z" fill={'url(#' + id + '-fur)'}/>
+                <path d="M132 55 L131 38 L149 57 M184 56 L200 37 L198 60" fill="#d88f91" strokeWidth="1.7"/>
+                {!sleepy ? <g fill={eye} stroke="none"><ellipse cx="148" cy="83" rx="4.7" ry="7"/><ellipse cx="183" cy="83" rx="4.7" ry="7"/></g> : <g fill="none"><path d="M140 85 Q149 92 157 85 M175 85 Q183 92 192 85"/></g>}
+                <path d="M160 98 L169 98 L165 103Z" fill="#a96878" strokeWidth="1.5"/>
+                <path d="M165 103 Q158 113 151 107 M165 103 Q173 113 180 107" fill="none" strokeWidth="2"/>
+                <path d="M145 103 L115 99 M145 109 L116 114 M184 103 L213 99 M184 109 L213 115" fill="none" stroke="#5b4848" strokeWidth="1.4"/>
+              </g>
+              <path d="M96 142 Q119 151 140 142" fill="none" stroke="#f5d9bd" strokeWidth="2"/>
+            </g>}
           </g>}
 
           {pet.type === 'Rabbit' && <g>
