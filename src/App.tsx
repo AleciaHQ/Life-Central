@@ -165,7 +165,13 @@ function loadData(): AppData {
     const parsed = JSON.parse(raw) as Partial<AppData>;
     const savedHabitDate = parsed.habitDate ?? todayJamaica();
     const savedHabits = Array.isArray(parsed.habits) ? parsed.habits : initialData.habits;
-    const habits = savedHabitDate === todayJamaica() ? savedHabits : savedHabits.map(h => ({ ...h, done: false }));
+    const enrichedHabits = savedHabits.map(habit => ({
+      ...habit,
+      emoji: habit.emoji || habitEmojiFor(habit.name),
+      weeklyTarget: habit.weeklyTarget ?? (Number(habit.frequency.match(/\d+/)?.[0]) || 7),
+      reminderTime: habit.reminderTime ?? (habit.frequency === 'Daily' ? '20:00' : '17:30'),
+    }));
+    const habits = savedHabitDate === todayJamaica() ? enrichedHabits : enrichedHabits.map(h => ({ ...h, done: false }));
     const habitHistory: Record<string, string[]> = Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []]));
     if (savedHabitDate === todayJamaica()) savedHabits.forEach(habit => { if (habit.done) habitHistory[habit.id] = [...new Set([...(habitHistory[habit.id] ?? []), todayJamaica()])]; });
     return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory, lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
@@ -347,6 +353,9 @@ export default function App() {
 
   const today = todayJamaica();
   useEffect(() => {
+    if (data.habitDate !== today) setData(current => ({ ...current, habitDate: today, habits: current.habits.map(habit => ({ ...habit, done: false })) }));
+  }, [today, data.habitDate]);
+  useEffect(() => {
     if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted' || localStorage.getItem('life-central-habit-alerts') !== 'enabled') return;
     const nowText = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Jamaica', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(habitNow));
     const nowMinutes = Number(nowText.slice(0, 2)) * 60 + Number(nowText.slice(3, 5));
@@ -496,8 +505,11 @@ export default function App() {
     else if (currentLocation.id === 'library') navigate('library');
     else if (currentLocation.id === 'quest') navigate('goals');
     else if (currentLocation.id === 'wellness') navigate('habits');
-    else if (currentLocation.id === 'spiritual') navigate('habits');
+    else if (currentLocation.id === 'spiritual') navigate('bible');
     else if (currentLocation.id === 'shopping') navigate('character');
+    else if (currentLocation.id === 'career') navigate('school');
+    else if (currentLocation.id === 'cafe') navigate('library');
+    else if (currentLocation.id === 'travel') navigate('calendar');
     else navigate('goals');
   };
 
