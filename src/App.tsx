@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrainDump } from './components/BrainDump';
-import { Analytics } from './pages/Analytics';
+import { Home } from './pages/Home';
 import { Academics } from './pages/Academics';
 import { Calendar } from './pages/Calendar';
 import { Reminders } from './pages/Reminders';
@@ -16,7 +16,7 @@ import { NAV } from './lib/nav';
 
 const route = () => window.location.hash.slice(1) || 'today';
 const PAGES: Record<string, () => JSX.Element> = {
-  today: () => <Analytics />, calendar: () => <Calendar />, academics: () => <Academics />, habits: () => <P.Habits />,
+  today: () => <Home />, calendar: () => <Calendar />, academics: () => <Academics />, habits: () => <P.Habits />,
   page: () => <DayPage />, books: () => <Books />, health: () => <P.Health />, home: () => <P.Home />,
   braindump: () => <><h1>Brain Dump</h1><BrainDump {...{}} /></>, reminders: () => <Reminders />, reset: () => <P.Reset />,
   achievements: () => <><Achieve /><P.Achievements /></>, settings: () => <Settings />,
@@ -33,7 +33,9 @@ export default function App() {
   const id = PAGES[page] ? page : 'today';
   // Keeps the open tab in view on narrow screens.
   useEffect(() => { document.querySelector('.topnav [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [id]);
-  const railed = id !== 'calendar' && id !== 'reminders';
+  const clean = id === 'today';
+  const railed = !clean && id !== 'calendar' && id !== 'reminders';
+  useEffect(() => { document.body.classList.toggle('clean', clean); }, [clean]);
   const link = (n: (typeof NAV)[number]) => <a key={n.id} href={`#${n.id}`} aria-label={n.label} aria-current={n.id === id ? 'page' : undefined}><Icon d={n.icon} /><span>{n.label}</span></a>;
   return (
     <>
@@ -43,7 +45,7 @@ export default function App() {
         <main className={id === 'today' ? 'pane' : 'pane cards'} key={id}>{PAGES[id]()}</main>
         {railed && <div className="rail"><Side /></div>}
       </div>
-      <Wheel page={id} />
+      {!clean && <Wheel page={id} />}
       <Celebration />
     </>
   );

@@ -9,7 +9,7 @@ import { Report } from '../components/Report';
 import { todayISO, weekdayOf, greeting, today } from '../lib/date';
 
 // King James Version only. Explanations are kept separate from scripture.
-const VERSES = [
+export const VERSES = [
   ['Psalm 118:24', 'This is the day which the LORD hath made; we will rejoice and be glad in it.', 'A psalm of thanksgiving, sung after God brought deliverance.', 'Today itself is a gift from God, and joy can be a choice we make in it.', 'Name one thing you are thankful for before you start.'],
   ['Proverbs 3:5-6', 'Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.', 'Wisdom given as a father’s advice to his son.', 'Do not rely only on your own reasoning. Include God in every part of life and trust him to guide you.', 'Before one decision today, pause and pray about it.'],
   ['Matthew 6:34', 'Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself. Sufficient unto the day is the evil thereof.', 'Part of the Sermon on the Mount, where Jesus teaches about worry.', '“Take no thought” means do not be anxious. Planning is fine, but carrying tomorrow’s fear today only weighs you down.', 'Write tomorrow’s worry in Brain Dump, then return to today’s task.'],
