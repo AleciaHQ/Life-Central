@@ -15,7 +15,8 @@ type Task = { id: string; title: string; date: string; category: Category; done:
 type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string; weeklyTarget?: number; reminderTime?: string };
 type Note = { id: string; text: string; created: string };
 type Book = ReadingBook;
-type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string };
+type CharacterMood = 'happy' | 'sad' | 'overwhelmed' | 'tired';
+type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string; mood?: CharacterMood };
 type Goal = { id: string; title: string; area: string };
 type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
 
@@ -116,7 +117,7 @@ const initialData: AppData = {
   modules: [],
   bible: { bookmarks: [], planCompleted: [], prayers: [] },
   apartment: EMPTY_APARTMENT,
-  character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops' },
+  character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops', mood: 'happy' },
   goals: [],
   resetChecks: [false, false, false, false, false, false, false, false],
   reflections: ['', '', '', '', '', '', '', ''],
@@ -179,9 +180,9 @@ function loadData(): AppData {
 }
 
 const navGroups: { label: string; items: { id: PageId; label: string; icon: string }[] }[] = [
-  { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '⌂' }, { id: 'city', label: 'Explore city', icon: '⌖' }, { id: 'character', label: 'My character', icon: '♙' }] },
-  { label: 'LIFE MANAGEMENT', items: [{ id: 'calendar', label: 'Calendar', icon: '▦' }, { id: 'goals', label: 'Goals & quests', icon: '✧' }, { id: 'habits', label: 'Habits', icon: '◷' }, { id: 'school', label: 'Academics', icon: '▤' }, { id: 'library', label: 'Reading room', icon: '▥' }, { id: 'bible', label: 'Bible & prayer', icon: '✝' }, { id: 'braindump', label: 'Brain dump', icon: '✎' }, { id: 'reset', label: 'Weekly reset', icon: '↻' }, { id: 'reminders', label: 'Reminders', icon: '♧' }] },
-  { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '✦' }, { id: 'lifewheel', label: 'Life Wheel', icon: '◉' }, { id: 'settings', label: 'Settings', icon: '⚙' }, { id: 'legacy', label: 'Original Life Central', icon: '↩' }] },
+  { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '🏠' }, { id: 'city', label: 'Explore city', icon: '🏙️' }, { id: 'character', label: 'My character', icon: '🧍🏽‍♀️' }] },
+  { label: 'LIFE MANAGEMENT', items: [{ id: 'calendar', label: 'Calendar', icon: '📅' }, { id: 'goals', label: 'Goals & quests', icon: '🏆' }, { id: 'habits', label: 'Habits', icon: '🌱' }, { id: 'school', label: 'Academics', icon: '🎓' }, { id: 'library', label: 'Reading room', icon: '📚' }, { id: 'bible', label: 'Bible & prayer', icon: '✝️' }, { id: 'braindump', label: 'Brain dump', icon: '🧠' }, { id: 'reset', label: 'Weekly reset', icon: '🔄' }, { id: 'reminders', label: 'Reminders', icon: '🔔' }] },
+  { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '🥇' }, { id: 'lifewheel', label: 'Life Wheel', icon: '🎯' }, { id: 'settings', label: 'Settings', icon: '⚙️' }, { id: 'legacy', label: 'Original Life Central', icon: '📜' }] },
 ];
 const locations = [
   { id: 'home', name: 'Your apartment', type: 'HOME BASE', icon: '⌂', desc: 'Your personal headquarters. Rest, plan, get dressed and celebrate your wins.', activity: 'Reset your space, check your calendar and prepare for the day.', color: 'lilac' },
@@ -234,7 +235,8 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
             ? 'M80 102 C73 54 105 30 137 35 C174 38 190 69 178 112 Q192 141 177 166 Q192 194 177 226 L160 242 L157 126 Q126 144 96 128 L87 241 L68 224 Q81 194 68 170 Q82 143 80 102Z'
             : 'M78 106 C68 61 96 31 131 32 C173 32 193 68 181 113 L168 163 Q147 130 129 131 Q104 129 88 160Z';
   const accessory = character.accessory;
-  return <div className={'avatar-art ' + (large ? 'avatar-large' : '') + ' character-illustration hair-' + categoryClass(character.hair) + ' gender-' + categoryClass(character.gender)} aria-label={character.name + ' character illustration'}>
+  const mood = character.mood ?? 'happy';
+  return <div className={'avatar-art ' + (large ? 'avatar-large' : '') + ' character-illustration hair-' + categoryClass(character.hair) + ' gender-' + categoryClass(character.gender) + ' mood-' + mood} aria-label={character.name + ' character illustration'}>
     <svg className="avatar-svg" viewBox="0 0 260 390" role="img" aria-label={character.name + ', a confident athletic illustrated life explorer'} style={{ '--skin': character.skin, '--hair': character.hairColor, '--outfit': outfit } as CSSProperties}>
       <defs>
         <linearGradient id="avatarSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb, var(--skin) 82%, white)"/><stop offset=".55" stopColor="var(--skin)"/><stop offset="1" stopColor="color-mix(in srgb, var(--skin) 82%, #754b39)"/></linearGradient>
@@ -243,7 +245,7 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
         <linearGradient id="avatarHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb, var(--hair) 74%, #785a60)"/><stop offset=".55" stopColor="var(--hair)"/><stop offset="1" stopColor="#19151c"/></linearGradient>
       </defs>
       <ellipse cx="130" cy="373" rx="62" ry="9" fill="rgba(42,31,48,.13)"/>
-      <path d="M105 243 L96 302 L89 353 Q91 364 105 364 L119 358 L133 290 L145 359 Q160 367 172 359 L160 296 L155 243Z" fill="url(#avatarTrousers)"/>
+      <path d="M105 243 L130 247 L125 292 L111 355 Q104 366 89 358 L93 326Z" fill="url(#avatarTrousers)"/><path d="M130 247 L155 243 L167 326 L172 358 Q158 367 145 355 L135 292Z" fill="url(#avatarTrousers)"/>
       <path d="M111 252 L130 289 L148 252" fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="3"/>
       <path d="M98 348 Q92 359 78 365 Q68 374 81 378 L124 377 Q131 371 121 363 L116 350Z M148 350 Q144 363 148 370 Q160 378 195 376 Q202 371 190 364 L171 350Z" fill="#f4f1f4"/>
       <path d="M77 374 Q99 382 122 375 M149 375 Q170 382 197 373" fill="none" stroke="#9c8fa3" strokeWidth="3" strokeLinecap="round"/>
@@ -270,13 +272,10 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
         <path d="M154 70 Q169 135 155 206 Q152 222 161 237"/><path d="M166 78 Q183 133 170 205 Q168 222 179 232"/>
       </g>}
       {character.hair === 'Afro' && <path d="M78 85 Q70 38 111 23 Q148 5 182 37 Q202 62 182 106 Q172 71 147 67 Q113 57 89 97Z" fill="url(#avatarHair)"/>}
-      <path d="M103 91 Q112 85 121 91 M140 91 Q150 85 159 91" stroke="#402b2c" strokeWidth="3.5" fill="none" strokeLinecap="round"/>
-      <path d="M105 100 Q112 94 120 101 M140 101 Q148 94 156 100" stroke="#38272c" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
-      <ellipse cx="114" cy="103" rx="3.5" ry="5" fill="#241c25"/><ellipse cx="147" cy="103" rx="3.5" ry="5" fill="#241c25"/>
-      <circle cx="115" cy="101" r="1.2" fill="white"/><circle cx="148" cy="101" r="1.2" fill="white"/>
+      {mood === 'sad' ? <path d="M103 94 Q112 84 122 93 M139 93 Q149 84 159 94" stroke="#402b2c" strokeWidth="3.5" fill="none" strokeLinecap="round"/> : mood === 'overwhelmed' ? <path d="M103 88 Q112 78 122 88 M139 88 Q149 78 159 88" stroke="#402b2c" strokeWidth="3.5" fill="none" strokeLinecap="round"/> : <path d="M103 91 Q112 85 121 91 M140 91 Q150 85 159 91" stroke="#402b2c" strokeWidth="3.5" fill="none" strokeLinecap="round"/>}
+      {mood === 'tired' ? <g stroke="#38272c" strokeWidth="2.8" fill="none" strokeLinecap="round"><path d="M104 103 Q113 109 122 103 M139 103 Q149 109 158 103"/></g> : <g><path d="M105 100 Q112 94 120 101 M140 101 Q148 94 156 100" stroke="#38272c" strokeWidth="2.5" fill="none" strokeLinecap="round"/><ellipse cx="114" cy="103" rx={mood === 'overwhelmed' ? 4.1 : 3.5} ry={mood === 'overwhelmed' ? 6 : 5} fill="#241c25"/><ellipse cx="147" cy="103" rx={mood === 'overwhelmed' ? 4.1 : 3.5} ry={mood === 'overwhelmed' ? 6 : 5} fill="#241c25"/><circle cx="115" cy="101" r="1.2" fill="white"/><circle cx="148" cy="101" r="1.2" fill="white"/></g>}
       <path d="M130 105 L126 118 L132 120" stroke="#a66d61" strokeWidth="2" fill="none" strokeLinecap="round"/>
-      <path d="M119 130 Q130 138 143 129" stroke="#8e4d59" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
-      <path d="M121 130 Q130 133 140 130" stroke="#fff" strokeWidth="1.5" fill="none"/>
+      {mood === 'sad' ? <path d="M119 138 Q130 126 143 138" stroke="#8e4d59" strokeWidth="2.8" fill="none" strokeLinecap="round"/> : mood === 'overwhelmed' ? <ellipse cx="131" cy="135" rx="5.5" ry="7" fill="#754752" stroke="#8e4d59" strokeWidth="1.5"/> : mood === 'tired' ? <path d="M121 135 Q130 134 140 135" stroke="#8e4d59" strokeWidth="2.5" fill="none" strokeLinecap="round"/> : <><path d="M119 130 Q130 138 143 129" stroke="#8e4d59" strokeWidth="2.8" fill="none" strokeLinecap="round"/><path d="M121 130 Q130 133 140 130" stroke="#fff" strokeWidth="1.5" fill="none"/></>}
       <ellipse cx="101" cy="119" rx="8" ry="4.5" fill="#d97f83" opacity=".24"/><ellipse cx="159" cy="119" rx="8" ry="4.5" fill="#d97f83" opacity=".24"/>
       <path d="M88 101 Q77 121 92 137 M172 100 Q183 122 168 137" fill="none" stroke="rgba(49,35,51,.17)" strokeWidth="3"/>
       {accessory === 'Gold hoops' && <g fill="none" stroke="#d7ad59" strokeWidth="3.5"><circle cx="88" cy="130" r="8"/><circle cx="172" cy="130" r="8"/></g>}
@@ -291,25 +290,44 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
 }
 function AchievementCake({ candles }: { candles: number }) {
   const count = Math.max(0, Math.min(12, candles));
+  const [colours, setColours] = useState(() => {
+    try {
+      const saved = localStorage.getItem('life-central-cake-style-v1');
+      return saved ? { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7', ...JSON.parse(saved) } : { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7' };
+    } catch {
+      return { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7' };
+    }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('life-central-cake-style-v1', JSON.stringify(colours)); } catch { /* Keep the current cake even when storage is unavailable. */ }
+  }, [colours]);
+  const updateColour = (key: keyof typeof colours, value: string) => setColours(current => ({ ...current, [key]: value }));
   return <div className="achievement-cake-wrap">
-    <div className="achievement-cake-copy"><span className="eyebrow">A LITTLE CELEBRATION</span><h2>Every win deserves a candle.</h2><p>Each achievement you unlock lights another candle. Keep collecting the moments that make you proud.</p><strong>{candles} {candles === 1 ? 'candle' : 'candles'} lit</strong></div>
-    <svg className="achievement-cake-art" viewBox="0 0 540 255" role="img" aria-label={count + ' achievement candles on a celebration cake'}>
+    <div className="achievement-cake-copy"><span className="eyebrow">A LITTLE CELEBRATION</span><h2>Every win deserves a candle.</h2><p>Each achievement you unlock lights another candle. Choose the colours and make your celebration cake your own.</p><strong>{candles} {candles === 1 ? 'candle' : 'candles'} lit</strong>
+      <div className="cake-customizer" aria-label="Customize your achievement cake">
+        <label>Cake <input aria-label="Cake colour" type="color" value={colours.body} onChange={event => updateColour('body', event.target.value)}/></label>
+        <label>Icing <input aria-label="Icing colour" type="color" value={colours.icing} onChange={event => updateColour('icing', event.target.value)}/></label>
+        <label>Base <input aria-label="Base colour" type="color" value={colours.base} onChange={event => updateColour('base', event.target.value)}/></label>
+        <label>Candles <input aria-label="Candle colour" type="color" value={colours.candle} onChange={event => updateColour('candle', event.target.value)}/></label>
+      </div>
+    </div>
+    <svg className="achievement-cake-art" viewBox="0 0 540 255" role="img" aria-label={count + ' achievement candles on a customized celebration cake'}>
       <ellipse cx="270" cy="224" rx="205" ry="18" fill="rgba(75,54,83,.10)"/>
       {Array.from({ length: count }, (_, i) => {
         const x = count === 1 ? 270 : 150 + i * (240 / Math.max(1, count - 1));
         return <g key={i} className="cake-candle" transform={'translate(' + x + ' 0)'}>
           <path d="M0 77 C-12 63 -3 48 0 39 C10 51 12 64 0 77Z" fill="#f4bd65" className="cake-flame"/>
           <path d="M0 71 C-5 63 -1 56 1 52 C6 61 5 67 0 71Z" fill="#fff2bb"/>
-          <rect x="-5" y="78" width="10" height="57" rx="4" fill={i % 2 ? '#b69ac7' : '#e4aebd'}/>
+          <rect x="-5" y="78" width="10" height="57" rx="4" fill={colours.candle}/>
           <path d="M-4 91 H4 M-4 107 H4 M-4 123 H4" stroke="rgba(255,255,255,.75)" strokeWidth="2"/>
         </g>;
       })}
-      <path d="M88 143 Q270 114 452 143 L435 211 Q270 238 105 211Z" fill="#bd9ac7"/>
-      <path d="M88 143 Q270 114 452 143 L447 166 Q270 194 93 166Z" fill="#f1dce8"/>
+      <path d="M88 143 Q270 114 452 143 L435 211 Q270 238 105 211Z" fill={colours.body}/>
+      <path d="M88 143 Q270 114 452 143 L447 166 Q270 194 93 166Z" fill={colours.icing}/>
       <path d="M88 143 Q120 127 145 139 Q170 150 195 138 Q220 126 245 138 Q270 150 295 138 Q320 126 345 138 Q370 150 395 138 Q425 126 452 143" fill="none" stroke="#fff8fb" strokeWidth="9" strokeLinecap="round"/>
-      <path d="M108 183 Q270 210 432 183" fill="none" stroke="#e8c9e0" strokeWidth="7" strokeLinecap="round"/>
-      <path d="M104 207 Q270 231 436 207 L427 226 Q270 252 113 226Z" fill="#896e9e"/>
-      <path d="M143 211 Q270 230 397 211" fill="none" stroke="#d6bedf" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M108 183 Q270 210 432 183" fill="none" stroke={colours.icing} strokeWidth="7" strokeLinecap="round"/>
+      <path d="M104 207 Q270 231 436 207 L427 226 Q270 252 113 226Z" fill={colours.base}/>
+      <path d="M143 211 Q270 230 397 211" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="5" strokeLinecap="round"/>
       <path d="M250 128 Q270 91 290 128" fill="none" stroke="#e6b66e" strokeWidth="4"/>
       <circle cx="270" cy="112" r="7" fill="#d8a96c"/>
       <path d="M270 104 Q253 88 243 99 Q250 111 270 112 Q290 111 297 98 Q283 87 270 104Z" fill="#d98c9e"/>
@@ -519,7 +537,7 @@ export default function App() {
       <Pill tone="active">{locations.length} places to explore</Pill>
     </section>
     <section className="city-banner">
-      <div className="city-sky"><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-road"/></div>
+      <div className="city-sky"><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-walker" aria-label="Your character walking through the city"><Avatar character={data.character} large/></div><div className="city-road"/></div>
       <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · DISTRICT MAP</span><h2>A city built around your life.</h2><p>One world. Every part of your next chapter.</p></div>
       <div className="city-world-orbit" role="img" aria-label="A softly rotating illustrated world with orbital rings">
         <div className="orbit-ring orbit-ring-back"/>
@@ -534,15 +552,15 @@ export default function App() {
     {openLocation && <div className="city-location-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpenLocation(false); }}>
       <section className="city-location-modal" role="dialog" aria-modal="true" aria-labelledby="city-location-title">
         <header className="city-location-heading"><div><span className="eyebrow">{currentLocation.type} · YOUR CITY</span><h2 id="city-location-title">{currentLocation.name}</h2><p>{currentLocation.desc}</p></div><button type="button" className="city-location-close" aria-label="Close location" onClick={() => setOpenLocation(false)}>×</button></header>
-        <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' apartment-scene-entry' : '')} role={currentLocation.id === 'home' ? 'button' : 'img'} tabIndex={currentLocation.id === 'home' ? 0 : undefined} aria-label={currentLocation.id === 'home' ? 'Enter and decorate your apartment' : 'Illustrated view of ' + currentLocation.name} onClick={() => { if (currentLocation.id === 'home') enterApartment(); }} onKeyDown={event => { if (currentLocation.id === 'home' && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); enterApartment(); } }}>
+        <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' apartment-scene-entry' : '')} role="button" tabIndex={0} aria-label={'Enter ' + currentLocation.name} onClick={() => { if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); } }}>
           <div className="scene-window"><span/></div><div className="scene-shelves"/>
           <div className="scene-feature"><span>{currentLocation.icon}</span></div>
           <div className="scene-plant scene-plant-left"/><div className="scene-plant scene-plant-right"/>
           <div className="scene-table"/><div className="scene-floor"/>
           <div className="scene-light-wash"/><span className="scene-stamp">{currentLocation.type}</span>
-          {currentLocation.id === 'home' && <span className="scene-enter-apartment">Enter your apartment <b>↗</b></span>}
+          <span className="scene-enter-apartment">{currentLocation.id === 'home' ? 'Enter your apartment' : 'Enter ' + currentLocation.name} <b>↗</b></span>
         </div>
-        <div className="city-location-footer"><div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={enterApartment}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Continue <span>→</span></button>}</div></div>
+        <div className="city-location-footer"><div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={enterApartment}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Enter {currentLocation.name} <span>↗</span></button>}</div></div>
       </section>
     </div>}
     <Apartment open={apartmentOpen} onClose={() => setApartmentOpen(false)} data={data.apartment} update={change => setData(current => ({ ...current, apartment: change(current.apartment) }))} completedTasks={completed} />
@@ -556,6 +574,7 @@ export default function App() {
         <div className="field-row"><label className="field-label">Skin tone<select value={characterDraft.skin} onChange={e => setCharacterDraft(c => ({ ...c, skin: e.target.value }))}><option value="#f1c6a5">Light</option><option value="#d99b72">Warm tan</option><option value="#b87958">Medium</option><option value="#9b654d">Deep warm</option><option value="#704532">Deep</option></select></label><label className="field-label">Hair style<select value={characterDraft.hair} onChange={e => setCharacterDraft(c => ({ ...c, hair: e.target.value }))}>{['Curly', 'Afro', 'Locs', 'Braids', 'Straight', 'Wavy', 'Bun', 'Short'].map(v => <option key={v}>{v}</option>)}</select></label></div>
         <div className="field-row"><label className="field-label">Hair colour<select value={characterDraft.hairColor} onChange={e => setCharacterDraft(c => ({ ...c, hairColor: e.target.value }))}><option value="#241a26">Espresso</option><option value="#4b2c22">Dark brown</option><option value="#733f2d">Chestnut</option><option value="#171717">Soft black</option><option value="#714c85">Plum</option></select></label><label className="field-label">Outfit<select value={characterDraft.outfit} onChange={e => setCharacterDraft(c => ({ ...c, outfit: e.target.value }))}>{['Everyday', 'Campus', 'Work', 'Church', 'Gym', 'Sleepwear', 'Weekend'].map(v => <option key={v}>{v}</option>)}</select></label></div>
         <label className="field-label">Accessories<select value={characterDraft.accessory} onChange={e => setCharacterDraft(c => ({ ...c, accessory: e.target.value }))}>{['Gold hoops', 'Silver studs', 'Glasses', 'Necklace', 'Watch', 'No accessory'].map(v => <option key={v}>{v}</option>)}</select></label>
+        <div className="character-mood-picker"><span className="eyebrow">HOW IS SHE FEELING TODAY?</span><div>{([{ value: 'happy', label: '😊 Happy' }, { value: 'sad', label: '😔 Sad' }, { value: 'overwhelmed', label: '😵‍💫 Overwhelmed' }, { value: 'tired', label: '😴 Tired' }] as { value: CharacterMood; label: string }[]).map(item => <button type="button" key={item.value} aria-pressed={(characterDraft.mood ?? 'happy') === item.value} onClick={() => setCharacterDraft(c => ({ ...c, mood: item.value }))}>{item.label}</button>)}</div><small>Choose an expression. Your character’s face and city companion will change with it.</small></div>
         <div className="customizer-actions"><button className="button button-soft" onClick={() => setCharacterDraft(initialData.character)}>Reset preview</button><button className="button button-plum" onClick={saveCharacter}>Save character <span>✓</span></button></div>
         <p className="helper-text">This starter studio saves your character preferences. Your character has a new illustrated look. Change the hair, outfit, colours and accessories to make the explorer your own.</p>
       </section></div>
@@ -782,7 +801,7 @@ export default function App() {
 
   const renderLifeWheel = () => <LifeWheel scores={data.lifeWheel} update={(area, score) => setData(current => ({ ...current, lifeWheel: { ...current.lifeWheel, [area]: score } }))} />;
 
-  const renderSettings = () => <><section className="page-intro"><div><span className="eyebrow">MAKE HOME CENTRAL YOURS</span><h1>Settings & privacy.</h1><p>Your preferences and your data stay in your hands.</p></div><Pill tone="active">Saved on this device</Pill></section><div className="settings-layout"><section className="panel"><span className="eyebrow">YOUR PROFILE</span><h2>Personal details</h2><label className="field-label">Display name<input value={data.character.name} onChange={e => setData(d => ({ ...d, character: { ...d.character, name: e.target.value } }))}/></label><label className="field-label">Primary currency<select value={data.currency} onChange={e => setData(d => ({ ...d, currency: e.target.value }))}><option>JMD</option><option>USD</option><option>GBP</option><option>CAD</option></select></label><div className="setting-readonly"><span>Default location</span><strong>Jamaica</strong></div><div className="setting-readonly"><span>Time zone</span><strong>America/Jamaica</strong></div></section><section className="panel"><span className="eyebrow">YOUR DATA</span><h2>Backup & restore</h2><p className="panel-subtitle">Your current version saves to this browser's local storage. Export a backup before clearing browser data or moving devices.</p><button className="button button-plum full-button" onClick={exportData}>↓ Export my data</button><label className="button button-soft full-button import-label">↑ Restore from backup<input type="file" accept="application/json" onChange={importData}/></label><div className="privacy-note"><span>♧</span><p>No bank connection or external AI service is enabled. Your data is not sent to a server by this starter build.</p></div></section></div><details open className="panel legacy-disclosure settings-appearance"><summary><span><span className="eyebrow">APPEARANCE & ACCOUNT</span><strong>Full settings and personalisation</strong></span><b>＋</b></summary><div className="legacy-content"><OriginalSettings /></div></details></>;
+  const renderSettings = () => <><section className="page-intro"><div><span className="eyebrow">MAKE HOME CENTRAL YOURS</span><h1>Settings &amp; Privacy</h1><p>Your preferences and your data stay in your hands.</p></div><Pill tone="active">Saved on this device</Pill></section><div className="settings-layout"><section className="panel"><span className="eyebrow">YOUR PROFILE</span><h2>Personal details</h2><label className="field-label">Display name<input value={data.character.name} onChange={e => setData(d => ({ ...d, character: { ...d.character, name: e.target.value } }))}/></label><label className="field-label">Primary currency<select value={data.currency} onChange={e => setData(d => ({ ...d, currency: e.target.value }))}><option>JMD</option><option>USD</option><option>GBP</option><option>CAD</option></select></label><div className="setting-readonly"><span>Default location</span><strong>Jamaica</strong></div><div className="setting-readonly"><span>Time zone</span><strong>America/Jamaica</strong></div></section><section className="panel"><span className="eyebrow">YOUR DATA</span><h2>Backup & restore</h2><p className="panel-subtitle">Your current version saves to this browser's local storage. Export a backup before clearing browser data or moving devices.</p><button className="button button-plum full-button" onClick={exportData}>↓ Export my data</button><label className="button button-soft full-button import-label">↑ Restore from backup<input type="file" accept="application/json" onChange={importData}/></label><div className="privacy-note"><span>♧</span><p>No bank connection or external AI service is enabled. Your data is not sent to a server by this starter build.</p></div></section></div><OriginalSettings /></>;
 
   const renderLegacy = () => <>
     <section className="page-intro"><div><span className="eyebrow">YOUR ORIGINAL WORKSPACE</span><h1>Life Central tools.</h1><p>Your original Dashboard and Brain Dump remain available here. Your full account and appearance settings are now in the Settings tab.</p></div><Pill tone="active">Legacy tools preserved</Pill></section>

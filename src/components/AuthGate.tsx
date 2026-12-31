@@ -50,16 +50,28 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const go = (m: Mode) => { setMode(m); setMessage(''); };
 
   return (
-    <div className="login"><form className="auth" onSubmit={submit}>
-      <div className="row between"><span>Life Central</span>
-        <button type="button" className="textlink" onClick={() => go(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Sign up' : 'Log in'}</button></div>
-      <h1>{mode === 'login' ? 'Log in' : mode === 'register' ? 'Sign up' : mode === 'forgot' ? 'Reset' : 'New password'}</h1>
-      <p className="muted">Your Life, Organized. Your Goals, in Motion.</p>
-      {mode !== 'reset' && <label className="field"><span aria-hidden="true">@</span><input type="email" aria-label="Email" placeholder="E-mail address" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>}
-      {mode !== 'forgot' && <label className="field"><span aria-hidden="true">🔑</span><input type="password" aria-label="Password" placeholder={mode === 'reset' ? 'New password' : 'Password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
-        {mode === 'login' && <button type="button" onClick={() => go('forgot')}>I forgot</button>}</label>}
-      <div className="row between"><small>{TITLE[mode]}</small><button className="go" aria-label={TITLE[mode]} disabled={busy}>›</button></div>
-      {message && <p role="status">{message}</p>}
-    </form></div>
+    <div className="login login-home-central">
+      <div className="login-atmosphere" aria-hidden="true"><span/><span/><span/></div>
+      <form className="auth auth-life-central" onSubmit={submit}>
+        <div className="login-brand-row">
+          <div className="login-brand-lockup">
+            <span className="login-brand-mark">h<i>✦</i></span>
+            <span className="login-brand-copy"><strong>home central</strong><small>YOUR LIFE, IN MOTION</small></span>
+          </div>
+          <button type="button" className="textlink" onClick={() => go(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Log in'}</button>
+        </div>
+        <div className="login-welcome">
+          <span className="eyebrow">YOUR LIFE. YOUR CITY. YOUR NEXT CHAPTER.</span>
+          <h1>{mode === 'login' ? 'Welcome home.' : mode === 'register' ? 'Make this world yours.' : mode === 'forgot' ? 'A fresh start.' : 'Choose a new password.'}</h1>
+          <p>{mode === 'login' ? 'Sign in and pick up where your story left off.' : mode === 'register' ? 'Create your space to plan, grow and celebrate your progress.' : mode === 'forgot' ? 'We’ll send you a link to get back into your space.' : 'Your new password will secure your Life Central account.'}</p>
+        </div>
+        {mode !== 'reset' && <label className="field"><span aria-hidden="true">✉</span><input type="email" aria-label="Email" placeholder="Email address" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>}
+        {mode !== 'forgot' && <label className="field"><span aria-hidden="true">🔑</span><input type="password" aria-label="Password" placeholder={mode === 'reset' ? 'New password' : 'Password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+          {mode === 'login' && <button type="button" onClick={() => go('forgot')}>Forgot?</button>}</label>}
+        <div className="login-submit-row"><span>{TITLE[mode]}</span><button className="go" aria-label={TITLE[mode]} disabled={busy}>{busy ? '…' : '→'}</button></div>
+        {message && <p className="login-message" role="status">{message}</p>}
+        <p className="login-footnote">A thoughtful space for your everyday life.</p>
+      </form>
+    </div>
   );
 }

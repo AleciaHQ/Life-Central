@@ -16,6 +16,7 @@ export type ReadingBook = {
   rating?: number;
   favourite?: boolean;
   quotes?: string[];
+  personalTakeaway?: string;
   finishedAt?: string | null;
 };
 
@@ -60,11 +61,12 @@ type BookDraft = {
   colour: string;
   coverUrl: string;
   bookUrl: string;
+  personalTakeaway: string;
 };
 
 const CATEGORIES = ['Fiction', 'Life story', 'Self-growth', 'Faith', 'Business', 'Tech & data', 'Study', 'Romance', 'Other'];
 const EMPTY_TIMER = (): ReadingTimer => ({ durationSeconds: 0, remainingSeconds: 0, endsAt: null, startedAt: null, paused: false, bookId: null });
-const BLANK_BOOK: BookDraft = { title: '', author: '', description: '', category: 'Self-growth', status: 'Want to read', totalPages: '', page: '', colour: '#8f789d', coverUrl: '', bookUrl: '' };
+const BLANK_BOOK: BookDraft = { title: '', author: '', description: '', category: 'Self-growth', status: 'Want to read', totalPages: '', page: '', colour: '#8f789d', coverUrl: '', bookUrl: '', personalTakeaway: '' };
 const uid = () => `read-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 const shiftDate = (iso: string, amount: number) => {
   const date = new Date(`${iso}T12:00:00-05:00`);
@@ -222,6 +224,7 @@ export function ReadingRoom({ data, update, today, notify }: {
       colour: book.colour || '#8f789d',
       coverUrl: book.coverUrl || '',
       bookUrl: book.bookUrl || '',
+      personalTakeaway: book.personalTakeaway || '',
     });
     setOpenBookId('');
     setShowBookForm(true);
@@ -247,6 +250,7 @@ export function ReadingRoom({ data, update, today, notify }: {
       colour: bookDraft.colour,
       coverUrl: bookDraft.coverUrl.trim() || undefined,
       bookUrl: bookDraft.bookUrl.trim() || undefined,
+      personalTakeaway: bookDraft.personalTakeaway.trim(),
       rating: old?.rating || 0,
       favourite: old?.favourite || false,
       quotes: old?.quotes || [],
@@ -438,8 +442,8 @@ export function ReadingRoom({ data, update, today, notify }: {
       {showBookForm && <div className="rr-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowBookForm(false); }}><form className="rr-book-modal" onSubmit={saveBook}><div className="rr-modal-heading"><div><span className="eyebrow">YOUR BOOK COLLECTION</span><h2>{editingBookId ? 'Edit book details' : 'Add a book'}</h2></div><button type="button" className="icon-button" onClick={() => setShowBookForm(false)}>×</button></div><div className="rr-form-grid">
         <label>Book title<input autoFocus required value={bookDraft.title} onChange={(event) => setBookDraft({ ...bookDraft, title: event.target.value })} placeholder="Enter the book title"/></label>
         <label>Author<input value={bookDraft.author} onChange={(event) => setBookDraft({ ...bookDraft, author: event.target.value })} placeholder="Author's name"/></label>
-        <label className="rr-full-field">Brief book description<textarea rows={3} maxLength={500} value={bookDraft.description} onChange={(event) => setBookDraft({ ...bookDraft, description: event.target.value })} placeholder="What is this book about? Add a short summary or why you want to read it…"/></label>
-        <label className="rr-full-field">What is this book about?<textarea rows={3} maxLength={700} value={bookDraft.description} onChange={(event) => setBookDraft({ ...bookDraft, description: event.target.value })} placeholder="Add a short description, key themes or why you want to read it…"/></label>
+        <label className="rr-full-field">Book summary or publisher synopsis<textarea rows={4} maxLength={1200} value={bookDraft.description} onChange={(event) => setBookDraft({ ...bookDraft, description: event.target.value })} placeholder="Paste a short synopsis or write what the book is about. The owl will organise this into a plain-language guide…"/></label>
+        <label className="rr-full-field">What I want to take from this book<textarea rows={3} maxLength={900} value={bookDraft.personalTakeaway} onChange={(event) => setBookDraft({ ...bookDraft, personalTakeaway: event.target.value })} placeholder="What are you hoping this book will help you understand, practise or change in your own life?"/></label>
         <label>Category<select value={bookDraft.category} onChange={(event) => setBookDraft({ ...bookDraft, category: event.target.value })}>{CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select></label>
         <label>Shelf<select value={bookDraft.status} onChange={(event) => setBookDraft({ ...bookDraft, status: event.target.value as ReadingBook['status'] })}><option value="Want to read">Want to read</option><option value="Reading">Currently reading</option><option value="Completed">Finished</option></select></label>
         <label>Total pages<input type="number" min={1} value={bookDraft.totalPages} onChange={(event) => setBookDraft({ ...bookDraft, totalPages: event.target.value })} placeholder="Optional"/></label>
@@ -459,7 +463,8 @@ export function ReadingRoom({ data, update, today, notify }: {
               <div className="rr-owl-explanation-block"><strong>In a nutshell</strong><p>{bookSummaryMain}</p></div>
               {bookSummaryDetails.length > 0 && <div className="rr-owl-explanation-block"><strong>What to look out for</strong><ul>{bookSummaryDetails.map((line,index)=><li key={index}>{line}</li>)}</ul></div>}
               <div className="rr-owl-explanation-block"><strong>Something to take with you</strong><p>{bookSummaryTakeaway}</p></div>
-              <p className="rr-owl-disclaimer">This reading guide is organised from the short description you saved for this book. It does not claim to summarise chapters you have not provided.</p>
+              <div className="rr-owl-explanation-block rr-owl-personal-takeaway"><strong>What this could mean in your life</strong>{selectedBook.personalTakeaway ? <p>{selectedBook.personalTakeaway}</p> : <><p>Your personal reflection has not been added yet. Think about one idea from this book that you could use in your studies, relationships, faith, work or daily routine.</p><button type="button" className="button button-soft" onClick={() => openEdit(selectedBook)}>Write my takeaway</button></>}</div>
+              <p className="rr-owl-disclaimer>This guide is organised from the synopsis you provide. Your personal reflection is saved separately, so the owl does not pretend to know what a book means to you.</p>
             </> : <div className="rr-owl-explanation-empty"><p>Add a short synopsis or publisher description in <strong>Edit details</strong>, and the owl will break it into the main idea, details and a takeaway.</p><button type="button" className="button button-soft" onClick={() => openEdit(selectedBook)}>Add book summary</button></div>}
           </div>
         </section>

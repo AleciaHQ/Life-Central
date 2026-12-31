@@ -31,12 +31,14 @@ export function LifeWheel({ scores, update }: { scores: LifeWheelScores; update:
         <section className="panel life-wheel-chart-panel">
           <div className="panel-heading"><div><span className="eyebrow">A VIEW OF YOUR LIFE</span><h2>Balance at a glance</h2><p className="panel-subtitle">A wider, rounder shape means these areas feel more balanced to you.</p></div><span className="round-soft-icon">✧</span></div>
           <svg className="life-wheel-chart" viewBox="0 0 370 370" role="img" aria-label="Radar chart of your eight life areas">
+            <defs><radialGradient id="lifeWheelBackdrop"><stop offset="0%" stopColor="#ffffff"/><stop offset="72%" stopColor="#faf5fc"/><stop offset="100%" stopColor="#f1e9f5"/></radialGradient><radialGradient id="lifeWheelArea"><stop offset="0%" stopColor="#c7a8d8" stopOpacity=".18"/><stop offset="100%" stopColor="#9071a5" stopOpacity=".55"/></radialGradient><filter id="lifeWheelGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+            <circle cx="185" cy="185" r="166" fill="url(#lifeWheelBackdrop)" stroke="#e6d9ec" strokeWidth="1.5"/>
             {[2,4,6,8,10].map((level) => <polygon key={level} points={polygon(Array(8).fill(level))} fill="none" stroke="#e9e2ed" strokeWidth="1"/>)}
             {LIFE_WHEEL_AREAS.map((area,index) => { const [x,y]=point(index,10); return <line key={area.id} x1="185" y1="185" x2={x} y2={y} stroke="#e9e2ed" strokeWidth="1"/>; })}
-            <polygon points={polygon(values)} fill="rgba(159,129,174,.22)" stroke="#9679a4" strokeWidth="2.5" strokeLinejoin="round"/>
+            <polygon points={polygon(values)} fill="url(#lifeWheelArea)" stroke="#9679a4" strokeWidth="3" strokeLinejoin="round" filter="url(#lifeWheelGlow)"/>
             {values.map((value,index) => { const [x,y]=point(index,value); return <circle key={index} cx={x} cy={y} r="5" fill="#8e719c" stroke="white" strokeWidth="2"/>; })}
             {LIFE_WHEEL_AREAS.map((area,index) => { const [x,y]=point(index,12,185,158); return <text key={area.id} x={x} y={y} textAnchor="middle" dominantBaseline="middle">{area.name}</text>; })}
-            <circle cx="185" cy="185" r="30" fill="#f2edf5" stroke="#e7deeb"/>
+            <circle cx="185" cy="185" r="32" fill="#f8f2fa" stroke="#d9c9e2" strokeWidth="1.5"/>
             <text x="185" y="180" textAnchor="middle" className="life-wheel-centre">YOU</text>
             <text x="185" y="197" textAnchor="middle" className="life-wheel-centre-sub">{average.toFixed(1)} / 10</text>
           </svg>

@@ -1231,3 +1231,191 @@ html[data-font],html[data-font] body{font-family:var(--hc-app-font)!important}
   .reminder-calendar-copy{min-width:calc(100% - 60px)}
   .reminder-calendar-actions{width:100%;padding-left:51px}
 }
+
+
+/* Life Central typography: all saved typefaces are available and applied consistently. */
+:root{--hc-app-font:'Poppins',sans-serif}
+:root[data-font="poppins"]{--hc-app-font:'Poppins',sans-serif}
+:root[data-font="inter"]{--hc-app-font:'Inter',sans-serif}
+:root[data-font="dm-sans"]{--hc-app-font:'DM Sans',sans-serif}
+:root[data-font="nunito"]{--hc-app-font:'Nunito',sans-serif}
+html[data-font],html[data-font] body,html[data-font] body *{font-family:var(--hc-app-font)!important}
+html[data-font] svg text{font-family:var(--hc-app-font)!important}
+
+/* Settings: one vertical path, with clear, readable controls. */
+.settings-layout{grid-template-columns:minmax(0,1fr)!important}
+.settings-look-panel{display:flex;flex-direction:column;gap:0;padding:clamp(20px,3vw,34px)}
+.settings-look-heading{padding-bottom:20px;border-bottom:1px solid #eee7f0}
+.settings-look-heading h2{margin:6px 0;color:#55435d;font-size:clamp(23px,2.5vw,30px)}
+.settings-look-heading p,.settings-control-group p{margin:5px 0 0;color:#918696;font-size:11px;line-height:1.6}
+.settings-control-group{display:flex;flex-direction:column;gap:12px;padding:20px 0;border-bottom:1px solid #f0eaf1}
+.settings-control-group h3{margin:0;color:#66556d;font-size:14px}
+.settings-option-row{display:flex;flex-wrap:wrap;gap:8px}
+.settings-option-row button{min-height:38px;padding:9px 15px;border:1px solid #e9e1ec;border-radius:12px;background:#fff;color:#695970;font-size:11px;font-weight:600;transition:background .18s,border-color .18s,transform .18s}
+.settings-option-row button[aria-pressed="true"]{border-color:#a88db5;background:#f0e8f4;color:#654a73;box-shadow:0 0 0 3px rgba(160,129,174,.11)}
+.settings-option-row button:hover{transform:translateY(-1px)}
+.settings-palette-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:9px}
+.settings-palette-grid button{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid #eee7f0;border-radius:12px;background:#fff;color:#6e6073;text-align:left;font-size:10px}
+.settings-palette-grid button[aria-pressed="true"]{border-color:#9b7da8;background:#f8f3fa;box-shadow:0 0 0 2px rgba(160,129,174,.12)}
+.settings-palette-swatch{display:flex;flex:none;width:34px;height:27px;overflow:hidden;border-radius:8px}
+.settings-palette-swatch i{flex:1}
+.settings-field{display:flex;align-items:center;gap:14px;color:#786b7e;font-size:11px;font-weight:600}
+.settings-field input[type="color"]{width:45px;height:34px;padding:3px;border:1px solid #e8e0ea;border-radius:9px;background:#fff}
+.settings-reset-accent{align-self:flex-start;padding:3px 0;border:0;background:transparent;color:#8b7295;font-size:10px;text-decoration:underline}
+.settings-save-row{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding-top:22px}
+.settings-save-row p{margin:0;color:#8b8090;font-size:10px;line-height:1.5}
+@media(max-width:620px){.settings-look-panel{padding:18px 14px}.settings-palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-save-row{align-items:stretch;flex-direction:column}.settings-save-row .button{width:100%}}
+
+/* A brighter, living city: warm daylight, golden sun and a walking companion. */
+.city-banner{min-height:255px!important;background:linear-gradient(110deg,#bde4f8 0%,#e8f5ff 44%,#fff0b8 100%)!important}
+.city-sun{width:106px!important;height:106px!important;top:22px!important;right:22%!important;background:radial-gradient(circle at 38% 34%,#fff9ae 0%,#ffe75c 48%,#ffc928 100%)!important;opacity:1!important;box-shadow:0 0 0 15px rgba(255,229,95,.17),0 0 48px 20px rgba(255,218,63,.52)!important;animation:sun-warmth 4s ease-in-out infinite alternate}
+.city-sky{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,236,169,.12))}
+.sky-cloud{background:rgba(255,255,255,.78)!important;filter:drop-shadow(0 6px 8px rgba(90,139,164,.12));animation:city-cloud-drift 24s ease-in-out infinite alternate}
+.cloud-b{animation-delay:-9s}
+.city-skyline{z-index:2}
+.city-road{z-index:3}
+.city-walker{position:absolute;z-index:4;left:3%;bottom:21px;width:88px;height:139px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;animation:city-walk-across 19s ease-in-out infinite alternate}
+.city-walker .avatar-art{width:88px!important;height:137px!important;max-width:none!important;margin:0!important;filter:drop-shadow(0 5px 6px rgba(47,55,73,.18))}
+.city-walker .avatar-svg{animation:city-step .38s ease-in-out infinite alternate;transform-origin:50% 95%}
+@keyframes city-walk-across{from{left:2%}to{left:min(82%,calc(100% - 100px))}}
+@keyframes city-step{from{transform:translateY(0) rotate(-1.8deg)}to{transform:translateY(-4px) rotate(1.8deg)}}
+@keyframes city-cloud-drift{from{translate:-8px 0}to{translate:24px 5px}}
+@keyframes sun-warmth{from{filter:brightness(1)}to{filter:brightness(1.08)}}
+.city-scene-illustration{width:100%;height:clamp(340px,48vh,520px)!important;min-height:320px!important;cursor:pointer;transition:filter .18s,transform .18s}
+.city-scene-illustration:hover{filter:saturate(1.07);transform:translateY(-1px)}
+.city-scene-illustration:focus-visible{outline:3px solid #d6b3e4;outline-offset:3px}
+.city-scene-illustration .scene-enter-apartment{z-index:8}
+.city-scene-illustration.scene-library{--scene-wall:#6d5148;--scene-floor-color:#8a6043;background:linear-gradient(180deg,#d9c2a4 0%,#ac896d 66%,#6d4937 67%,#573b30)!important}
+.scene-library .scene-shelves{left:42%;right:8%;top:12%;height:57%;background:repeating-linear-gradient(0deg,#64402f 0 9px,transparent 9px 68px),repeating-linear-gradient(90deg,#9b6f4b 0 5px,transparent 5px 44px);box-shadow:0 0 0 7px rgba(245,226,191,.16)}
+.scene-library .scene-feature{background:#e8d6ac;color:#604531}
+.city-scene-illustration.scene-wellness{--scene-wall:#d5e7d9;--scene-floor-color:#b4cbb7;background:linear-gradient(180deg,#e1f0e3 0%,#d3e5d8 65%,#b8cdbd 66%,#9fb9a6)!important}
+.scene-wellness .scene-feature{background:#e9f2e8;color:#62816c;border-radius:50%}
+.city-scene-illustration.scene-spiritual{--scene-wall:#ded6ef;--scene-floor-color:#c5b7d8;background:linear-gradient(180deg,#e9e2f7 0%,#cfc3e6 65%,#b9a9cf 66%,#9f8bb8)!important}
+.scene-spiritual .scene-window{background:linear-gradient(90deg,#d4b6e8,#f8e3b4 48%,#a9c8d6)}
+.scene-spiritual .scene-feature{background:#f6e7c4;color:#886d9d}
+.city-scene-illustration.scene-shopping{--scene-wall:#f0dce8;--scene-floor-color:#d7bccb;background:linear-gradient(180deg,#f7e8ef 0%,#efd5e3 65%,#d7b9ca 66%,#c29fb8)!important}
+.scene-shopping .scene-feature{background:#fff3f8;color:#9a6480}
+.city-scene-illustration.scene-career,.city-scene-illustration.scene-finance{--scene-wall:#dce8f1;--scene-floor-color:#bdcbd5}
+.city-scene-illustration.scene-campus{--scene-wall:#e1e7f3;--scene-floor-color:#bdc6d5}
+.city-scene-illustration.scene-cafe{--scene-wall:#eadcc9;--scene-floor-color:#cbb498}
+.city-scene-illustration.scene-travel{--scene-wall:#d8eafa;--scene-floor-color:#acc5d9}
+@media(prefers-reduced-motion:reduce){.city-walker,.city-walker .avatar-svg,.city-sun,.sky-cloud{animation:none!important}}
+
+/* Larger room-scale furniture: the sofa, refrigerator and shower read as real fixtures. */
+.apt-room-scene{min-height:480px!important}
+.apt-room-furniture{left:1%!important;right:1%!important;top:19%!important;bottom:5%!important}
+.apt-placed-item{min-width:125px!important;max-width:300px!important}
+.apt-placed-item .apt-furniture-art{height:clamp(155px,25vh,225px)!important;max-height:225px}
+.apt-placed-item>small{font-size:9px!important;padding:5px 10px!important}
+.apt-item-0{left:5%!important;bottom:8%!important;width:35%!important;max-width:310px!important}
+.apt-item-1{left:39%!important;bottom:5%!important;width:28%!important;max-width:250px!important}
+.apt-item-2{right:5%!important;bottom:10%!important;width:22%!important;max-width:190px!important}
+.apt-item-3{left:37%!important;top:5%!important;width:28%!important;max-width:235px!important}
+.apt-item-4{right:8%!important;top:39%!important;width:22%!important;max-width:195px!important}
+.apt-item-5{left:4%!important;top:38%!important;width:23%!important;max-width:200px!important}
+.apt-room-scene.apt-living .apt-item-0{left:4%!important;bottom:5%!important;width:48%!important;max-width:390px!important}
+.apt-room-scene.apt-living .apt-item-1{left:43%!important;bottom:0!important;width:27%!important;max-width:250px!important}
+.apt-room-scene.apt-living .apt-item-2{right:4%!important;bottom:14%!important;width:21%!important;max-width:190px!important}
+.apt-room-scene.apt-bedroom .apt-item-0{left:7%!important;bottom:5%!important;width:52%!important;max-width:415px!important}
+.apt-room-scene.apt-bedroom .apt-item-1{left:57%!important;bottom:7%!important;width:21%!important;max-width:180px!important}
+.apt-room-scene.apt-bedroom .apt-item-2{right:3%!important;bottom:7%!important;width:22%!important;max-width:190px!important}
+.apt-room-scene.apt-kitchen .apt-item-0{left:4%!important;bottom:6%!important;width:25%!important;max-width:210px!important}
+.apt-room-scene.apt-kitchen .apt-item-1{left:26%!important;bottom:4%!important;width:39%!important;max-width:340px!important}
+.apt-room-scene.apt-kitchen .apt-item-2{right:5%!important;top:28%!important;width:20%!important;max-width:175px!important}
+.apt-room-scene.apt-kitchen .apt-item-3{right:24%!important;bottom:1%!important;width:30%!important;max-width:260px!important}
+.apt-room-scene.apt-bathroom .apt-item-0{left:5%!important;bottom:7%!important;width:28%!important;max-width:235px!important}
+.apt-room-scene.apt-bathroom .apt-item-1{right:5%!important;bottom:5%!important;width:45%!important;max-width:370px!important}
+.apt-room-scene.apt-bathroom .apt-item-2{left:34%!important;bottom:2%!important;width:23%!important;max-width:190px!important}
+.apt-room-scene.apt-bathroom .apt-item-3{right:17%!important;top:4%!important;width:20%!important;max-width:170px!important}
+@media(max-width:700px){
+  .apt-room-scene{min-height:350px!important}
+  .apt-placed-item{min-width:83px!important;max-width:45vw!important}
+  .apt-placed-item .apt-furniture-art{height:clamp(95px,19vw,140px)!important}
+  .apt-placed-item>small{font-size:7px!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .apt-room-scene.apt-living .apt-item-0{width:48%!important}
+  .apt-room-scene.apt-bedroom .apt-item-0{width:48%!important}
+  .apt-room-scene.apt-kitchen .apt-item-1{width:38%!important}
+  .apt-room-scene.apt-bathroom .apt-item-1{width:43%!important}
+}
+
+/* A confident idle pose, readable expressions and gentle idle movement. */
+.avatar-art.character-illustration{transform-origin:50% 90%;animation:avatar-idle 3.3s ease-in-out infinite}
+@keyframes avatar-idle{0%,100%{translate:0 0}50%{translate:0 -3px}}
+.avatar-art.mood-happy .avatar-svg{filter:drop-shadow(0 7px 9px rgba(57,43,66,.14))}
+.avatar-art.mood-sad .avatar-svg{filter:saturate(.83) drop-shadow(0 7px 9px rgba(57,43,66,.12))}
+.avatar-art.mood-overwhelmed .avatar-svg{filter:saturate(.94) drop-shadow(0 7px 9px rgba(57,43,66,.12))}
+.avatar-art.mood-tired .avatar-svg{filter:brightness(.97) saturate(.78) drop-shadow(0 7px 9px rgba(57,43,66,.10))}
+.character-mood-picker{display:flex;flex-direction:column;gap:9px;margin:14px 0 5px;padding:13px;border:1px solid #eee7f0;border-radius:14px;background:#fcf9fc}
+.character-mood-picker>span{color:#8b7b91;font-size:8px;font-weight:800;letter-spacing:1px}
+.character-mood-picker>div{display:flex;flex-wrap:wrap;gap:7px}
+.character-mood-picker button{padding:8px 11px;border:1px solid #ebe3ee;border-radius:10px;background:#fff;color:#6d5b74;font-size:10px}
+.character-mood-picker button[aria-pressed="true"]{border-color:#a78ab4;background:#f0e8f4;box-shadow:0 0 0 2px rgba(160,129,174,.12)}
+.character-mood-picker small{color:#9b909f;font-size:9px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.avatar-art.character-illustration{animation:none!important}}
+
+/* Achievement cake styling controls. */
+.cake-customizer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px;max-width:280px}
+.cake-customizer label{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px 8px;border:1px solid rgba(255,255,255,.88);border-radius:10px;background:rgba(255,255,255,.75);color:#796b81;font-size:9px;font-weight:700}
+.cake-customizer input[type="color"]{width:30px;height:25px;padding:1px;border:0;border-radius:6px;background:transparent;cursor:pointer}
+@media(max-width:700px){.cake-customizer{max-width:none}}
+
+/* The Reading Room should feel like a real, warm library rather than a generic tracker. */
+.rr-room{padding-bottom:18px}
+.rr-focus-hero{background:radial-gradient(circle at 77% 42%,rgba(255,255,255,.82),transparent 25%),linear-gradient(115deg,#efe3d8 0%,#e9e2d9 42%,#dbe7df 100%)!important}
+.rr-focus-copy h2{font-family:var(--hc-app-font)!important}
+.rr-shelf-section{position:relative;padding:22px 23px 26px;border:1px solid #e6d8c9;border-radius:18px;background:linear-gradient(180deg,#fbf7f0 0%,#f5ede1 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 9px 24px rgba(86,61,44,.06)}
+.rr-shelf-section:after{content:"";position:absolute;left:0;right:0;bottom:11px;height:8px;border-radius:2px;background:linear-gradient(180deg,#c59a70,#9a6b45);box-shadow:0 5px 0 #795337,0 8px 12px rgba(70,48,32,.15);pointer-events:none}
+.rr-shelf-title h2{color:#59463a}
+.rr-shelf-title p{color:#8e7d70}
+.rr-current-grid{gap:17px}
+.rr-current-book{padding:13px;border:1px solid #eadfce;border-radius:13px;background:rgba(255,255,255,.78);box-shadow:0 8px 19px rgba(85,61,42,.08)}
+.rr-current-book .rr-book-cover{box-shadow:4px 6px 10px rgba(40,30,26,.18),inset 5px 0 0 rgba(255,255,255,.16)}
+.rr-wishlist-shelf{padding:20px 22px 13px;border-bottom:13px solid #a7774d;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(163,122,85,.08));box-shadow:0 5px 0 #795337}
+.rr-spine-book{box-shadow:inset 7px 0 0 rgba(255,255,255,.18),inset -4px 0 0 rgba(0,0,0,.10),0 7px 12px rgba(70,48,32,.16)}
+.rr-finished-pile{padding:12px 16px 20px;border-bottom:12px solid #a7774d;background:rgba(255,255,255,.3);box-shadow:0 5px 0 #795337}
+.rr-book-owl-guide{border:1px solid #e8deea;background:linear-gradient(135deg,#fbf8fc,#f1eaf5)!important}
+.rr-owl-personal-takeaway{padding:13px;border:1px solid #e6d8ec;border-radius:12px;background:rgba(255,255,255,.72)}
+.rr-owl-personal-takeaway .button{margin-top:7px}
+.rr-book-detail-modal{max-height:92vh;overflow-y:auto}
+
+/* Login should look like the current glassy Home Central experience. */
+.login-home-central{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100vh;overflow:hidden;padding:24px;background:radial-gradient(circle at 12% 12%,rgba(223,204,236,.78),transparent 32%),radial-gradient(circle at 90% 82%,rgba(216,232,224,.8),transparent 34%),linear-gradient(145deg,#f7f3f8,#edf1f4 54%,#f8f1e9)!important}
+.login-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.login-atmosphere span{position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.32);filter:blur(2px)}
+.login-atmosphere span:nth-child(1){left:-80px;top:12%}
+.login-atmosphere span:nth-child(2){right:-90px;top:3%;width:330px;height:330px}
+.login-atmosphere span:nth-child(3){right:20%;bottom:-190px;width:400px;height:400px}
+.auth-life-central{position:relative;width:min(470px,100%);padding:clamp(25px,5vw,42px)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:28px!important;background:rgba(255,255,255,.78)!important;box-shadow:0 28px 80px rgba(69,53,82,.14)!important;-webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%)}
+.login-brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:38px}
+.login-brand-lockup{display:flex;align-items:center;gap:11px}
+.login-brand-mark{position:relative;display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#9479a7,#6f587e);color:#fff;font-size:25px;font-weight:700;box-shadow:0 7px 16px rgba(104,79,119,.22)}
+.login-brand-mark i{position:absolute;right:-4px;top:-5px;color:#f5d67a;font-size:12px;font-style:normal}
+.login-brand-copy{display:flex;flex-direction:column;gap:3px}
+.login-brand-copy strong{color:#4f4056;font-size:17px;font-weight:700;letter-spacing:-.4px}
+.login-brand-copy small{color:#a296a8;font-size:7px;font-weight:800;letter-spacing:1.6px}
+.login-welcome{margin-bottom:27px}
+.login-welcome .eyebrow{color:#987da3;font-size:8px;letter-spacing:1.2px}
+.login-welcome h1{margin:9px 0;color:#4d3d55;font-size:clamp(29px,5vw,39px);letter-spacing:-1.1px;line-height:1.08}
+.login-welcome p{margin:0;color:#918595;font-size:11px;line-height:1.7}
+.auth-life-central .field{display:flex;align-items:center;gap:11px;min-height:51px;margin:12px 0;padding:0 14px;border:1px solid #ebe4ee;border-radius:14px;background:rgba(255,255,255,.86)}
+.auth-life-central .field>span{color:#9a86a3;font-size:15px}
+.auth-life-central .field input{min-width:0;flex:1;border:0!important;outline:0;background:transparent!important;color:#52445b;font-size:12px}
+.auth-life-central .field button{border:0;background:transparent;color:#8b7099;font-size:9px;font-weight:700}
+.login-submit-row{display:flex;align-items:center;justify-content:space-between;margin-top:21px;color:#928596;font-size:9px;font-weight:700}
+.auth-life-central .go{display:grid;place-items:center;width:47px;height:47px;border:0;border-radius:14px;background:linear-gradient(135deg,#9274a5,#6e587d);color:white;font-size:22px;box-shadow:0 8px 17px rgba(112,82,132,.2)}
+.login-message{margin-top:14px;color:#86627a;font-size:10px;line-height:1.5}
+.login-footnote{margin:28px 0 0;color:#b0a5b4;font-size:8px;text-align:center}
+@media(max-width:540px){.login-home-central{padding:16px}.auth-life-central{border-radius:21px!important}.login-brand-row{margin-bottom:30px}}
+
+/* Give the Life Wheel a little depth while keeping its data and sliders intact. */
+.life-wheel-chart-panel{background:linear-gradient(145deg,#fff,#faf6fb)!important}
+.life-wheel-chart{filter:drop-shadow(0 8px 12px rgba(103,78,116,.08))}
+.life-wheel-chart polygon[fill^="url"]{stroke-width:3}
+.life-wheel-chart text{font-size:10px;fill:#66556d}
+.life-wheel-chart .life-wheel-centre{font-weight:800;letter-spacing:.8px}
+.life-wheel-chart .life-wheel-centre-sub{font-size:8px;font-weight:600}
+.life-wheel-score-row{padding:13px 0;border-bottom:1px solid #f0eaf2}
+.life-wheel-score-heading strong{color:#57485e}
+.life-wheel-score-heading small{color:#928696}
+.life-wheel-score-row input[type="range"]{accent-color:#977aa6}
+@media(min-width:1000px){.life-wheel-layout{grid-template-columns:minmax(360px,1fr) minmax(360px,1fr)}}
