@@ -25,7 +25,7 @@ const skinTones = ['#f2cdb3', '#e5b99a', '#d3a081', '#bd8060', '#9b654d', '#7045
 const hairColours = ['#171316', '#35231f', '#70472f', '#a66b3e', '#d2a45e', '#b56e84', '#604c7a'];
 const eyeColours = ['#382923', '#6c5239', '#66845f', '#608ba2', '#777c86'];
 const clothingColours = ['#279052', '#d76d58', '#6687a9', '#805c83', '#4e8279', '#27364b', '#c77f91', '#d3aa75', '#26242d', '#f1e9de'];
-const expressions = ['neutral', 'smiling', 'happy', 'laughing', 'giggling', 'surprised', 'worried', 'sad', 'disappointed', 'frustrated', 'thinking', 'confident', 'excited', 'sleeping'];
+const expressions = ['neutral', 'smiling', 'happy', 'laughing', 'giggling', 'speaking', 'surprised', 'worried', 'sad', 'disappointed', 'frustrated', 'thinking', 'confident', 'excited', 'sleeping'];
 const poses = ['Relaxed', 'Wave', 'Hands on hips', 'Arms raised'];
 
 const titleCase = (value: string) => value.replace(/\b\w/g, letter => letter.toUpperCase());
@@ -70,9 +70,11 @@ export function CharacterStudio({ character, onChange, onSave }: Props) {
     setDialogue(line);
     if (!audioEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
+    updateExpression('speaking');
     const utterance = new SpeechSynthesisUtterance(line);
     utterance.rate = 0.96;
     utterance.pitch = 1.08;
+    utterance.onend = () => updateExpression('smiling');
     window.speechSynthesis.speak(utterance);
   };
 
