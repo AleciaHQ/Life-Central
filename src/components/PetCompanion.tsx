@@ -20,12 +20,12 @@ export function PetCompanion({ pet, onPetChange, onActivityChange, completedQues
   const interact = (kind: string) => {
     setAction(kind); window.setTimeout(() => setAction('idle'), 850);
     const change = (patch: Partial<Needs>) => setNeeds(current => Object.fromEntries(Object.entries(current).map(([key,value]) => [key, Math.max(0,Math.min(100,patch[key as keyof Needs] ?? value))])) as Needs);
-    if (kind === 'feed') { change({ hunger:100, happiness:needs.happiness+8 }); setMeals(v=>v+1); onActivityChange('eating'); setReaction('Yum! That was delicious. 🥣'); }
+    if (kind === 'feed') { change({ hunger:100, happiness:needs.happiness+8 }); setMeals(v=>v+1); onActivityChange('eating'); onPetChange({...pet,mood:'Curious'}); setReaction('Yum! That was delicious. 🥣'); }
     if (kind === 'play') { change({ happiness:100, energy:needs.energy-18, hunger:needs.hunger-8 }); setPlayCount(v=>v+1); onActivityChange('playing'); setReaction('Again! Again! Let’s play! 🎾'); onPetChange({...pet,mood:'Playful'}); }
-    if (kind === 'cuddle') { change({ affection:100, happiness:needs.happiness+12 }); setReaction('Aww, I love cuddles. 💗'); }
+    if (kind === 'cuddle') { change({ affection:100, happiness:needs.happiness+12 }); onActivityChange('playing'); onPetChange({...pet,mood:'Playful'}); setReaction('Aww, I love cuddles. 💗'); }
     if (kind === 'rest') { change({ energy:100, hunger:needs.hunger-4 }); onActivityChange('sleeping'); setReaction('Zzz… a little nap feels lovely. 💤'); onPetChange({...pet,mood:'Sleepy'}); }
-    if (kind === 'groom') { change({ cleanliness:100, happiness:needs.happiness+5 }); onActivityChange('bathing'); setReaction('All fresh and fluffy! ✨'); }
-    if (kind === 'treat') { if (!treats) { setReaction('I’m all out of treats. Earn more by completing quests!'); return; } setTreats(v=>v-1); change({ happiness:100, affection:needs.affection+8, hunger:needs.hunger+5 }); onActivityChange('eating'); setReaction('My favourite treat! ⭐'); }
+    if (kind === 'groom') { change({ cleanliness:100, happiness:needs.happiness+5 }); onActivityChange('bathing'); onPetChange({...pet,mood:'Curious'}); setReaction('All fresh and fluffy! ✨'); }
+    if (kind === 'treat') { if (!treats) { setReaction('I’m all out of treats. Earn more by completing quests!'); return; } setTreats(v=>v-1); change({ happiness:100, affection:needs.affection+8, hunger:needs.hunger+5 }); onActivityChange('eating'); onPetChange({...pet,mood:'Curious'}); setReaction('My favourite treat! ⭐'); }
   };
   const meter = (label:string,value:number,icon:string) => <div className="pet-need" key={label}><div><span>{icon} {label}</span><strong>{value}%</strong></div><div className="pet-need-track"><i style={{width:value+'%'}}/></div></div>;
   return <section className="pet-companion-page">
