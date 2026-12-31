@@ -335,13 +335,59 @@ export default function App() {
     const days = new Date(year, month, 0).getDate();
     const cells: (number | null)[] = [...Array(firstDay).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
     while (cells.length % 7) cells.push(null);
-    const selectedTasks = data.tasks.filter(t => t.date === selectedDate || (t.endDate && selectedDate >= t.date && selectedDate <= t.endDate)).sort((a, b) => a.title.localeCompare(b.title));
-    const changeMonth = (offset: number) => { const next = new Date(year, month - 1 + offset, 1); setCalendarMonth(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`); };
+    const asDate = (iso: string) => new Date(iso + 'T12:00:00');
+    const isoDate = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    const shiftDate = (iso: string, offset: number) => { const next = asDate(iso); next.setDate(next.getDate() + offset); return isoDate(next); };
+    const selectedTasks = data.tasks.filter(t => t.date === selectedDate || (t.endDate && selectedDate >= t.date && selectedDate <= t.endDate)).sort((a, b) => (a.dueTime || '99:99').localeCompare(b.dueTime || '99:99'));
+    const selectedClasses = data.modules.flatMap(module => module.classes.filter(slot => slot.weekday === asDate(selectedDate).getDay()).map(slot => ({ ...slot, module }))).sort((a, b) => a.startTime.localeCompare(b.startTime));
+    const dayEvents = [
+      ...selectedTasks.map(task => ({ kind: 'task' as const, time: task.dueTime || '', title: task.title, task })),
+      ...selectedClasses.map(slot => ({ kind: 'class' as const, time: slot.startTime, title: slot.module.name, slot })),
+    ].sort((a, b) => (a.time || '00:00').localeCompare(b.time || '00:00'));
+    const visibleDays = calendarView === 'Week'
+      ? Array.from({ length: 7 }, (_, index) => {
+          const base = asDate(selectedDate);
+          base.setDate(base.getDate() - base.getDay() + index);
+          return isoDate(base);
+        })
+      : [];
+    const changeMonth = (offset: number) => {
+      const next = new Date(year, month - 1 + offset, 1);
+      const nextMonth = next.getFullYear() + '-' + String(next.getMonth() + 1).padStart(2, '0');
+      setCalendarMonth(nextMonth);
+      setSelectedDate(nextMonth + '-01');
+    };
+    const moveSelected = (offset: number) => {
+      const next = calendarView === 'Month'
+        ? new Date(asDate(selectedDate).getFullYear(), asDate(selectedDate).getMonth() + offset, 1)
+        : asDate(shiftDate(selectedDate, offset * (calendarView === 'Week' ? 7 : 1)));
+      const value = isoDate(next);
+      setSelectedDate(value);
+      setCalendarMonth(monthKey(value));
+    };
+    const dateHeading = formatDate(selectedDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const timeLabel = (value: string) => value ? new Date('2027-01-01T' + value + ':00').toLocaleTimeString('en-JM', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }) : 'Anytime';
+    const eventsOn = (date: string) => {
+      const tasks = data.tasks.filter(task => task.date === date || (task.endDate && date >= task.date && date <= task.endDate));
+      const classes = data.modules.flatMap(module => module.classes.filter(slot => slot.weekday === asDate(date).getDay()).map(slot => ({ ...slot, module })));
+      return { tasks, classes };
+    };
     return <>
-      <section className="page-intro"><div><span className="eyebrow">PLAN WITH CLARITY</span><h1>Your calendar.</h1><p>Real plans, meaningful quests and important dates in one place.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: selectedDate, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add event</button></section>
-      <div className="calendar-layout"><section className="panel calendar-panel"><div className="calendar-title"><div><span className="eyebrow">MONTHLY VIEW</span><h2>{new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1))}</h2></div><div className="month-controls"><button onClick={() => changeMonth(-1)}>‹</button><button onClick={() => { setCalendarMonth(monthKey(today)); setSelectedDate(today); }}>Today</button><button onClick={() => changeMonth(1)}>›</button></div></div><div className="calendar-grid">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <div className="calendar-weekday" key={d}>{d}</div>)}{cells.map((day, i) => { const date = day ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : ''; const dayTasks = data.tasks.filter(t => t.date === date || (t.endDate && date >= t.date && date <= t.endDate)); return <button key={`${i}-${day}`} disabled={!day} onClick={() => setSelectedDate(date)} className={`calendar-day ${selectedDate === date ? 'selected' : ''} ${today === date ? 'is-today' : ''}`}><span>{day ?? ''}</span><div className="day-dots">{dayTasks.slice(0, 4).map(t => <i key={t.id} className={categoryClass(t.category)}/>)}</div></button>; })}</div><div className="calendar-legend">{categoryList.slice(0, 6).map(c => <span key={c}><i className={`category-dot ${categoryClass(c)}`}/>{c}</span>)}</div></section>
-        <section className="panel selected-day-panel"><div className="panel-heading"><div><span className="eyebrow">YOUR SELECTED DAY</span><h2>{formatDate(selectedDate, { weekday: 'long', day: 'numeric', month: 'long' })}</h2></div><span className="round-soft-icon">▦</span></div>{selectedTasks.length ? <div className="task-list">{selectedTasks.map(t => renderTask(t))}</div> : <div className="empty-state"><span>☼</span><strong>Nothing planned here yet.</strong><p>Leave a little space, or add something meaningful to this day.</p></div>}<button className="button button-soft full-button" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: selectedDate, category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add to this day</button></section></div>
-      <section className="panel calendar-list-panel"><div className="panel-heading"><div><span className="eyebrow">THIS MONTH</span><h2>Everything on the horizon</h2></div><Pill>{data.tasks.filter(t => monthKey(t.date) === calendarMonth).length} items</Pill></div>{data.tasks.filter(t => monthKey(t.date) === calendarMonth).sort((a, b) => a.date.localeCompare(b.date)).map(t => renderTask(t, true))}</section>
+      <section className="page-intro"><div><span className="eyebrow">PLAN WITH CLARITY</span><h1>Your calendar.</h1><p>Switch between the month, week and a day agenda with times down the side.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: selectedDate, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add event</button></section>
+      <section className="panel calendar-view-panel">
+        <div className="calendar-view-toolbar"><div><span className="eyebrow">{calendarView.toUpperCase()} VIEW</span><h2>{calendarView === 'Day' ? dateHeading : new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(asDate(selectedDate))}</h2></div><div className="calendar-toolbar-actions"><div className="calendar-view-switch">{(['Day', 'Week', 'Month'] as const).map(view => <button key={view} className={calendarView === view ? 'active' : ''} onClick={() => setCalendarView(view)}>{view}</button>)}</div><div className="month-controls"><button onClick={() => moveSelected(-1)} aria-label="Previous period">‹</button><button onClick={() => { setCalendarMonth(monthKey(today)); setSelectedDate(today); }}>Today</button><button onClick={() => moveSelected(1)} aria-label="Next period">›</button></div></div></div>
+        {calendarView === 'Month' && <><div className="calendar-grid">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => <div className="calendar-weekday" key={day}>{day}</div>)}{cells.map((day, index) => { const date = day ? year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0') : ''; const events = date ? eventsOn(date) : { tasks: [], classes: [] }; return <button key={index + '-' + day} type="button" disabled={!day} onClick={() => { setSelectedDate(date); setCalendarView('Day'); }} className={'calendar-day ' + (selectedDate === date ? 'selected' : '') + (today === date ? ' is-today' : '')}><span>{day ?? ''}</span><div className="day-dots">{events.tasks.slice(0, 3).map(task => <i key={task.id} className={categoryClass(task.category)}/>)}{events.classes.slice(0, 2).map(slot => <i key={slot.id} className="academic-dot"/>)}</div></button>; })}</div><div className="calendar-legend">{categoryList.slice(0, 6).map(category => <span key={category}><i className={'category-dot ' + categoryClass(category)}/>{category}</span>)}<span><i className="category-dot academic-dot"/>Classes</span></div></>}
+        {calendarView === 'Week' && <div className="calendar-week-view">{visibleDays.map(date => { const events = eventsOn(date); return <button type="button" key={date} className={'calendar-week-column ' + (selectedDate === date ? 'selected' : '')} onClick={() => { setSelectedDate(date); setCalendarView('Day'); }}><strong>{formatDate(date, { weekday: 'short' })}</strong><b>{formatDate(date, { day: 'numeric', month: 'short' })}</b><span>{events.tasks.length + events.classes.length} items</span>{events.classes.slice(0, 3).map(slot => <small key={slot.id}>{slot.startTime} · {slot.module.code}</small>)}{events.tasks.slice(0, 3).map(task => <small key={task.id}>{task.dueTime ? task.dueTime + ' · ' : ''}{task.title}</small>)}</button>; })}</div>}
+        {calendarView === 'Day' && <div className="calendar-day-agenda">
+          <div className="calendar-agenda-top"><div><span className="eyebrow">YOUR DAILY AGENDA</span><h3>{dateHeading}</h3></div><button className="button button-soft" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: selectedDate, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add to this day</button></div>
+          {dayEvents.length ? dayEvents.map((event, index) => <div className={'calendar-agenda-event ' + (event.kind === 'class' ? 'class-event' : '')} key={event.kind === 'class' ? event.slot.id : event.task.id}>
+            <time>{event.time ? timeLabel(event.time) : 'Anytime'}</time>
+            {event.kind === 'class' ? <div className="calendar-agenda-card"><span className="calendar-event-kind">CLASS · {event.slot.module.code}</span><strong>{event.title}</strong><small>{event.slot.endTime ? timeLabel(event.slot.endTime) : ''}{event.slot.room ? ' · ' + event.slot.room : ''} {event.slot.module.lecturer ? ' · ' + event.slot.module.lecturer : ''}</small>{event.slot.module.image && <img src={event.slot.module.image} alt=""/>}</div> : <div className="calendar-agenda-task">{renderTask(event.task)}</div>}
+          </div>) : <div className="empty-state"><span>☼</span><strong>Nothing scheduled for this day.</strong><p>Add a task with a time or add a class to your weekly timetable.</p></div>}
+          <div className="calendar-day-footer"><span>{selectedTasks.length} tasks · {selectedClasses.length} classes</span><button className="button button-soft" onClick={() => setCalendarView('Week')}>Back to week</button></div>
+        </div>}
+      </section>
+      {calendarView !== 'Day' && <section className="panel calendar-selected-preview"><div className="panel-heading"><div><span className="eyebrow">SELECTED DAY</span><h2>{dateHeading}</h2></div><button className="button button-soft" onClick={() => setCalendarView('Day')}>Open day agenda →</button></div><div className="calendar-selected-items">{dayEvents.length ? dayEvents.map((event, index) => <div key={event.kind === 'class' ? event.slot.id : event.task.id}><strong>{event.time ? timeLabel(event.time) : 'Anytime'}</strong><span>{event.title}</span><small>{event.kind === 'class' ? event.slot.module.code : event.task.category}</small></div>) : <p className="helper-text">No items on this date yet.</p>}</div></section>}
     </>;
   };
 
