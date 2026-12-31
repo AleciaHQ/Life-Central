@@ -52,6 +52,7 @@ export type CharacterLook = {
   glasses?: string;
   savedOutfits?: SavedCharacterOutfit[];
   pose?: string;
+  headOnly?: boolean;
 };
 
 type Props = {
@@ -74,7 +75,7 @@ const OUTFIT_COLORS: Record<string, { top: string; bottom: string; shoe: string 
   Evening: { top: '#3b303f', bottom: '#292630', shoe: '#292630' },
 };
 
-export function CharacterFigure({ character, large = false, expressionOverride, angle = 0, pose }: Props) {
+export function CharacterFigure({ character, large = false, expressionOverride, angle = 0, pose, headOnly = false }: Props) {
   const id = useId().replace(/:/g, '');
   const skin = character.skin || '#9b654d';
   const hair = character.hairColor || '#171719';
@@ -366,7 +367,7 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
 
   return (
     <div className={'avatar-art character-illustration hc-character-rig' + (large ? ' avatar-large' : '') + ' hc-view-' + view.toLowerCase().replace(/[^a-z]+/g, '-')} aria-label={character.name + ' full-body illustrated character'}>
-      <svg className={'avatar-svg hc-character-svg hc-expression-' + expression + ' hc-pose-' + currentPose.toLowerCase().replace(/[^a-z]+/g, '-')} viewBox="0 0 320 760" preserveAspectRatio="xMidYMax meet" role="img" aria-label={character.name + ', ' + view.toLowerCase() + ' turnaround view'}>
+      <svg className={'avatar-svg hc-character-svg hc-expression-' + expression + ' hc-pose-' + currentPose.toLowerCase().replace(/[^a-z]+/g, '-')} viewBox={headOnly ? "74 8 172 260" : "0 0 320 760"} preserveAspectRatio="xMidYMax meet" role="img" aria-label={character.name + ', ' + view.toLowerCase() + ' turnaround view'}>
         <defs>
           <pattern id={id + '-checks'} width="13" height="13" patternUnits="userSpaceOnUse">
             <rect width="13" height="13" fill="#eeeae3"/>
