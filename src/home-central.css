@@ -2192,3 +2192,12 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 @keyframes hc-character-blink{0%,45%,48%,100%{transform:scaleY(1)}46.5%,47%{transform:scaleY(.08)}}
 @media(max-width:900px){.hc-character-workspace{grid-template-columns:minmax(0,1fr)}.hc-character-stage{min-height:510px}.hc-character-stage .hc-character-rig{height:490px}}
 @media(max-width:560px){.hc-character-studio-heading{align-items:flex-start;flex-direction:column}.hc-character-studio-heading h2{font-size:21px}.hc-character-workspace{gap:11px}.hc-character-preview,.hc-character-editor{padding:12px!important}.hc-character-stage{min-height:450px}.hc-character-stage .hc-character-rig{height:435px;width:min(100%,315px)}.hc-character-fields{gap:10px 8px}.hc-character-field{font-size:8px}.hc-character-tabs button{font-size:8px}.hc-character-expression-row{gap:4px}.hc-character-expression-row button{padding:6px}}
+
+
+.hc-expression-speaking [data-part="mouth"]{transform-box:fill-box;transform-origin:center;animation:hc-character-talk .2s ease-in-out infinite alternate}
+.hc-expression-giggling [data-part="face"]{transform-box:fill-box;transform-origin:center;animation:hc-character-giggle .7s ease-in-out infinite alternate}
+.hc-expression-excited [data-part="arms"]{transform-box:fill-box;transform-origin:center;animation:hc-character-celebrate .55s ease-in-out infinite alternate}
+.hc-expression-thinking [data-part="face"]{transform-box:fill-box;transform-origin:center;transform:rotate(-2deg)}
+@keyframes hc-character-talk{from{transform:scaleY(.72)}to{transform:scaleY(1.12)}}
+@keyframes hc-character-giggle{from{transform:rotate(-1.4deg) translateY(0)}to{transform:rotate(1.4deg) translateY(-2px)}}
+@keyframes hc-character-celebrate{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-3px) rotate(1.5deg)}}
