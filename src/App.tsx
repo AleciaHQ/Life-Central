@@ -316,16 +316,18 @@ export default function App() {
     {openLocation && <div className="city-location-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpenLocation(false); }}>
       <section className="city-location-modal" role="dialog" aria-modal="true" aria-labelledby="city-location-title">
         <header className="city-location-heading"><div><span className="eyebrow">{currentLocation.type} · YOUR CITY</span><h2 id="city-location-title">{currentLocation.name}</h2><p>{currentLocation.desc}</p></div><button type="button" className="city-location-close" aria-label="Close location" onClick={() => setOpenLocation(false)}>×</button></header>
-        <div className={'city-scene-illustration scene-' + currentLocation.id} role="img" aria-label={'Illustrated view of ' + currentLocation.name}>
+        <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' apartment-scene-entry' : '')} role={currentLocation.id === 'home' ? 'button' : 'img'} tabIndex={currentLocation.id === 'home' ? 0 : undefined} aria-label={currentLocation.id === 'home' ? 'Enter and decorate your apartment' : 'Illustrated view of ' + currentLocation.name} onClick={() => { if (currentLocation.id === 'home') setApartmentOpen(true); }} onKeyDown={event => { if (currentLocation.id === 'home' && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setApartmentOpen(true); } }}>
           <div className="scene-window"><span/></div><div className="scene-shelves"/>
           <div className="scene-feature"><span>{currentLocation.icon}</span></div>
           <div className="scene-plant scene-plant-left"/><div className="scene-plant scene-plant-right"/>
           <div className="scene-table"/><div className="scene-floor"/>
           <div className="scene-light-wash"/><span className="scene-stamp">{currentLocation.type}</span>
+          {currentLocation.id === 'home' && <span className="scene-enter-apartment">Enter your apartment <b>↗</b></span>}
         </div>
-        <div className="city-location-footer"><div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button><button type="button" className="button button-plum" onClick={continueToLocation}>Continue <span>→</span></button></div></div>
+        <div className="city-location-footer"><div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={() => setApartmentOpen(true)}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Continue <span>→</span></button>}</div></div>
       </section>
     </div>}
+    <Apartment open={apartmentOpen} onClose={() => setApartmentOpen(false)} data={data.apartment} update={change => setData(current => ({ ...current, apartment: change(current.apartment) }))} completedTasks={completed} />
   </>;
   const renderCharacter = () => <>
     <section className="page-intro"><div><span className="eyebrow">YOUR AVATAR, YOUR STYLE</span><h1>Character studio.</h1><p>Make this little world feel like yours. Your changes are saved on this device.</p></div><Pill tone="active">Level {level} · {xp} XP</Pill></section>
