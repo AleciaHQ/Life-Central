@@ -63,19 +63,19 @@ type BookDraft = {
 const CATEGORIES = ['Fiction', 'Life story', 'Self-growth', 'Faith', 'Business', 'Tech & data', 'Study', 'Romance', 'Other'];
 const EMPTY_TIMER = (): ReadingTimer => ({ durationSeconds: 0, remainingSeconds: 0, endsAt: null, startedAt: null, paused: false, bookId: null });
 const BLANK_BOOK: BookDraft = { title: '', author: '', category: 'Self-growth', status: 'Want to read', totalPages: '', page: '', colour: '#8f789d', coverUrl: '', bookUrl: '' };
-const uid = () => \`read-\${Date.now().toString(36)}-\${Math.random().toString(36).slice(2, 7)}\`;
+const uid = () => `read-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 const shiftDate = (iso: string, amount: number) => {
-  const date = new Date(\`\${iso}T12:00:00-05:00\`);
+  const date = new Date(`${iso}T12:00:00-05:00`);
   date.setUTCDate(date.getUTCDate() + amount);
   return date.toISOString().slice(0, 10);
 };
 const safeMinutes = (value: number, fallback: number, max = 240) => Number.isFinite(value) ? Math.min(max, Math.max(1, Math.round(value))) : fallback;
-const formatClock = (seconds: number) => \`\${Math.floor(seconds / 60).toString().padStart(2, '0')}:\${(seconds % 60).toString().padStart(2, '0')}\`;
+const formatClock = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
 
 function BookCover({ book, compact = false }: { book: ReadingBook; compact?: boolean }) {
   const colour = book.colour || '#8f789d';
   return (
-    <div className={\`rr-book-cover \${compact ? 'rr-book-cover-compact' : ''}\`} style={{ '--book-colour': colour } as CSSProperties}>
+    <div className={`rr-book-cover ${compact ? 'rr-book-cover-compact' : ''}`} style={{ '--book-colour': colour } as CSSProperties}>
       {book.coverUrl && <img src={book.coverUrl} alt="" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
       <span className="rr-cover-title">{book.title}</span>
       <small>{book.author || 'Author not added'}</small>
@@ -193,7 +193,7 @@ export function ReadingRoom({ data, update, today, notify }: {
       readingSessions: [...current.readingSessions, { id: uid(), date: today, minutes: elapsedMinutes, bookId: active.bookId || '', bookTitle: book?.title || 'Reading session' }],
       readingTimer: EMPTY_TIMER(),
     }));
-    notify(\`Lovely work. \${elapsedMinutes} minute\${elapsedMinutes === 1 ? '' : 's'} added to your reading log.\`);
+    notify(`Lovely work. ${elapsedMinutes} minute${elapsedMinutes === 1 ? '' : 's'} added to your reading log.`);
   };
 
   const discardReading = () => {
@@ -270,7 +270,7 @@ export function ReadingRoom({ data, update, today, notify }: {
       } : item),
     }));
     setOpenBookId('');
-    notify(status === 'Completed' ? \`You finished “\${book.title}”. Congratulations! 🎉\` : \`Moved “\${book.title}” to \${status.toLowerCase()}.\`);
+    notify(status === 'Completed' ? `You finished “${book.title}”. Congratulations! 🎉` : `Moved “${book.title}” to ${status.toLowerCase()}.`);
   };
 
   const updateBook = (book: ReadingBook, values: Partial<ReadingBook>) => update((current) => ({
@@ -302,11 +302,11 @@ export function ReadingRoom({ data, update, today, notify }: {
     setOwlWord('');
     setOwlChat((chat) => [...chat, ['me', word]]);
     try {
-      const response = await fetch(\`https://api.dictionaryapi.dev/api/v2/entries/en/\${encodeURIComponent(word)}\`);
+      const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
       const results = response.ok ? await response.json() : [];
       const meaning = results[0]?.meanings?.[0];
       const answer = meaning?.definitions?.[0]?.definition
-        ? \`(\${meaning.partOfSpeech}) \${meaning.definitions[0].definition}\`
+        ? `(${meaning.partOfSpeech}) ${meaning.definitions[0].definition}`
         : 'I could not find that word. Try checking the spelling or asking me about one word at a time.';
       setOwlChat((chat) => [...chat, ['owl', answer]]);
     } catch {
@@ -344,7 +344,7 @@ export function ReadingRoom({ data, update, today, notify }: {
         </div>
         <div className="rr-timer-card">
           <div className="rr-timer-top"><span className="eyebrow">READING TIMER</span><span className={timerRunning ? 'rr-live-dot' : 'rr-idle-dot'}>{timerRunning ? 'IN SESSION' : timerPaused ? 'PAUSED' : 'READY'}</span></div>
-          <div className="rr-timer-dial" style={{ background: \`conic-gradient(from -90deg, #886b99 \${timerProgress}%, #eee8f1 \${timerProgress}% 100%)\` }}>
+          <div className="rr-timer-dial" style={{ background: `conic-gradient(from -90deg, #886b99 ${timerProgress}%, #eee8f1 ${timerProgress}% 100%)` }}>
             <div><strong role="timer" aria-live="off">{formatClock(secondsLeft)}</strong><small>{timerRunning ? 'time remaining' : timerPaused ? 'paused session' : 'your focus time'}</small></div>
           </div>
           <div className="rr-timer-controls">
@@ -360,8 +360,8 @@ export function ReadingRoom({ data, update, today, notify }: {
       <div className="rr-summary-grid">
         <section className="rr-summary-card">
           <span className="eyebrow">TODAY'S READING</span><strong>{minutesToday}<small> min</small></strong>
-          <div className="rr-summary-progress"><span style={{ width: \`\${dailyProgress}%\` }}/></div>
-          <p>{minutesToday >= goalMinutes ? 'Daily goal reached. Lovely work.' : \`\${Math.max(0, goalMinutes - minutesToday)} minutes to your daily goal\`}</p>
+          <div className="rr-summary-progress"><span style={{ width: `${dailyProgress}%` }}/></div>
+          <p>{minutesToday >= goalMinutes ? 'Daily goal reached. Lovely work.' : `${Math.max(0, goalMinutes - minutesToday)} minutes to your daily goal`}</p>
         </section>
         <section className="rr-summary-card">
           <span className="eyebrow">READING STREAK</span><strong>{streak}<small> {streak === 1 ? 'day' : 'days'}</small></strong>
@@ -373,7 +373,7 @@ export function ReadingRoom({ data, update, today, notify }: {
         </section>
         <section className="rr-summary-card">
           <span className="eyebrow">BOOKS FINISHED</span><strong>{annualBooks}<small> / {readingPreferences.annualGoalBooks}</small></strong>
-          <div className="rr-summary-progress"><span style={{ width: \`\${finishProgress}%\` }}/></div>
+          <div className="rr-summary-progress"><span style={{ width: `${finishProgress}%` }}/></div>
           <p>Your yearly reading goal.</p>
         </section>
       </div>
@@ -398,22 +398,22 @@ export function ReadingRoom({ data, update, today, notify }: {
 
       <section className="rr-shelf-section">
         <div className="rr-shelf-title"><div><span className="eyebrow">CURRENTLY READING</span><h2>On my nightstand</h2><p>Books you are spending time with right now.</p></div><button className="button button-soft" onClick={() => openCreate('Reading')}>＋ Add to this shelf</button></div>
-        {currentBooks.length ? <div className="rr-current-grid">{currentBooks.map((book) => <button className="rr-current-book" key={book.id} onClick={() => setOpenBookId(book.id)}><BookCover book={book}/><span className="rr-current-book-info"><strong>{book.favourite ? '♥ ' : ''}{book.title}</strong><small>{book.author}</small><span className="rr-page-progress"><i style={{ width: \`\${Math.max(0, Math.min(100, book.progress))}%\` }}/></span><small>{book.progress}% read{book.totalPages ? \` · page \${book.page || 0} of \${book.totalPages}\` : ''}</small></span></button>)}</div> : <div className="rr-empty-shelf"><span>☕</span><strong>Your nightstand is waiting.</strong><p>Add a book you are currently reading and it will appear here.</p><button className="button button-soft" onClick={() => openCreate('Reading')}>Add a current read</button></div>}
+        {currentBooks.length ? <div className="rr-current-grid">{currentBooks.map((book) => <button className="rr-current-book" key={book.id} onClick={() => setOpenBookId(book.id)}><BookCover book={book}/><span className="rr-current-book-info"><strong>{book.favourite ? '♥ ' : ''}{book.title}</strong><small>{book.author}</small><span className="rr-page-progress"><i style={{ width: `${Math.max(0, Math.min(100, book.progress))}%` }}/></span><small>{book.progress}% read{book.totalPages ? ` · page ${book.page || 0} of ${book.totalPages}` : ''}</small></span></button>)}</div> : <div className="rr-empty-shelf"><span>☕</span><strong>Your nightstand is waiting.</strong><p>Add a book you are currently reading and it will appear here.</p><button className="button button-soft" onClick={() => openCreate('Reading')}>Add a current read</button></div>}
       </section>
 
       <section className="rr-shelf-section">
         <div className="rr-shelf-title"><div><span className="eyebrow">UP NEXT</span><h2>Want to read</h2><p>Your little stack of books for the days ahead.</p></div><button className="button button-soft" onClick={() => openCreate('Want to read')}>＋ Add to this shelf</button></div>
-        {plannedBooks.length ? <div className="rr-wishlist-shelf">{plannedBooks.map((book, index) => <button className="rr-spine-book" key={book.id} style={{ '--book-colour': book.colour || '#8f789d', '--spine-height': \`\${145 + (index % 4) * 13}px\` } as CSSProperties} onClick={() => setOpenBookId(book.id)} title={book.title}><span>{book.title}</span><small>{book.author}</small></button>)}</div> : <div className="rr-empty-shelf"><span>✧</span><strong>Your next favourite could go here.</strong><p>Add books you want to read when you find them.</p><button className="button button-soft" onClick={() => openCreate('Want to read')}>Add a book to read later</button></div>}
+        {plannedBooks.length ? <div className="rr-wishlist-shelf">{plannedBooks.map((book, index) => <button className="rr-spine-book" key={book.id} style={{ '--book-colour': book.colour || '#8f789d', '--spine-height': `${145 + (index % 4) * 13}px` } as CSSProperties} onClick={() => setOpenBookId(book.id)} title={book.title}><span>{book.title}</span><small>{book.author}</small></button>)}</div> : <div className="rr-empty-shelf"><span>✧</span><strong>Your next favourite could go here.</strong><p>Add books you want to read when you find them.</p><button className="button button-soft" onClick={() => openCreate('Want to read')}>Add a book to read later</button></div>}
       </section>
 
       <section className="rr-shelf-section rr-finished-section">
         <div className="rr-shelf-title"><div><span className="eyebrow">COMPLETED</span><h2>My finished pile</h2><p>Every finished book is another little milestone.</p></div><button className="button button-soft" onClick={() => openCreate('Completed')}>＋ Add a finished book</button></div>
-        {finishedBooks.length ? <div className="rr-finished-pile">{finishedBooks.map((book, index) => <button key={book.id} className="rr-finished-book" onClick={() => setOpenBookId(book.id)} style={{ '--book-colour': book.colour || '#8f789d', '--pile-offset': \`\${(index % 3) * 8}px\` } as CSSProperties}><span className="rr-pile-spine"/><strong>{book.title}</strong><small>{book.author}</small><span className="rr-finished-rating">{'★'.repeat(Math.max(0, Math.min(5, book.rating || 0)))}</span></button>)}</div> : <div className="rr-empty-shelf"><span>♧</span><strong>Your finished pile starts with one.</strong><p>Move a book to Completed when you reach the final page.</p></div>}
+        {finishedBooks.length ? <div className="rr-finished-pile">{finishedBooks.map((book, index) => <button key={book.id} className="rr-finished-book" onClick={() => setOpenBookId(book.id)} style={{ '--book-colour': book.colour || '#8f789d', '--pile-offset': `${(index % 3) * 8}px` } as CSSProperties}><span className="rr-pile-spine"/><strong>{book.title}</strong><small>{book.author}</small><span className="rr-finished-rating">{'★'.repeat(Math.max(0, Math.min(5, book.rating || 0)))}</span></button>)}</div> : <div className="rr-empty-shelf"><span>♧</span><strong>Your finished pile starts with one.</strong><p>Move a book to Completed when you reach the final page.</p></div>}
       </section>
 
       <section className="rr-reading-goal panel">
         <div className="rr-goal-owl" aria-hidden="true">🦉</div><div className="rr-goal-copy"><span className="eyebrow">A GENTLE REMINDER</span><h2>Small chapters still count.</h2><p>You do not have to finish a book in a day. Five quiet minutes can be a beautiful beginning.</p></div>
-        <div className="rr-goal-progress"><strong>{minutesToday} <small>/ {goalMinutes} min</small></strong><div className="rr-summary-progress"><span style={{ width: \`\${dailyProgress}%\` }}/></div><small>{streak ? \`\${streak}-day reading streak\` : 'Your reading journey is yours to shape.'}</small></div>
+        <div className="rr-goal-progress"><strong>{minutesToday} <small>/ {goalMinutes} min</small></strong><div className="rr-summary-progress"><span style={{ width: `${dailyProgress}%` }}/></div><small>{streak ? `${streak}-day reading streak` : 'Your reading journey is yours to shape.'}</small></div>
       </section>
 
       <section className="rr-owl-panel panel">
@@ -439,11 +439,11 @@ export function ReadingRoom({ data, update, today, notify }: {
         <label className="rr-full-field">Book link<input type="url" value={bookDraft.bookUrl} onChange={(event) => setBookDraft({ ...bookDraft, bookUrl: event.target.value })} placeholder="https://… (optional)"/></label>
       </div><div className="rr-modal-actions"><button type="button" className="button button-soft" onClick={() => setShowBookForm(false)}>Cancel</button><button className="button button-plum" type="submit">Save book <span>✓</span></button></div></form></div>}
 
-      {selectedBook && <div className="rr-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpenBookId(''); }}><section className="rr-book-detail-modal" role="dialog" aria-modal="true" aria-label={selectedBook.title}><div className="rr-modal-heading"><div><span className="eyebrow">{selectedBook.category || 'BOOK'} · YOUR LIBRARY</span><h2>{selectedBook.title}</h2></div><button type="button" className="icon-button" onClick={() => setOpenBookId('')}>×</button></div><div className="rr-book-detail-head"><BookCover book={selectedBook}/><div><p>{selectedBook.author}</p><span className="rr-detail-status">{selectedBook.status === 'Completed' ? 'Finished' : selectedBook.status === 'Reading' ? 'Currently reading' : 'Want to read'}</span><div className="rr-rating" aria-label={\`Rated \${selectedBook.rating || 0} out of 5\`}>{[1, 2, 3, 4, 5].map((star) => <button type="button" key={star} aria-label={\`Rate \${star} stars\`} onClick={() => updateBook(selectedBook, { rating: star })}>{star <= (selectedBook.rating || 0) ? '★' : '☆'}</button>)}</div><button className={selectedBook.favourite ? 'rr-favourite active' : 'rr-favourite'} onClick={() => updateBook(selectedBook, { favourite: !selectedBook.favourite })}>{selectedBook.favourite ? '♥ In favourites' : '♡ Add to favourites'}</button></div></div>
-        {selectedBook.totalPages ? <div className="rr-page-editor"><div><strong>{selectedBook.progress}% complete</strong><small>Page {selectedBook.page || 0} of {selectedBook.totalPages}</small></div><input aria-label="Current page" type="number" min={0} max={selectedBook.totalPages} defaultValue={selectedBook.page || 0} key={\`\${selectedBook.id}-page-\${selectedBook.page}\`} onBlur={(event) => { const page = Math.min(selectedBook.totalPages || 0, Math.max(0, Number(event.target.value) || 0)); updateBook(selectedBook, { page, progress: Math.round(page / (selectedBook.totalPages || 1) * 100) }); }}/></div> : <p className="rr-no-pages">Add the total page count in Edit details to track your page progress.</p>}
+      {selectedBook && <div className="rr-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpenBookId(''); }}><section className="rr-book-detail-modal" role="dialog" aria-modal="true" aria-label={selectedBook.title}><div className="rr-modal-heading"><div><span className="eyebrow">{selectedBook.category || 'BOOK'} · YOUR LIBRARY</span><h2>{selectedBook.title}</h2></div><button type="button" className="icon-button" onClick={() => setOpenBookId('')}>×</button></div><div className="rr-book-detail-head"><BookCover book={selectedBook}/><div><p>{selectedBook.author}</p><span className="rr-detail-status">{selectedBook.status === 'Completed' ? 'Finished' : selectedBook.status === 'Reading' ? 'Currently reading' : 'Want to read'}</span><div className="rr-rating" aria-label={`Rated ${selectedBook.rating || 0} out of 5`}>{[1, 2, 3, 4, 5].map((star) => <button type="button" key={star} aria-label={`Rate ${star} stars`} onClick={() => updateBook(selectedBook, { rating: star })}>{star <= (selectedBook.rating || 0) ? '★' : '☆'}</button>)}</div><button className={selectedBook.favourite ? 'rr-favourite active' : 'rr-favourite'} onClick={() => updateBook(selectedBook, { favourite: !selectedBook.favourite })}>{selectedBook.favourite ? '♥ In favourites' : '♡ Add to favourites'}</button></div></div>
+        {selectedBook.totalPages ? <div className="rr-page-editor"><div><strong>{selectedBook.progress}% complete</strong><small>Page {selectedBook.page || 0} of {selectedBook.totalPages}</small></div><input aria-label="Current page" type="number" min={0} max={selectedBook.totalPages} defaultValue={selectedBook.page || 0} key={`${selectedBook.id}-page-${selectedBook.page}`} onBlur={(event) => { const page = Math.min(selectedBook.totalPages || 0, Math.max(0, Number(event.target.value) || 0)); updateBook(selectedBook, { page, progress: Math.round(page / (selectedBook.totalPages || 1) * 100) }); }}/></div> : <p className="rr-no-pages">Add the total page count in Edit details to track your page progress.</p>}
         <div className="rr-status-actions">{(['Want to read', 'Reading', 'Completed'] as const).map((status) => <button type="button" key={status} className={selectedBook.status === status ? 'active' : ''} onClick={() => changeStatus(selectedBook, status)}>{status === 'Completed' ? 'Finished' : status === 'Reading' ? 'Currently reading' : status}</button>)}</div>
         <div className="rr-quotes"><h3>Favourite quotes</h3>{(selectedBook.quotes || []).length ? (selectedBook.quotes || []).map((quote, index) => <blockquote key={index}>“{quote}”</blockquote>) : <p className="rr-no-pages">Save a line or passage you want to remember.</p>}<form onSubmit={addQuote}><input value={quoteDraft} onChange={(event) => setQuoteDraft(event.target.value)} placeholder="Add a quote you loved…"/><button className="button button-soft" type="submit" disabled={!quoteDraft.trim()}>Save quote</button></form></div>
-        <div className="rr-detail-actions">{selectedBook.bookUrl && <a href={selectedBook.bookUrl} target="_blank" rel="noreferrer" className="button button-soft">Open book link ↗</a>}<button type="button" className="button button-soft" onClick={() => openEdit(selectedBook)}>Edit details</button><button type="button" className="rr-delete-book" onClick={() => { if (window.confirm(\`Remove “\${selectedBook.title}” from your reading room?\`)) { update((current) => ({ ...current, books: current.books.filter((book) => book.id !== selectedBook.id) })); setOpenBookId(''); notify('Book removed from your reading room.'); } }}>Remove book</button></div>
+        <div className="rr-detail-actions">{selectedBook.bookUrl && <a href={selectedBook.bookUrl} target="_blank" rel="noreferrer" className="button button-soft">Open book link ↗</a>}<button type="button" className="button button-soft" onClick={() => openEdit(selectedBook)}>Edit details</button><button type="button" className="rr-delete-book" onClick={() => { if (window.confirm(`Remove “${selectedBook.title}” from your reading room?`)) { update((current) => ({ ...current, books: current.books.filter((book) => book.id !== selectedBook.id) })); setOpenBookId(''); notify('Book removed from your reading room.'); } }}>Remove book</button></div>
       </section></div>}
     </div>
   );
