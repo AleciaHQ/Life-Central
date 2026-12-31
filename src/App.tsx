@@ -6,8 +6,8 @@ import { Dashboard as OriginalDashboard } from './pages/Dashboard';
 import { Settings as OriginalSettings } from './pages/Settings';
 import { ReadingRoom, type ReadingBook, type ReadingPreferences, type ReadingSession, type ReadingTimer, type ReadingRoomData } from './components/ReadingRoom';
 import { Apartment, EMPTY_APARTMENT, type ApartmentData } from './components/Apartment';
-import { CharacterFigure, type CharacterLook } from './components/CharacterFigure';
-import { CharacterStudio } from './components/CharacterStudio';
+import type { CharacterLook } from './components/CharacterFigure';
+import { PetCompanion } from './components/PetCompanion';
 import { PetArtwork } from './components/PetArtwork';
 import { JamaicaParishMap } from './components/JamaicaParishMap';
 import { BibleRoom, type BibleData } from './components/BibleRoom';
@@ -15,7 +15,7 @@ import { AcademicsRoom, type AcademicModule } from './components/AcademicsRoom';
 import { LifeWheel, DEFAULT_LIFE_WHEEL, type LifeWheelScores } from './components/LifeWheel';
 
 type Category = 'Personal' | 'Academic' | 'Financial' | 'Career' | 'Spiritual' | 'Travel' | 'Wellness' | 'Review';
-type PageId = 'today' | 'city' | 'character' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'bible' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'lifewheel' | 'settings' | 'legacy';
+type PageId = 'today' | 'city' | 'pet' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'bible' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'lifewheel' | 'settings' | 'legacy';
 type Task = { id: string; title: string; date: string; category: Category; done: boolean; type: 'task' | 'event' | 'calling'; priority: 'Low' | 'Medium' | 'High'; notes?: string; dueTime?: string; endDate?: string };
 type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string; weeklyTarget?: number; reminderTime?: string; waterCups?: number; waterGoal?: number };
 type WellbeingCheckin = { date: string; feeling: string; note: string };
@@ -250,7 +250,7 @@ function loadData(): AppData {
 }
 
 const navGroups: { label: string; items: { id: PageId; label: string; icon: string }[] }[] = [
-  { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '🏠' }, { id: 'city', label: 'Explore city', icon: '🏙️' }, { id: 'character', label: 'My character', icon: '🧍🏽‍♀️' }] },
+  { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '🏠' }, { id: 'city', label: 'Explore city', icon: '🏙️' }, { id: 'pet', label: 'My pet', icon: '🐾' }] },
   { label: 'LIFE MANAGEMENT', items: [{ id: 'calendar', label: 'Calendar', icon: '📅' }, { id: 'goals', label: 'Goals & quests', icon: '🏆' }, { id: 'habits', label: 'Habits', icon: '🌱' }, { id: 'school', label: 'Academics', icon: '🎓' }, { id: 'library', label: 'Reading room', icon: '📚' }, { id: 'bible', label: 'Bible & prayer', icon: '✝️' }, { id: 'braindump', label: 'Brain dump', icon: '🧠' }, { id: 'reset', label: 'Weekly reset', icon: '🔄' }, { id: 'reminders', label: 'Reminders', icon: '🔔' }] },
   { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '🥇' }, { id: 'lifewheel', label: 'Life Wheel', icon: '🎯' }, { id: 'settings', label: 'Settings', icon: '⚙️' }] },
 ];
@@ -357,9 +357,6 @@ function CityLandmark({ id }: { id: string }) {
   </svg>;
 }
 
-function Avatar({ character, large = false }: { character: Character; large?: boolean }) {
-  return <CharacterFigure character={character} large={large}/>;
-}
 type CakeColours = { body: string; icing: string; base: string; candle: string; kind: string; topping: string; message: string };
 
 function AchievementCake({ candles }: { candles: number }) {
@@ -644,7 +641,7 @@ export default function App() {
   </div>;
 
   const renderHome = () => <>
-    <section className="welcome-strip"><div><div className="eyebrow light-eyebrow">THURSDAY, {formatDate(today, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</div><h1>Your world is waiting, {data.character.name}.</h1><p>One thoughtful step at a time. Your next chapter starts right here.</p><button className="button button-cream" onClick={() => navigate('city')}>Explore your city <span>↗</span></button></div><div className="welcome-art"><div className="sun-disc"/><div className="welcome-plant plant-one">✿</div><div className="welcome-plant plant-two">✧</div><Avatar character={data.character} large /></div><div className="welcome-bottom-note"><span className="sparkle">✦</span> Make today a little more yours.</div></section>
+    <section className="welcome-strip"><div><div className="eyebrow light-eyebrow">THURSDAY, {formatDate(today, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</div><h1>Your world is waiting.</h1><p>One thoughtful step at a time. Your next chapter starts right here.</p><button className="button button-cream" onClick={() => navigate('city')}>Explore your city <span>↗</span></button></div><div className="welcome-art"><div className="sun-disc"/><div className="welcome-plant plant-one">✿</div><div className="welcome-plant plant-two">✧</div><div className="welcome-paw-mark">🐾</div></div><div className="welcome-bottom-note"><span className="sparkle">✦</span> Make today a little more yours.</div></section>
     <div className="stat-grid">
       <div className="stat-card"><span className="stat-icon plum-icon">✦</span><div><span className="stat-label">PLAYER LEVEL</span><strong>Level {level}</strong><small>{levelXp} / 250 XP to next level</small><ProgressBar value={(levelXp / 250) * 100}/></div></div>
       <div className="stat-card"><span className="stat-icon gold-icon">◈</span><div><span className="stat-label">VIRTUAL COINS</span><strong>{coins.toLocaleString()}</strong><small>Earned through real progress</small></div></div>
@@ -693,7 +690,7 @@ export default function App() {
     else if (currentLocation.id === 'quest') navigate('goals');
     else if (currentLocation.id === 'wellness' || currentLocation.id === 'park' || currentLocation.id === 'hospital') navigate('habits');
     else if (currentLocation.id === 'spiritual') navigate('bible');
-    else if (currentLocation.id === 'shopping') navigate('character');
+    else if (currentLocation.id === 'shopping') navigate('pet');
     else if (currentLocation.id === 'career') navigate('school');
     else if (currentLocation.id === 'cafe') navigate('library');
     else if (currentLocation.id === 'travel') navigate('calendar');
@@ -784,8 +781,8 @@ export default function App() {
     </div>}
     <Apartment open={apartmentOpen} onClose={() => setApartmentOpen(false)} data={data.apartment} update={change => setData(current => ({ ...current, apartment: change(current.apartment) }))} completedTasks={completed} character={data.character} />
   </>;
-  const renderCharacter = () => <>
-    <CharacterStudio character={characterDraft} onChange={patch => setCharacterDraft(current => ({ ...current, ...patch }))} onSave={saveCharacter}/>
+  const renderPet = () => <>
+    <PetCompanion pet={data.pet} onPetChange={pet => setData(current => ({ ...current, pet }))} completedQuests={completed}/>
     <section className="pet-studio panel">
       <div className="pet-studio-copy"><span className="eyebrow">YOUR LITTLE SIDEKICK</span><h2>Meet your pet.</h2><p>Your pet lives in your city and appears beside your neighbourhood map. Give them a name and a personality.</p>
         <div className="pet-studio-preview"><div className="pet-studio-art"><PetArtwork pet={data.pet}/></div><div><strong>{data.pet.name}</strong><small>{data.pet.breed || data.pet.type} · {data.pet.mood}</small></div></div>
@@ -1055,14 +1052,13 @@ export default function App() {
 
   const renderPage = () => {
     switch (page) {
-      case 'today': return renderHome(); case 'city': return renderCity(); case 'character': return renderCharacter(); case 'calendar': return renderCalendar(); case 'goals': return renderGoals(); case 'habits': return renderHabits(); case 'school': return renderSchool(); case 'library': return renderLibrary(); case 'bible': return renderBible(); case 'braindump': return renderBrainDump(); case 'reset': return renderReset(); case 'reminders': return renderReminders(); case 'achievements': return renderAchievements(); case 'lifewheel': return renderLifeWheel(); case 'settings': return renderSettings(); case 'legacy': return renderLegacy(); default: return renderHome();
+      case 'today': return renderHome(); case 'city': return renderCity(); case 'pet': return renderPet(); case 'calendar': return renderCalendar(); case 'goals': return renderGoals(); case 'habits': return renderHabits(); case 'school': return renderSchool(); case 'library': return renderLibrary(); case 'bible': return renderBible(); case 'braindump': return renderBrainDump(); case 'reset': return renderReset(); case 'reminders': return renderReminders(); case 'achievements': return renderAchievements(); case 'lifewheel': return renderLifeWheel(); case 'settings': return renderSettings(); case 'legacy': return renderLegacy(); default: return renderHome();
     }
   };
 
   return <div className="hc-shell">
     <aside className={`sidebar ${mobileMenu ? 'mobile-open' : ''}`}>
       <div className="brand-lockup"><div className="brand-mark"><span>h</span><i>✦</i></div><div><strong>home central</strong><small>YOUR LIFE, IN MOTION</small></div><button className="mobile-close" onClick={() => setMobileMenu(false)}>×</button></div>
-      <div className="sidebar-profile"><div className="sidebar-avatar"><Avatar character={data.character}/></div><div><strong>{data.character.name}</strong><span>Level {level} explorer</span></div><span className="online-dot"/></div>
       <nav className="side-nav">{navGroups.map(group => <div className="nav-group" key={group.label}><span className="nav-label">{group.label}</span>{group.items.map(item => <button key={item.id} className={`nav-item ${page === item.id ? 'active' : ''}`} onClick={() => navigate(item.id)}><Icon>{item.icon}</Icon><span>{item.label}</span>{item.id === 'reminders' && pending.length > 0 && <i className="nav-count">{pending.length}</i>}</button>)}</div>)}</nav>
       <div className="sidebar-bottom"><div className="sidebar-quote"><span>✧ A NOTE TO SELF</span><p>Small steps still move you forward.</p></div><button className="sidebar-help" onClick={() => navigate('settings')}>⚙ <span>Preferences</span></button></div>
     </aside>
@@ -1072,6 +1068,6 @@ export default function App() {
     </main>
     {showAdd && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setShowAdd(false); }}><form className="task-modal" onSubmit={addTask}><div className="modal-heading"><div><span className="eyebrow">ADD TO YOUR STORY</span><h2>{editingTaskId ? 'Edit your task' : 'Create a task or quest'}</h2></div><button type="button" className="icon-button" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>×</button></div><label className="field-label">What needs to get done?<input autoFocus value={taskForm.title} onChange={e => setTaskForm(f => ({ ...f, title: e.target.value }))} placeholder="Give your next quest a name..." required/></label><div className="field-row"><label className="field-label">Date<input type="date" value={taskForm.date} onChange={e => setTaskForm(f => ({ ...f, date: e.target.value }))} required/></label><label className="field-label">Time (optional)<input type="time" value={taskForm.time} onChange={e => setTaskForm(f => ({ ...f, time: e.target.value }))}/></label></div><div className="field-row"><label className="field-label">Category<select value={taskForm.category} onChange={e => setTaskForm(f => ({ ...f, category: e.target.value as Category }))}>{categoryList.map(c => <option key={c}>{c}</option>)}</select></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e => setTaskForm(f => ({ ...f, priority: e.target.value as Task['priority'] }))}><option>Low</option><option>Medium</option><option>High</option></select></label></div><div className="field-row"><label className="field-label">Notes (optional)<input value={taskForm.notes} onChange={e => setTaskForm(f => ({ ...f, notes: e.target.value }))} placeholder="A little more detail..."/></label></div><div className="modal-actions"><button type="button" className="button button-soft" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>Cancel</button><button type="submit" className="button button-plum">{editingTaskId ? 'Save changes' : 'Save to my calendar'} <span>✦</span></button></div></form></div>}
     {toast && <div className="toast-message"><span>✦</span>{toast}</div>}
-    <nav className="mobile-bottom-nav">{[{ id: 'today' as PageId, icon: '🏠', label: 'Home' }, { id: 'city' as PageId, icon: '🏙️', label: 'City' }, { id: 'lifewheel' as PageId, icon: '🎯', label: 'Life Wheel' }, { id: 'goals' as PageId, icon: '🏆', label: 'Quests' }, { id: 'character' as PageId, icon: '👤', label: 'Me' }].map(i => <button key={i.id} className={page === i.id ? 'active' : ''} onClick={() => navigate(i.id)}><small>{i.label}</small><span>{i.icon}</span></button>)}</nav>
+    <nav className="mobile-bottom-nav">{[{ id: 'today' as PageId, icon: '🏠', label: 'Home' }, { id: 'city' as PageId, icon: '🏙️', label: 'City' }, { id: 'lifewheel' as PageId, icon: '🎯', label: 'Life Wheel' }, { id: 'goals' as PageId, icon: '🏆', label: 'Quests' }, { id: 'pet' as PageId, icon: '🐾', label: 'Pet' }].map(i => <button key={i.id} className={page === i.id ? 'active' : ''} onClick={() => navigate(i.id)}><small>{i.label}</small><span>{i.icon}</span></button>)}</nav>
   </div>;
 }
