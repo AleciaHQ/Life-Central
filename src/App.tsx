@@ -4,16 +4,19 @@ import { BrainDump as OriginalBrainDump } from './components/BrainDump';
 import { Dashboard as OriginalDashboard } from './pages/Dashboard';
 import { Settings as OriginalSettings } from './pages/Settings';
 import { ReadingRoom, type ReadingBook, type ReadingPreferences, type ReadingSession, type ReadingTimer, type ReadingRoomData } from './components/ReadingRoom';
+import { Apartment, EMPTY_APARTMENT, type ApartmentData } from './components/Apartment';
+import { BibleRoom, type BibleData } from './components/BibleRoom';
+import { AcademicsRoom, type AcademicModule } from './components/AcademicsRoom';
 
 type Category = 'Personal' | 'Academic' | 'Financial' | 'Career' | 'Spiritual' | 'Travel' | 'Wellness' | 'Review';
-type PageId = 'today' | 'city' | 'character' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'settings' | 'legacy';
-type Task = { id: string; title: string; date: string; category: Category; done: boolean; type: 'task' | 'event' | 'calling'; priority: 'Low' | 'Medium' | 'High'; notes?: string; endDate?: string };
-type Habit = { id: string; name: string; frequency: string; done: boolean };
+type PageId = 'today' | 'city' | 'character' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'bible' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'settings' | 'legacy';
+type Task = { id: string; title: string; date: string; category: Category; done: boolean; type: 'task' | 'event' | 'calling'; priority: 'Low' | 'Medium' | 'High'; notes?: string; dueTime?: string; endDate?: string };
+type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string };
 type Note = { id: string; text: string; created: string };
 type Book = ReadingBook;
 type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string };
 type Goal = { id: string; title: string; area: string };
-type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; character: Character; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
+type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
 
 const STORAGE_KEY = 'home-central-v1';
 const todayJamaica = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -81,10 +84,10 @@ const initialTasks: Task[] = [
 const initialData: AppData = {
   tasks: initialTasks,
   habits: [
-    { id: 'h1', name: 'Read a little', frequency: 'Daily', done: false },
-    { id: 'h2', name: 'Drink enough water', frequency: 'Daily', done: false },
-    { id: 'h3', name: 'Prayer or quiet reflection', frequency: 'Daily', done: false },
-    { id: 'h4', name: 'Move my body', frequency: '3 times a week', done: false },
+    { id: 'h1', name: 'Read a little', frequency: 'Daily', done: false, emoji: '📖' },
+    { id: 'h2', name: 'Drink enough water', frequency: 'Daily', done: false, emoji: '💧' },
+    { id: 'h3', name: 'Prayer or quiet reflection', frequency: 'Daily', done: false, emoji: '🙏' },
+    { id: 'h4', name: 'Move my body', frequency: '3 times a week', done: false, emoji: '🏃' },
   ],
   habitDate: todayJamaica(),
   notes: [],
@@ -95,6 +98,9 @@ const initialData: AppData = {
   readingPreferences: { defaultMinutes: 25, dailyGoalMinutes: 5, annualGoalBooks: 12 },
   readingSessions: [],
   readingTimer: { durationSeconds: 0, remainingSeconds: 0, endsAt: null, startedAt: null, paused: false, bookId: null },
+  modules: [],
+  bible: { bookmarks: [], planCompleted: [], prayers: [] },
+  apartment: EMPTY_APARTMENT,
   character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops' },
   goals: [],
   resetChecks: [false, false, false, false, false, false, false, false],
@@ -126,13 +132,13 @@ function loadData(): AppData {
     const savedHabitDate = parsed.habitDate ?? todayJamaica();
     const savedHabits = Array.isArray(parsed.habits) ? parsed.habits : initialData.habits;
     const habits = savedHabitDate === todayJamaica() ? savedHabits : savedHabits.map(h => ({ ...h, done: false }));
-    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
+    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: { ...initialData.apartment, ...parsed.apartment, decor: { ...initialData.apartment.decor, ...parsed.apartment?.decor }, unlockedItems: Array.isArray(parsed.apartment?.unlockedItems) ? parsed.apartment.unlockedItems : initialData.apartment.unlockedItems }, character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
   } catch { return initialData; }
 }
 
 const navGroups: { label: string; items: { id: PageId; label: string; icon: string }[] }[] = [
   { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '⌂' }, { id: 'city', label: 'Explore city', icon: '⌖' }, { id: 'character', label: 'My character', icon: '♙' }] },
-  { label: 'LIFE MANAGEMENT', items: [{ id: 'calendar', label: 'Calendar', icon: '▦' }, { id: 'goals', label: 'Goals & quests', icon: '✧' }, { id: 'habits', label: 'Habits', icon: '◷' }, { id: 'school', label: 'Academics', icon: '▤' }, { id: 'library', label: 'Reading room', icon: '▥' }, { id: 'braindump', label: 'Brain dump', icon: '✎' }, { id: 'reset', label: 'Weekly reset', icon: '↻' }, { id: 'reminders', label: 'Reminders', icon: '♧' }] },
+  { label: 'LIFE MANAGEMENT', items: [{ id: 'calendar', label: 'Calendar', icon: '▦' }, { id: 'goals', label: 'Goals & quests', icon: '✧' }, { id: 'habits', label: 'Habits', icon: '◷' }, { id: 'school', label: 'Academics', icon: '▤' }, { id: 'library', label: 'Reading room', icon: '▥' }, { id: 'bible', label: 'Bible & prayer', icon: '✝' }, { id: 'braindump', label: 'Brain dump', icon: '✎' }, { id: 'reset', label: 'Weekly reset', icon: '↻' }, { id: 'reminders', label: 'Reminders', icon: '♧' }] },
   { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '✦' }, { id: 'settings', label: 'Settings', icon: '⚙' }, { id: 'legacy', label: 'Original Life Central', icon: '↩' }] },
 ];
 const locations = [
@@ -186,9 +192,12 @@ export default function App() {
   const [calendarMonth, setCalendarMonth] = useState(monthKey(todayJamaica()));
   const [selectedLocation, setSelectedLocation] = useState('home');
   const [openLocation, setOpenLocation] = useState(false);
+  const [apartmentOpen, setApartmentOpen] = useState(false);
+  const [calendarView, setCalendarView] = useState<'Month' | 'Week' | 'Day'>('Month');
   const [noteText, setNoteText] = useState('');
   const [newHabit, setNewHabit] = useState('');
-  const [taskForm, setTaskForm] = useState({ title: '', date: todayJamaica(), category: 'Personal' as Category, priority: 'Medium' as Task['priority'], notes: '' });
+  const [newHabitEmoji, setNewHabitEmoji] = useState('🌱');
+  const [taskForm, setTaskForm] = useState({ title: '', date: todayJamaica(), time: '', category: 'Personal' as Category, priority: 'Medium' as Task['priority'], notes: '' });
   const [toast, setToast] = useState('');
   const [characterDraft, setCharacterDraft] = useState<Character>(data.character);
   const [goalFilter, setGoalFilter] = useState('All');
