@@ -5,6 +5,7 @@ import { Dashboard as OriginalDashboard } from './pages/Dashboard';
 import { Settings as OriginalSettings } from './pages/Settings';
 import { ReadingRoom, type ReadingBook, type ReadingPreferences, type ReadingSession, type ReadingTimer, type ReadingRoomData } from './components/ReadingRoom';
 import { Apartment, EMPTY_APARTMENT, type ApartmentData } from './components/Apartment';
+import { CharacterArtwork } from './components/CharacterArtwork';
 import { BibleRoom, type BibleData } from './components/BibleRoom';
 import { AcademicsRoom, type AcademicModule } from './components/AcademicsRoom';
 import { LifeWheel, DEFAULT_LIFE_WHEEL, type LifeWheelScores } from './components/LifeWheel';
@@ -295,99 +296,7 @@ function CityLandmark({ id }: { id: string }) {
 }
 
 function Avatar({ character, large = false }: { character: Character; large?: boolean }) {
-  const outfitColours: Record<string, string> = {
-    Everyday: '#d58eae', Campus: '#6f91ad', Work: '#52677f', Church: '#9c7ca8',
-    Gym: '#5b9c8b', Sleepwear: '#a79ac0', Weekend: '#e3a36e', Denim: '#5b7e9d',
-    Floral: '#c77f9c', Evening: '#48405e', Cozy: '#bd947a', Royal: '#8763a3',
-  };
-  const outfit = outfitColours[character.outfit] || outfitColours.Everyday;
-  const mood = character.mood ?? 'happy';
-  const bodyShape = character.bodyShape ?? 'Curvy';
-  const bodyScale = bodyShape === 'Petite' ? 0.91 : bodyShape === 'Athletic' ? 1.02 : bodyShape === 'Plus size' ? 1.17 : 1.08;
-  const bodyPath = bodyShape === 'Petite'
-    ? 'M111 246 Q125 234 150 234 Q175 234 189 246 L179 316 Q171 334 179 374 L188 390 L112 390 L121 374 Q129 334 121 316Z'
-    : bodyShape === 'Athletic'
-      ? 'M96 246 Q116 229 150 232 Q184 229 204 246 L187 317 Q179 337 190 372 L196 390 L104 390 L110 372 Q121 337 113 317Z'
-      : bodyShape === 'Plus size'
-        ? 'M95 246 Q117 228 150 232 Q183 228 205 246 L190 313 Q182 338 202 366 Q216 384 212 390 L88 390 Q84 384 98 366 Q118 338 110 313Z'
-        : 'M104 246 Q122 234 150 234 Q178 234 196 246 L183 317 Q177 334 195 365 Q207 380 204 390 L96 390 Q93 380 105 365 Q123 334 117 317Z';
-  const hairBack = ['Short', 'Bun'].includes(character.hair)
-    ? 'M81 137 Q68 52 145 29 Q222 32 222 132 L211 190 L193 157 L107 159 L92 191Z'
-    : 'M81 137 Q68 52 145 29 Q222 32 222 132 L231 360 Q209 378 190 355 L191 144 Q150 177 109 146 L111 355 Q88 377 69 358Z';
-  const hairFront = character.hair === 'Short'
-    ? 'M81 137 Q75 66 145 30 Q213 31 222 111 Q191 89 161 80 Q112 76 97 143Z'
-    : character.hair === 'Bun'
-      ? 'M81 137 Q75 66 145 30 Q213 31 222 111 Q190 86 160 79 Q111 78 97 143Z'
-      : 'M81 137 Q75 66 145 30 Q213 31 222 111 Q190 84 158 78 Q116 74 97 143Z';
-  const eyeTop = mood === 'tired'
-    ? 'M99 145 Q122 130 145 146 M155 146 Q179 130 201 145'
-    : 'M98 145 Q121 111 146 144 M154 144 Q179 111 202 145';
-  return <div className={'avatar-art ' + (large ? 'avatar-large ' : '') + 'character-illustration hair-' + categoryClass(character.hair) + ' gender-' + categoryClass(character.gender) + ' mood-' + mood + ' shape-' + categoryClass(bodyShape)} aria-label={character.name + ' character illustration'}>
-    <svg className="avatar-svg" viewBox="0 0 300 540" role="img" aria-label={character.name + ', a bold expressive cartoon life-simulation character'} style={{ '--skin': character.skin, '--hair': character.hairColor, '--outfit': outfit } as CSSProperties}>
-      <defs>
-        <linearGradient id="cartoonSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb,var(--skin) 82%,white)"/><stop offset=".52" stopColor="var(--skin)"/><stop offset="1" stopColor="color-mix(in srgb,var(--skin) 82%,#43271f)"/></linearGradient>
-        <linearGradient id="cartoonHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb,var(--hair) 65%,#756071)"/><stop offset=".5" stopColor="var(--hair)"/><stop offset="1" stopColor="#100d12"/></linearGradient>
-        <linearGradient id="cartoonOutfit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb,var(--outfit) 76%,white)"/><stop offset="1" stopColor="color-mix(in srgb,var(--outfit) 82%,#31253c)"/></linearGradient>
-        <filter id="cartoonShadow" x="-30%" y="-20%" width="160%" height="150%"><feGaussianBlur stdDeviation="7"/></filter>
-      </defs>
-      <ellipse cx="150" cy="520" rx="75" ry="11" fill="#332332" opacity=".16" filter="url(#cartoonShadow)"/>
-      <path d={hairBack} fill="url(#cartoonHair)" stroke="#100d12" strokeWidth="9" strokeLinejoin="round"/>
-      <g transform={'translate(' + (150 * (1 - bodyScale)) + ' 0) scale(' + bodyScale + ' 1)'}>
-        <path d="M115 376 L105 496 Q105 510 121 510 H142 L151 421 L162 510 H188 Q202 508 195 493 L185 376Z" fill="#42536f" stroke="#100d12" strokeWidth="8" strokeLinejoin="round"/>
-        <path d="M149 391 L150 422" stroke="#1b2638" strokeWidth="4"/>
-        <path d="M109 492 Q97 506 82 510 Q77 520 89 524 H146 Q153 517 144 508 L139 492Z M163 492 Q163 507 169 513 Q183 524 224 520 Q235 514 219 505 L190 491Z" fill="#f7f1ed" stroke="#100d12" strokeWidth="7" strokeLinejoin="round"/>
-        <path d="M83 515 Q112 527 146 516 M169 514 Q196 528 225 516" fill="none" stroke="#8e8a92" strokeWidth="3"/>
-        <path d="M109 251 Q88 258 78 288 L54 342 Q46 359 60 371 Q73 380 84 361 L117 306Z" fill="url(#cartoonSkin)" stroke="#100d12" strokeWidth="8" strokeLinejoin="round"/>
-        <path d="M190 251 Q212 258 222 288 L246 341 Q254 359 240 371 Q227 380 216 361 L183 306Z" fill="url(#cartoonSkin)" stroke="#100d12" strokeWidth="8" strokeLinejoin="round"/>
-        <path d="M111 218 Q150 241 189 218 L189 257 Q150 278 111 257Z" fill="url(#cartoonSkin)" stroke="#100d12" strokeWidth="7" strokeLinejoin="round"/>
-        <path d={bodyPath} fill="url(#cartoonOutfit)" stroke="#100d12" strokeWidth="9" strokeLinejoin="round"/>
-        <path d="M125 244 Q150 268 175 244" fill="none" stroke="#f8e7f0" strokeWidth="7" strokeLinecap="round"/>
-        <path d="M150 275 L150 378" fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="3"/>
-        <path d="M115 327 Q150 339 185 327" fill="none" stroke="rgba(255,255,255,.23)" strokeWidth="4"/>
-        <circle cx="150" cy="361" r="4" fill="#f2d9b4"/>
-      </g>
-      {character.hair === 'Bun' && <g><circle cx="190" cy="43" r="29" fill="url(#cartoonHair)" stroke="#100d12" strokeWidth="8"/><path d="M174 35 Q193 20 208 43" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="5" strokeLinecap="round"/></g>}
-      {(character.hair === 'Afro' || character.hair === 'Curly') && <g fill="url(#cartoonHair)" stroke="#100d12" strokeWidth="7">
-        <circle cx="86" cy="91" r={character.hair === 'Afro' ? 29 : 22}/><circle cx="105" cy="52" r="22"/><circle cx="139" cy="31" r="24"/><circle cx="173" cy="40" r="24"/><circle cx="205" cy="75" r="25"/><circle cx="78" cy="137" r="22"/><circle cx="216" cy="137" r="22"/>
-      </g>}
-      <path d="M91 126 Q91 77 149 72 Q207 76 209 126 L201 188 Q193 225 151 238 Q109 226 100 188Z" fill="url(#cartoonSkin)" stroke="#100d12" strokeWidth="8" strokeLinejoin="round"/>
-      <path d="M91 132 Q79 120 80 151 Q84 169 101 168 M208 132 Q222 120 221 151 Q217 169 201 168" fill="url(#cartoonSkin)" stroke="#100d12" strokeWidth="7"/>
-      <path d={hairFront} fill="url(#cartoonHair)" stroke="#100d12" strokeWidth="9" strokeLinejoin="round"/>
-      {(character.hair === 'Locs' || character.hair === 'Braids' || character.hair === 'Straight' || character.hair === 'Wavy') && <g fill="none" stroke="url(#cartoonHair)" strokeWidth={character.hair === 'Braids' ? 9 : 12} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M91 120 Q76 194 91 272 Q97 316 84 355"/><path d="M110 103 Q99 181 113 260 Q122 311 111 359"/><path d="M190 105 Q201 184 187 262 Q177 316 190 358"/><path d="M208 123 Q224 194 207 273 Q198 316 214 351"/>
-      </g>}
-      {character.hair === 'Braids' && <g stroke="#d9789a" strokeWidth="7" strokeLinecap="round"><path d="M85 321 L84 356 M114 326 L111 358 M188 325 L190 358 M211 317 L214 351"/></g>}
-      {character.hair === 'Wavy' && <g fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="3"><path d="M91 176 Q108 205 92 238 Q77 267 92 295"/><path d="M207 177 Q190 205 206 238 Q221 267 206 295"/></g>}
-      {character.hair === 'Straight' && <g fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="3"><path d="M102 170 L103 332 M198 170 L197 332"/></g>}
-      {character.hair === 'Short' && <path d="M82 125 Q75 63 148 31 Q217 34 222 113 Q190 84 161 81 Q114 77 97 141Z" fill="url(#cartoonHair)" stroke="#100d12" strokeWidth="8"/>}
-      {mood === 'sad'
-        ? <path d="M105 131 Q122 120 140 135 M160 135 Q179 120 195 131" fill="none" stroke="#100d12" strokeWidth="7" strokeLinecap="round"/>
-        : mood === 'overwhelmed'
-          ? <path d="M105 122 Q122 111 140 126 M160 126 Q179 111 195 122" fill="none" stroke="#100d12" strokeWidth="7" strokeLinecap="round"/>
-          : <path d="M104 127 Q121 114 142 129 M158 129 Q179 114 196 127" fill="none" stroke="#100d12" strokeWidth="7" strokeLinecap="round"/>}
-      <g>
-        <path d={eyeTop + ' Q122 175 99 146 M154 145 Q179 175 201 146'} fill="none" stroke="#100d12" strokeWidth="9" strokeLinecap="round"/>
-        <path d={mood === 'tired' ? 'M101 147 Q122 137 145 150 Q122 163 101 147Z' : 'M98 146 Q122 115 146 145 Q123 177 98 146Z'} fill="#fff" stroke="#100d12" strokeWidth="6" strokeLinejoin="round"/>
-        <path d={mood === 'tired' ? 'M154 150 Q177 137 201 147 Q177 163 154 150Z' : 'M154 145 Q178 115 202 146 Q178 177 154 145Z'} fill="#fff" stroke="#100d12" strokeWidth="6" strokeLinejoin="round"/>
-        <ellipse cx="123" cy="145" rx="10" ry="14" fill="#3b241e"/><ellipse cx="178" cy="145" rx="10" ry="14" fill="#3b241e"/>
-        <ellipse cx="124" cy="149" rx="5" ry="7" fill="#100d12"/><ellipse cx="179" cy="149" rx="5" ry="7" fill="#100d12"/>
-        <circle cx="127" cy="139" r="3.8" fill="#fff"/><circle cx="182" cy="139" r="3.8" fill="#fff"/>
-        <path d="M101 139 L92 132 M108 133 L101 125 M197 139 L206 132 M190 133 L197 125" stroke="#100d12" strokeWidth="4" strokeLinecap="round"/>
-      </g>
-      <path d="M150 151 Q141 172 152 175 Q160 177 164 170" fill="none" stroke="#713f34" strokeWidth="4" strokeLinecap="round"/>
-      <ellipse cx="110" cy="184" rx="12" ry="6" fill="#f09a9d" opacity=".36"/><ellipse cx="190" cy="184" rx="12" ry="6" fill="#f09a9d" opacity=".36"/>
-      {mood === 'happy' ? <g><path d="M119 192 Q150 220 181 192 Q178 232 150 233 Q122 231 119 192Z" fill="#351923" stroke="#100d12" strokeWidth="7"/><path d="M127 198 Q150 208 173 198 L167 211 L133 211Z" fill="#fff3ea"/><path d="M135 222 Q150 211 166 221 Q153 236 135 222Z" fill="#d96f87"/></g>
-        : mood === 'sad' ? <path d="M125 211 Q150 190 175 211" fill="none" stroke="#713f49" strokeWidth="7" strokeLinecap="round"/>
-        : mood === 'overwhelmed' ? <ellipse cx="150" cy="207" rx="10" ry="13" fill="#55232f" stroke="#100d12" strokeWidth="6"/>
-        : <path d="M131 207 Q150 211 169 207" fill="none" stroke="#713f49" strokeWidth="6" strokeLinecap="round"/>}
-      {mood === 'sad' && <path d="M198 155 Q210 174 197 181 Q185 172 198 155Z" fill="#83c8df" stroke="#fff" strokeWidth="2"/>}
-      {character.accessory === 'Gold hoops' && <g fill="none" stroke="#e4bb66" strokeWidth="5"><circle cx="91" cy="175" r="10"/><circle cx="209" cy="175" r="10"/></g>}
-      {character.accessory === 'Silver studs' && <g fill="#eef4f8" stroke="#9da7b4" strokeWidth="2"><circle cx="91" cy="175" r="5"/><circle cx="209" cy="175" r="5"/></g>}
-      {character.accessory === 'Glasses' && <g fill="rgba(255,255,255,.13)" stroke="#151019" strokeWidth="4"><path d="M95 132 H145 V163 Q119 170 98 160Z"/><path d="M155 132 H205 V160 Q180 170 155 163Z"/><path d="M145 143 H155"/></g>}
-      {character.accessory === 'Necklace' && <path d="M122 246 Q150 272 178 246" fill="none" stroke="#e4bb66" strokeWidth="4"/>}
-      {character.accessory === 'Watch' && <rect x="215" y="353" width="13" height="23" rx="4" fill="#d4b46d" stroke="#100d12" strokeWidth="2"/>}
-    </svg>
-  </div>;
+  return <CharacterArtwork name={character.name || 'Your character'} large={large}/>;
 }
 function PetArtwork({ pet, small = false }: { pet: PetProfile; small?: boolean }) {
   const bodyStyle = pet.body ?? 'Standard';
@@ -773,7 +682,7 @@ export default function App() {
       </div>
     </section>
     <section className={'city-banner ' + (cityNight ? 'city-night' : '')}>
-      <div className="city-sky"><div className="city-night-sky" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} className={'night-star star-' + index}/>)}<span className="shooting-star shooting-one"/><span className="shooting-star shooting-two"/><span className="shooting-star shooting-three"/></div><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-lamp city-lamp-one"><i/></div><div className="city-lamp city-lamp-two"><i/></div><div className="city-traffic-lane"><span className="city-car car-one"/><span className="city-car car-two"/><span className="city-bus-vehicle">BUS</span></div><div className="city-walker" aria-label="Your character walking through the city with your pet"><Avatar character={data.character} large/><PetArtwork pet={data.pet} small/></div><div className="city-road"/></div>
+      <div className="city-sky"><div className="city-night-sky" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} className={'night-star star-' + index}/>)}<span className="shooting-star shooting-one"/><span className="shooting-star shooting-two"/><span className="shooting-star shooting-three"/></div><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-lamp city-lamp-one"><i/></div><div className="city-lamp city-lamp-two"><i/></div><div className="city-traffic-lane"><span className="city-car car-one"/><span className="city-car car-two"/><span className="city-bus-vehicle">BUS</span></div><div className="city-road"/></div>
       <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · A LIVING NEIGHBOURHOOD</span><h2>{cityNight ? 'Your city, after dark.' : 'Your city, in daylight.'}</h2><p>{cityNight ? 'The neighbourhood glows beneath a sky full of stars.' : 'Cars on the road, friendly faces and places to visit.'}</p><button type="button" className="city-time-toggle" aria-pressed={cityNight} onClick={() => setCityNight(value => !value)}>{cityNight ? '☀️ Switch to daytime' : '🌙 Explore at night'}</button></div>
     </section>
     <section className="city-life-tools">
@@ -784,14 +693,13 @@ export default function App() {
       <div className="city-map-heading"><div><span className="eyebrow">THE NEIGHBOURHOOD MAP</span><h2>Explore the city</h2><p>Tap a building or green space to visit. This is your city view.</p></div><span className="city-map-key"><i/> Open location</span></div>
       <div className={'city-map-canvas ' + (cityNight ? 'city-map-night' : '')}>
         <div className="city-map-road city-map-road-horizontal city-map-road-one"/><div className="city-map-road city-map-road-horizontal city-map-road-two"/><div className="city-map-road city-map-road-vertical city-map-road-three"/><div className="city-map-road city-map-road-vertical city-map-road-four"/><div className="city-map-road city-map-road-vertical city-map-road-five"/>
-        <div className="city-map-parkland"><span className="park-tree tree-a"/><span className="park-tree tree-b"/><span className="park-tree tree-c"/><span className="park-tree tree-d"/><span className="park-fountain">⛲</span></div><div className="city-map-water"/><div className="city-map-life-details" aria-hidden="true"><span className="map-pedestrian pedestrian-a">🚶🏽‍♀️</span><span className="map-pedestrian pedestrian-b">🚶🏾</span><span className="map-pedestrian pedestrian-c">🚶🏻‍♀️</span><span className="map-city-animal">🐕</span><span className="map-city-bus">🚌</span><span className="map-city-tree tree-e"/><span className="map-city-tree tree-f"/><span className="map-city-tree tree-g"/></div><div className="city-map-traffic"><span className="city-map-car city-map-car-one"/><span className="city-map-car city-map-car-two"/><span className="city-map-car city-map-car-three"/></div>
+        <div className="city-map-parkland"><span className="park-tree tree-a"/><span className="park-tree tree-b"/><span className="park-tree tree-c"/><span className="park-tree tree-d"/><span className="park-fountain">⛲</span></div><div className="city-map-water"/><div className="city-map-traffic"><span className="city-map-car city-map-car-one"/><span className="city-map-car city-map-car-two"/><span className="city-map-car city-map-car-three"/></div>
         <div className="city-map-crosswalk crosswalk-a"/><div className="city-map-crosswalk crosswalk-b"/>
         <div className="city-map-street-lamp map-lamp-a"><i/></div><div className="city-map-street-lamp map-lamp-b"><i/></div><div className="city-map-street-lamp map-lamp-c"><i/></div><div className="city-map-street-lamp map-lamp-d"><i/></div><div className="city-map-street-lamp map-lamp-e"><i/></div>
         {locations.map(loc => <button type="button" key={loc.id} className={'city-map-spot map-' + loc.id} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }} aria-label={'Visit ' + loc.name}>
           <span className="city-map-building"><CityLandmark id={loc.id}/></span><strong>{loc.name}</strong><small>Explore ↗</small>
         </button>)}
         <button type="button" className="city-map-pet" onClick={() => navigate('character')} aria-label={'Visit ' + data.pet.name + ' the ' + data.pet.type}><PetArtwork pet={data.pet} small/><small>{data.pet.name}</small></button>
-        <div className="city-map-player"><Avatar character={data.character}/><PetArtwork pet={data.pet} small/></div>
       </div>
       <div className="city-neighbours">
         <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE CITY</span><h3>Meet your neighbours</h3></div><span>Little conversations make a city feel alive.</span></div>
@@ -817,16 +725,12 @@ export default function App() {
   const renderCharacter = () => <>
     <section className="page-intro"><div><span className="eyebrow">YOUR AVATAR, YOUR STYLE</span><h1>Character studio.</h1><p>Make this little world feel like yours. Your changes are saved on this device.</p></div><Pill tone="active">Level {level} · {xp} XP</Pill></section>
     <div className="character-layout"><section className="character-preview panel"><div className="preview-top"><span className="eyebrow">LIVE PREVIEW</span><span className="preview-status"><i/> YOUR CHARACTER</span></div><div className="avatar-stage"><div className="avatar-stage-orb"/><Avatar character={characterDraft} large/></div><div className="character-nameplate"><strong>{characterDraft.name || 'Your character'}</strong><span>{characterDraft.preset} · {characterDraft.outfit} look</span></div><div className="character-pet-buddy"><PetArtwork pet={data.pet} small/><span><strong>{data.pet.name}</strong><small>Your companion</small></span></div><div className="character-stats"><div><span>LEVEL</span><strong>{level}</strong></div><div><span>XP EARNED</span><strong>{xp}</strong></div><div><span>COINS</span><strong>{coins}</strong></div></div></section>
-      <section className="panel customizer"><div className="panel-heading"><div><span className="eyebrow">CHARACTER CUSTOMISATION</span><h2>Make it yours</h2></div><span className="round-soft-icon">✎</span></div>
-        <label className="field-label">Character name<input value={characterDraft.name} onChange={e => setCharacterDraft(c => ({ ...c, name: e.target.value }))} placeholder="Name your character"/></label>
-        <div className="field-row"><label className="field-label">Character style<select value={characterDraft.gender} onChange={e => { const firstPreset = e.target.value === 'Female' ? 'Maya' : 'Noah'; setCharacterDraft(c => ({ ...c, ...presetCharacters[firstPreset], name: c.name, preset: firstPreset })); }}><option>Female</option><option>Male</option></select></label><label className="field-label">Preset<select value={characterDraft.preset} onChange={e => { const preset = e.target.value; setCharacterDraft(c => ({ ...c, ...presetCharacters[preset], name: c.name, preset })); }}>{(characterDraft.gender === 'Female' ? ['Maya', 'Amara', 'Zuri'] : ['Noah', 'Kai', 'Jordan']).map(v => <option key={v}>{v}</option>)}</select></label></div>
-        <div className="field-row"><label className="field-label">Skin tone<select value={characterDraft.skin} onChange={e => setCharacterDraft(c => ({ ...c, skin: e.target.value }))}><option value="#f1c6a5">Light</option><option value="#d99b72">Warm tan</option><option value="#b87958">Medium</option><option value="#9b654d">Deep warm</option><option value="#704532">Deep</option></select></label><label className="field-label">Hair style<select value={characterDraft.hair} onChange={e => setCharacterDraft(c => ({ ...c, hair: e.target.value }))}>{['Curly', 'Afro', 'Locs', 'Braids', 'Straight', 'Wavy', 'Bun', 'Short'].map(v => <option key={v}>{v}</option>)}</select></label></div>
-        <div className="field-row"><label className="field-label">Hair colour<select value={characterDraft.hairColor} onChange={e => setCharacterDraft(c => ({ ...c, hairColor: e.target.value }))}><option value="#241a26">Espresso</option><option value="#4b2c22">Dark brown</option><option value="#733f2d">Chestnut</option><option value="#171717">Soft black</option><option value="#714c85">Plum</option></select></label><label className="field-label">Outfit<select value={characterDraft.outfit} onChange={e => setCharacterDraft(c => ({ ...c, outfit: e.target.value }))}>{CHARACTER_OUTFITS.map(item => <option key={item.value} value={item.value} disabled={completed < item.unlockAt}>{item.value}{completed < item.unlockAt ? ` · unlock at ${item.unlockAt} quests` : ''}</option>)}</select></label></div>
-        <label className="field-label">Body shape<select value={characterDraft.bodyShape || 'Curvy'} onChange={e => setCharacterDraft(c => ({ ...c, bodyShape: e.target.value as Character['bodyShape'] }))}><option>Petite</option><option>Curvy</option><option>Athletic</option><option>Plus size</option></select></label>
-        <label className="field-label">Accessories<select value={characterDraft.accessory} onChange={e => setCharacterDraft(c => ({ ...c, accessory: e.target.value }))}>{['Gold hoops', 'Silver studs', 'Glasses', 'Necklace', 'Watch', 'No accessory'].map(v => <option key={v}>{v}</option>)}</select></label>
-        <div className="character-mood-picker"><span className="eyebrow">HOW IS SHE FEELING TODAY?</span><div>{([{ value: 'happy', label: '😊 Happy' }, { value: 'sad', label: '😔 Sad' }, { value: 'overwhelmed', label: '😵‍💫 Overwhelmed' }, { value: 'tired', label: '😴 Tired' }] as { value: CharacterMood; label: string }[]).map(item => <button type="button" key={item.value} aria-pressed={(characterDraft.mood ?? 'happy') === item.value} onClick={() => setCharacterDraft(c => ({ ...c, mood: item.value }))}>{item.label}</button>)}</div><small>Choose an expression. Your character’s face and city companion will change with it.</small></div>
-        <div className="customizer-actions"><button type="button" className="button button-soft" onClick={() => setCharacterDraft(initialData.character)}>Reset preview</button><button type="button" className="button button-plum" onClick={saveCharacter}>Save outfit &amp; character <span>✓</span></button></div>
-        <p className="helper-text">This starter studio saves your character preferences. Your character has a new illustrated look. Change the hair, outfit, colours and accessories to make the explorer your own.</p>
+      <section className="panel character-reference-panel">
+        <div className="panel-heading"><div><span className="eyebrow">SUPPLIED REFERENCE ARTWORK</span><h2>Character image preserved</h2></div><span className="round-soft-icon">✦</span></div>
+        <p className="character-reference-copy">This preview uses the image you supplied directly. The pose, silhouette, body proportions, face, hair, clothing and original background are kept together as one artwork. Nothing is being redrawn or stretched.</p>
+        <label className="field-label">Character name<input value={characterDraft.name} onChange={event => setCharacterDraft(current => ({ ...current, name: event.target.value }))} placeholder="Name your character"/></label>
+        <button type="button" className="button button-plum character-reference-save" onClick={saveCharacter}>Save character name <span>✓</span></button>
+        <div className="character-reference-note"><strong>For future variations</strong><p>Different body shapes, poses, expressions and outfits need their own matching artwork. This image stays unchanged; I will not use sliders or filters to reshape it.</p></div>
       </section></div>
     <section className="pet-studio panel">
       <div className="pet-studio-copy"><span className="eyebrow">YOUR LITTLE SIDEKICK</span><h2>Meet your pet.</h2><p>Your pet lives in your city and appears beside your neighbourhood map. Give them a name and a personality.</p>
