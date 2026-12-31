@@ -10,7 +10,7 @@ import { AcademicsRoom, type AcademicModule } from './components/AcademicsRoom';
 import { LifeWheel, DEFAULT_LIFE_WHEEL, type LifeWheelScores } from './components/LifeWheel';
 
 type Category = 'Personal' | 'Academic' | 'Financial' | 'Career' | 'Spiritual' | 'Travel' | 'Wellness' | 'Review';
-type PageId = 'today' | 'city' | 'character' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'bible' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'settings' | 'legacy';
+type PageId = 'today' | 'city' | 'character' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'bible' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'lifewheel' | 'settings' | 'legacy';
 type Task = { id: string; title: string; date: string; category: Category; done: boolean; type: 'task' | 'event' | 'calling'; priority: 'Low' | 'Medium' | 'High'; notes?: string; dueTime?: string; endDate?: string };
 type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string; weeklyTarget?: number; reminderTime?: string };
 type Note = { id: string; text: string; created: string };
@@ -271,6 +271,34 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
     </svg>
   </div>;
 }
+function AchievementCake({ candles }: { candles: number }) {
+  const count = Math.max(0, Math.min(12, candles));
+  return <div className="achievement-cake-wrap">
+    <div className="achievement-cake-copy"><span className="eyebrow">A LITTLE CELEBRATION</span><h2>Every win deserves a candle.</h2><p>Each achievement you unlock lights another candle. Keep collecting the moments that make you proud.</p><strong>{candles} {candles === 1 ? 'candle' : 'candles'} lit</strong></div>
+    <svg className="achievement-cake-art" viewBox="0 0 540 255" role="img" aria-label={count + ' achievement candles on a celebration cake'}>
+      <ellipse cx="270" cy="224" rx="205" ry="18" fill="rgba(75,54,83,.10)"/>
+      {Array.from({ length: count }, (_, i) => {
+        const x = 150 + i * (240 / Math.max(1, count - 1));
+        return <g key={i} className="achievement-candle" transform={'translate(' + x + ' 0)'}>
+          <path d="M0 77 C-12 63 -3 48 0 39 C10 51 12 64 0 77Z" fill="#f4bd65" className="cake-flame"/>
+          <path d="M0 71 C-5 63 -1 56 1 52 C6 61 5 67 0 71Z" fill="#fff2bb"/>
+          <rect x="-5" y="78" width="10" height="57" rx="4" fill={i % 2 ? '#b69ac7' : '#e4aebd'}/>
+          <path d="M-4 91 H4 M-4 107 H4 M-4 123 H4" stroke="rgba(255,255,255,.75)" strokeWidth="2"/>
+        </g>;
+      })}
+      <path d="M88 143 Q270 114 452 143 L435 211 Q270 238 105 211Z" fill="#bd9ac7"/>
+      <path d="M88 143 Q270 114 452 143 L447 166 Q270 194 93 166Z" fill="#f1dce8"/>
+      <path d="M88 143 Q120 127 145 139 Q170 150 195 138 Q220 126 245 138 Q270 150 295 138 Q320 126 345 138 Q370 150 395 138 Q425 126 452 143" fill="none" stroke="#fff8fb" strokeWidth="9" strokeLinecap="round"/>
+      <path d="M108 183 Q270 210 432 183" fill="none" stroke="#e8c9e0" strokeWidth="7" strokeLinecap="round"/>
+      <path d="M104 207 Q270 231 436 207 L427 226 Q270 252 113 226Z" fill="#896e9e"/>
+      <path d="M143 211 Q270 230 397 211" fill="none" stroke="#d6bedf" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M250 128 Q270 91 290 128" fill="none" stroke="#e6b66e" strokeWidth="4"/>
+      <circle cx="270" cy="112" r="7" fill="#d8a96c"/>
+      <path d="M270 104 Q253 88 243 99 Q250 111 270 112 Q290 111 297 98 Q283 87 270 104Z" fill="#d98c9e"/>
+    </svg>
+  </div>;
+}
+
 function Icon({ children }: { children: ReactNode }) { return <span className="icon-glyph" aria-hidden="true">{children}</span>; }
 function ProgressBar({ value, tone = 'plum' }: { value: number; tone?: string }) { return <div className="progress-track"><span className={`progress-fill ${tone}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></div>; }
 function Pill({ children, tone = '' }: { children: ReactNode; tone?: string }) { return <span className={`pill ${tone}`}>{children}</span>; }
@@ -636,7 +664,28 @@ export default function App() {
 
   const renderReminders = () => { const reminders = data.tasks.filter(t => !t.done).sort((a,b) => a.date.localeCompare(b.date)); return <><section className="page-intro"><div><span className="eyebrow">KEEP THE IMPORTANT THINGS CLOSE</span><h1>Your reminders.</h1><p>Deadlines and plans you have added to Home Central, all in one place.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ New reminder</button></section><section className="notification-banner"><div className="notification-symbol">♧</div><div><strong>Stay in the loop</strong><p>Allow browser notifications on this device for an extra nudge while Home Central is open.</p></div><button className="button button-soft" onClick={askNotificationPermission}>Enable browser alerts</button></section><section className="panel"><div className="panel-heading"><div><span className="eyebrow">UPCOMING & OVERDUE</span><h2>Your open reminders</h2></div><Pill>{reminders.length} open</Pill></div>{reminders.length ? <div className="task-list">{reminders.map(t => renderTask(t))}</div> : <div className="empty-state"><span>✓</span><strong>You're all caught up.</strong><p>New reminders will appear here when you create them.</p></div>}</section><p className="helper-text">Browser alerts are permission-based and this version does not send push notifications while the app is closed. Reliable background push requires a configured service worker and secure push backend.</p></>; };
 
-  const renderAchievements = () => { const awards = [{ title: 'First Step', desc: 'Complete your first life quest.', earned: completed >= 1, icon: '✦' }, { title: 'A Week in Motion', desc: 'Complete 7 tasks.', earned: completed >= 7, icon: '◷' }, { title: 'Habit Builder', desc: 'Check in on a habit.', earned: data.habits.some(h => h.done), icon: '♡' }, { title: 'Bookish Energy', desc: 'Add a book to your library.', earned: data.books.length > 0, icon: '▥' }, { title: 'Thought Collector', desc: 'Save a brain dump note.', earned: data.notes.length > 0, icon: '✎' }, { title: 'Level Up', desc: 'Reach level 2.', earned: level >= 2, icon: '♛' }, { title: 'Quarterly Thinker', desc: 'Complete a quarterly review task.', earned: data.tasks.some(t => t.title.toLowerCase().includes('quarterly review') && t.done), icon: '↻' }, { title: 'The Long Game', desc: 'Complete 25 life quests.', earned: completed >= 25, icon: '◇' }]; return <><section className="page-intro"><div><span className="eyebrow">CELEBRATE THE PROGRESS</span><h1>Your achievements.</h1><p>Every real-world action can become a little reminder of how far you've come.</p></div><Pill tone="active">{awards.filter(a => a.earned).length} / {awards.length} unlocked</Pill></section><div className="achievement-hero"><div className="achievement-medal">✦</div><div><span className="eyebrow light-eyebrow">YOUR PLAYER PROFILE</span><h2>Level {level} · {data.character.name}</h2><p>{xp} experience points earned across your journey.</p></div><div className="achievement-xp"><strong>{xp}</strong><span>TOTAL XP</span></div></div><section className="achievement-grid">{awards.map(a => <div className={`achievement-card ${a.earned ? 'earned' : 'locked'}`} key={a.title}><span className="achievement-icon">{a.earned ? a.icon : '◇'}</span><div><strong>{a.title}</strong><p>{a.desc}</p><span className="achievement-state">{a.earned ? '✦ UNLOCKED' : 'NOT YET UNLOCKED'}</span></div></div>)}</section></>; };
+  const renderAchievements = () => {
+    const awards = [
+      { title: 'First Step', desc: 'Complete your first life quest.', earned: completed >= 1, icon: '✦' },
+      { title: 'A Week in Motion', desc: 'Complete 7 tasks.', earned: completed >= 7, icon: '◷' },
+      { title: 'Habit Builder', desc: 'Check in on a habit.', earned: Object.values(data.habitHistory).some(dates => dates.includes(today)) || data.habits.some(h => h.done), icon: '♡' },
+      { title: 'Bookish Energy', desc: 'Add a book to your library.', earned: data.books.length > 0, icon: '▥' },
+      { title: 'Thought Collector', desc: 'Save a brain dump note.', earned: data.notes.length > 0, icon: '✎' },
+      { title: 'Level Up', desc: 'Reach level 2.', earned: level >= 2, icon: '♛' },
+      { title: 'Quarterly Thinker', desc: 'Complete a quarterly review task.', earned: data.tasks.some(t => t.title.toLowerCase().includes('quarterly review') && t.done), icon: '↻' },
+      { title: 'The Long Game', desc: 'Complete 25 life quests.', earned: completed >= 25, icon: '◇' },
+    ];
+    const earned = awards.filter(award => award.earned).length;
+    return <>
+      <section className="page-intro"><div><span className="eyebrow">CELEBRATE THE PROGRESS</span><h1>Your achievements.</h1><p>Every real-world action can become a little reminder of how far you've come.</p></div><Pill tone="active">{earned} / {awards.length} unlocked</Pill></section>
+      <div className="achievement-hero"><div className="achievement-medal">✦</div><div><span className="eyebrow light-eyebrow">YOUR PLAYER PROFILE</span><h2>Level {level} · {data.character.name}</h2><p>{xp} experience points earned across your journey.</p></div><div className="achievement-xp"><strong>{xp}</strong><span>TOTAL XP</span></div></div>
+      <section className="panel achievement-cake-panel"><AchievementCake candles={earned}/></section>
+      <section className="achievement-grid">{awards.map(award => <div className={'achievement-card ' + (award.earned ? 'earned' : 'locked')} key={award.title}><span className="achievement-icon">{award.earned ? award.icon : '◇'}</span><div><strong>{award.title}</strong><p>{award.desc}</p><span className="achievement-state">{award.earned ? '✦ UNLOCKED' : 'NOT YET UNLOCKED'}</span></div>{award.earned && <span className="achievement-candle" title="A candle for this achievement">🕯️</span>}</div>)}</section>
+      <section className="achievement-wheel-link panel"><div><span className="eyebrow">CHECK IN WITH YOURSELF</span><h2>Your Life Wheel</h2><p>Reflect on eight important areas of your life and see how balanced they feel right now.</p></div><button className="button button-plum" onClick={() => navigate('lifewheel')}>Open Life Wheel →</button></section>
+    </>;
+  };
+
+  const renderLifeWheel = () => <LifeWheel scores={data.lifeWheel} update={(area, score) => setData(current => ({ ...current, lifeWheel: { ...current.lifeWheel, [area]: score } }))} />;
 
   const renderSettings = () => <><section className="page-intro"><div><span className="eyebrow">MAKE HOME CENTRAL YOURS</span><h1>Settings & privacy.</h1><p>Your preferences and your data stay in your hands.</p></div><Pill tone="active">Saved on this device</Pill></section><div className="settings-layout"><section className="panel"><span className="eyebrow">YOUR PROFILE</span><h2>Personal details</h2><label className="field-label">Display name<input value={data.character.name} onChange={e => setData(d => ({ ...d, character: { ...d.character, name: e.target.value } }))}/></label><label className="field-label">Primary currency<select value={data.currency} onChange={e => setData(d => ({ ...d, currency: e.target.value }))}><option>JMD</option><option>USD</option><option>GBP</option><option>CAD</option></select></label><div className="setting-readonly"><span>Default location</span><strong>Jamaica</strong></div><div className="setting-readonly"><span>Time zone</span><strong>America/Jamaica</strong></div></section><section className="panel"><span className="eyebrow">YOUR DATA</span><h2>Backup & restore</h2><p className="panel-subtitle">Your current version saves to this browser's local storage. Export a backup before clearing browser data or moving devices.</p><button className="button button-plum full-button" onClick={exportData}>↓ Export my data</button><label className="button button-soft full-button import-label">↑ Restore from backup<input type="file" accept="application/json" onChange={importData}/></label><div className="privacy-note"><span>♧</span><p>No bank connection or external AI service is enabled. Your data is not sent to a server by this starter build.</p></div></section></div><details open className="panel legacy-disclosure settings-appearance"><summary><span><span className="eyebrow">APPEARANCE & ACCOUNT</span><strong>Full settings and personalisation</strong></span><b>＋</b></summary><div className="legacy-content"><OriginalSettings /></div></details></>;
 
@@ -650,7 +699,7 @@ export default function App() {
 
   const renderPage = () => {
     switch (page) {
-      case 'today': return renderHome(); case 'city': return renderCity(); case 'character': return renderCharacter(); case 'calendar': return renderCalendar(); case 'goals': return renderGoals(); case 'habits': return renderHabits(); case 'school': return renderSchool(); case 'library': return renderLibrary(); case 'bible': return renderBible(); case 'braindump': return renderBrainDump(); case 'reset': return renderReset(); case 'reminders': return renderReminders(); case 'achievements': return renderAchievements(); case 'settings': return renderSettings(); case 'legacy': return renderLegacy(); default: return renderHome();
+      case 'today': return renderHome(); case 'city': return renderCity(); case 'character': return renderCharacter(); case 'calendar': return renderCalendar(); case 'goals': return renderGoals(); case 'habits': return renderHabits(); case 'school': return renderSchool(); case 'library': return renderLibrary(); case 'bible': return renderBible(); case 'braindump': return renderBrainDump(); case 'reset': return renderReset(); case 'reminders': return renderReminders(); case 'achievements': return renderAchievements(); case 'lifewheel': return renderLifeWheel(); case 'settings': return renderSettings(); case 'legacy': return renderLegacy(); default: return renderHome();
     }
   };
 
