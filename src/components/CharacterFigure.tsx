@@ -311,9 +311,8 @@ export function CharacterFigure({ character, large = false, expressionOverride }
                     {bottomStyle === 'Denim shorts' && <g fill="none" stroke={palette.accent} strokeWidth="2"><path d="M113 362 Q132 370 149 360"/><path d="M151 360 Q168 370 187 362"/><path d="M125 310 L121 345 M175 310 L179 345"/></g>}
                 </g>
                 : <g>
-                    <path d="M114 283 Q150 299 186 283 L151 410 Q149 432 143 462 L137 582 Q126 590 114 582 L121 462 Q126 435 122 410Z" fill={'url(#' + id + '-bottom)'}/>
-                    <path d="M186 283 Q150 299 114 283 L149 410 Q151 432 157 462 L163 582 Q174 590 186 582 L179 462 Q174 435 178 410Z" fill="none" stroke="none"/>
-                    <path d="M186 283 Q150 299 114 283 L149 410 Q151 432 157 462 L163 582 Q174 590 186 582 L179 462 Q174 435 178 410Z" fill={'url(#' + id + '-bottom)'}/>
+                    <path d="M150 293 Q130 298 114 283 L122 410 Q126 435 121 462 L114 582 Q126 590 137 582 L143 463 Q148 436 150 410Z" fill={'url(#' + id + '-bottom)'}/>
+                    <path d="M150 293 Q170 298 186 283 L178 410 Q174 435 179 462 L186 582 Q174 590 163 582 L157 463 Q152 436 150 410Z" fill={'url(#' + id + '-bottom)'}/>
                     <path d="M114 295 Q150 309 186 295" fill="none" stroke={palette.accent} strokeWidth="2.6"/>
                     {bottomStyle === 'High-waisted jeans' && <path d="M114 284 Q150 300 186 284 L186 311 Q150 324 114 311Z" fill={bottomColor} stroke={palette.accent} strokeWidth="1.8"/>}
                     {(bottomStyle === 'Straight jeans' || bottomStyle === 'High-waisted jeans' || bottomStyle === 'Denim shorts' || bottomStyle === 'Cargo pants') && <g fill="none" stroke={palette.accent} strokeWidth="1.8"><path d="M150 307 L150 343 Q145 351 150 359"/><path d="M120 313 Q133 329 145 328"/><path d="M180 313 Q167 329 155 328"/><path d="M122 405 Q135 414 145 405 M178 405 Q165 414 155 405"/></g>}
