@@ -2537,3 +2537,27 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 .pet-studio-controls{gap:12px!important}.pet-studio-controls .field-label{color:#71645f}
 @keyframes pet-sketch-tail-wag{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
 @media(max-width:760px){.pet-studio{grid-template-columns:1fr}.pet-studio-preview{max-width:none}}
+
+
+/* Full-body character rig: breathing, blinks, head tilts and hand gestures. */
+.hc-premium-character-button .hc-rig-body{transform-box:view-box;transform-origin:160px 680px;animation:hc-character-breathe 5.2s ease-in-out infinite}
+.hc-premium-character-button .hc-rig-eyes{transform-box:fill-box;transform-origin:center;animation:hc-character-blink 5.7s infinite}
+.hc-premium-character-button .hc-expression-sleeping .hc-rig-eyes{animation:none}
+.hc-premium-character-button [data-part="neck-and-head"]{transform-box:fill-box;transform-origin:50% 83%;transition:transform .22s ease}
+.hc-premium-character-button .hc-expression-thinking [data-part="neck-and-head"]{animation:hc-head-think 2.2s ease-in-out infinite alternate}
+.hc-premium-character-button .hc-expression-happy [data-part="neck-and-head"],
+.hc-premium-character-button .hc-expression-excited [data-part="neck-and-head"]{animation:hc-head-happy .7s ease-in-out 2}
+.hc-premium-character-button .hc-expression-speaking [data-part="mouth"]{transform-box:fill-box;transform-origin:center;animation:hc-mouth-speaking .23s ease-in-out infinite alternate}
+.hc-premium-character-button .hc-pose-wave [data-part="arms"]{transform-box:fill-box;transform-origin:50% 10%;animation:hc-arm-wave .85s ease-in-out infinite alternate}
+.hc-premium-character-button .hc-pose-arms-raised [data-part="arms"]{transform-box:fill-box;transform-origin:50% 20%;animation:hc-arms-cheer 1.2s ease-in-out infinite alternate}
+@keyframes hc-head-think{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(2px)}}
+@keyframes hc-head-happy{0%,100%{transform:rotate(0)}35%{transform:rotate(-3deg) translateY(-2px)}70%{transform:rotate(2deg) translateY(1px)}}
+@keyframes hc-mouth-speaking{from{transform:scaleY(.76)}to{transform:scaleY(1.14)}}
+@keyframes hc-arm-wave{from{transform:rotate(-2deg)}to{transform:rotate(4deg)}}
+@keyframes hc-arms-cheer{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.city-banner .city-traffic-lane,.city-banner .city-road,.city-banner .city-lamp{display:none!important}
+@media(prefers-reduced-motion:reduce){
+ .hc-premium-character-button .hc-rig-body,.hc-premium-character-button .hc-rig-eyes,
+ .hc-premium-character-button [data-part="neck-and-head"],.hc-premium-character-button [data-part="arms"],
+ .hc-premium-character-button [data-part="mouth"]{animation:none!important;transition:none!important}
+}
