@@ -9,6 +9,7 @@ import { EMPTY_APARTMENT, type ApartmentData } from './components/Apartment';
 import type { CharacterLook } from './components/CharacterFigure';
 import { PetCompanion } from './components/PetCompanion';
 import { PetPlayground, type PetActivity } from './components/PetPlayground';
+import { PetActivityScene } from './components/PetActivityScene';
 import { PetArtwork } from './components/PetArtwork';
 import { JamaicaParishMap } from './components/JamaicaParishMap';
 import { BibleRoom, type BibleData } from './components/BibleRoom';
@@ -662,8 +663,8 @@ export default function App() {
       <div className="stat-card"><span className="stat-icon pink-icon">♡</span><div><span className="stat-label">HABITS TODAY</span><strong>{data.habits.filter(h => h.done).length}<span className="stat-muted"> / {data.habits.length}</span></strong><small>Consistency over perfection</small></div></div>
     </div>
     {petActivity !== 'sleeping' && <section className={'dashboard-pet-board pet-board-' + petActivity}>
-      <div className="dashboard-pet-copy"><span className="eyebrow">A LITTLE VISITOR AT HOME</span><h2>{data.pet.name || 'Your pet'} is {petActivity === 'running' ? 'running around' : petActivity === 'playing' ? 'playing' : petActivity === 'bathing' ? 'having bath time' : petActivity === 'eating' ? 'enjoying a meal' : 'wandering around'}.</h2><p>{petActivity === 'running' ? 'A happy little dash around the village playground.' : petActivity === 'playing' ? 'A little play keeps the tail wagging.' : petActivity === 'bathing' ? 'Fresh, clean and ready for another adventure.' : petActivity === 'eating' ? 'A tasty break before the next adventure.' : 'Your companion is exploring the day at their own pace.'}</p><button type="button" className="text-link" onClick={() => navigate('pet')}>Visit {data.pet.name || 'your pet'} ↗</button></div>
-      <div className="dashboard-pet-stage"><div className="dashboard-pet-shadow"/><div className="dashboard-pet-art"><PetArtwork pet={data.pet}/></div><span className="dashboard-pet-status">{petActivity === 'running' ? '🏃 Running' : petActivity === 'playing' ? '🎾 Playing' : petActivity === 'bathing' ? '🫧 Bath time' : petActivity === 'eating' ? '🥣 Meal time' : '🐾 Exploring'}</span></div>
+      <div className="dashboard-pet-copy"><span className="eyebrow">A LITTLE VISITOR AT HOME</span><h2>{data.pet.name || 'Your pet'} is {petActivity === 'running' ? 'running around' : petActivity === 'playing' ? 'playing' : petActivity === 'bathing' ? 'having bath time' : petActivity === 'eating' ? 'enjoying a meal' : petActivity === 'treating' ? 'having a treat' : 'wandering around'}.</h2><p>{petActivity === 'running' ? 'A happy little dash around the village playground.' : petActivity === 'playing' ? 'A little play keeps the tail wagging.' : petActivity === 'bathing' ? 'Fresh, clean and ready for another adventure.' : petActivity === 'eating' ? 'A tasty break before the next adventure.' : petActivity === 'treating' ? 'A little reward after a good day.' : 'Your companion is exploring the day at their own pace.'}</p><button type="button" className="text-link" onClick={() => navigate('pet')}>Visit {data.pet.name || 'your pet'} ↗</button></div>
+      <div className="dashboard-pet-stage"><PetActivityScene pet={data.pet} activity={petActivity} compact/><span className="dashboard-pet-status">{petActivity === 'running' ? '🏃 Running' : petActivity === 'playing' ? '🎾 Playing' : petActivity === 'bathing' ? '🫧 Bath time' : petActivity === 'eating' ? '🥣 Meal time' : petActivity === 'treating' ? '🦴 Treat time' : '🐾 Exploring'}</span></div>
     </section>}
     <div className="content-grid home-grid">
       <section className="panel today-panel"><div className="panel-heading"><div><span className="eyebrow">YOUR DAILY STORY</span><h2>Today's focus</h2></div><button className="text-link" onClick={() => navigate('calendar')}>Open calendar ↗</button></div>
@@ -791,7 +792,7 @@ export default function App() {
     </div>}
   </>;
   const renderPet = () => <>
-    <PetCompanion pet={data.pet} onPetChange={pet => setData(current => ({ ...current, pet }))} onActivityChange={setPetActivity} completedQuests={completed}/>
+    <PetCompanion pet={data.pet} onPetChange={pet => setData(current => ({ ...current, pet }))} onActivityChange={setPetActivity} activity={petActivity} completedQuests={completed}/>
     <section className="pet-studio panel">
       <div className="pet-studio-copy"><span className="eyebrow">YOUR LITTLE SIDEKICK</span><h2>Meet your pet.</h2><p>Your pet lives in your village and appears beside your neighbourhood map. Give them a name and a personality.</p>
         <div className="pet-studio-preview"><div className="pet-studio-art"><PetArtwork pet={data.pet}/></div><div><strong>{data.pet.name}</strong><small>{data.pet.breed || data.pet.type} · {data.pet.mood}</small></div></div>
