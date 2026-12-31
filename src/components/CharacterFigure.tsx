@@ -99,9 +99,9 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
       : eyeShape === 'Upturned'
         ? 'M185 112 Q198 101 210 116 Q196 125 185 112Z'
         : 'M185 115 Q198 103 209 115 Q198 128 185 115Z';
-  const browLeft = browShape === 'Straight' ? 'M150 103 Q162 100 175 103' : browShape === 'Bold' ? 'M149 103 Q161 94 176 101' : browShape === 'Arched' ? 'M149 105 Q161 93 176 102' : 'M150 104 Q162 97 175 103';
-  const browRight = browShape === 'Straight' ? 'M185 103 Q198 100 210 103' : browShape === 'Bold' ? 'M184 101 Q199 94 211 103' : browShape === 'Arched' ? 'M184 102 Q199 93 211 105' : 'M185 103 Q198 97 210 104';
-  const mouth = expression === 'happy' || expression === 'smiling' || expression === 'excited' || expression === 'giggling' || expression === 'laughing'
+  const browLeft = expression === 'worried' || expression === 'sad' ? 'M150 105 Q162 94 175 102' : browShape === 'Straight' ? 'M150 103 Q162 100 175 103' : browShape === 'Bold' ? 'M149 103 Q161 94 176 101' : browShape === 'Arched' ? 'M149 105 Q161 93 176 102' : 'M150 104 Q162 97 175 103';
+  const browRight = expression === 'worried' || expression === 'sad' ? 'M185 102 Q198 94 210 105' : browShape === 'Straight' ? 'M185 103 Q198 100 210 103' : browShape === 'Bold' ? 'M184 101 Q199 94 211 103' : browShape === 'Arched' ? 'M184 102 Q199 93 211 105' : 'M185 103 Q198 97 210 104';
+  const mouth = expression === 'happy' || expression === 'smiling' || expression === 'excited' || expression === 'giggling' || expression === 'laughing' || expression === 'confident'
     ? 'M163 148 Q180 165 197 148 Q194 172 180 172 Q166 172 163 148Z'
     : expression === 'surprised' || expression === 'speaking'
       ? 'M174 149 Q180 145 186 149 Q189 163 180 165 Q171 163 174 149Z'
@@ -161,7 +161,7 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
         ? <g><path d="M139 479 L176 479 L178 530 Q154 540 129 531 L132 510Z M185 479 L220 479 L229 531 Q207 540 184 530Z" fill={shoeColor}/><path d="M135 510 H176 M186 510 H225" stroke="#d7c8b8" strokeWidth="3"/></g>
         : <g><path d="M137 500 Q155 507 176 499 L181 523 Q158 536 128 528 Q127 515 137 500Z M185 499 Q205 507 222 500 L232 528 Q205 536 183 523Z" fill={shoeColor}/><path d="M132 524 Q154 530 178 523 M185 523 Q208 531 229 524" stroke="#cfc6bd" strokeWidth="3" fill="none"/></g>;
   const faceDetails = character.freckles ? <g fill="#8d5848" opacity=".65"><circle cx="148" cy="135" r="1.6"/><circle cx="155" cy="139" r="1.4"/><circle cx="162" cy="136" r="1.3"/><circle cx="198" cy="136" r="1.3"/><circle cx="205" cy="139" r="1.4"/><circle cx="212" cy="135" r="1.6"/></g> : null;
-  const mouthFill = expression === 'happy' || expression === 'smiling' || expression === 'excited' || expression === 'giggling' || expression === 'laughing' || expression === 'speaking' || expression === 'surprised';
+  const mouthFill = expression === 'happy' || expression === 'smiling' || expression === 'excited' || expression === 'giggling' || expression === 'laughing' || expression === 'confident' || expression === 'speaking' || expression === 'surprised';
   const style: CSSProperties = { width: '100%', height: '100%', display: 'block', overflow: 'visible' };
   const artClass = 'avatar-art character-illustration hc-character-rig' + (large ? ' avatar-large' : '');
   return (
@@ -176,8 +176,8 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
         <ellipse cx="180" cy="541" rx="76" ry="10" fill="#493d4a" opacity=".13"/>
         <g className="hc-rig-body" data-part="body">
           <g data-part="legs">
-            <path d="M143 326 Q180 344 217 326 L216 500 Q202 511 186 503 L180 377 L174 503 Q158 511 144 500Z" fill={skin} opacity={bottomIsSkirt ? 1 : 0}/>
-            {!bottomIsSkirt && <path d="M137 326 Q180 338 223 326 L218 506 Q202 515 186 506 L180 377 L174 506 Q157 515 142 506Z" fill="url(#hc-bottom)"/>}
+            <path d="M143 326 Q180 344 217 326 L216 500 Q202 511 186 503 L180 377 L174 503 Q158 511 144 500Z" fill={skin} opacity={bottomIsSkirt || bottomStyle === 'Shorts' ? 1 : 0}/>
+            {!bottomIsSkirt && bottomStyle !== 'Shorts' && <path d="M137 326 Q180 338 223 326 L218 506 Q202 515 186 506 L180 377 L174 506 Q157 515 142 506Z" fill="url(#hc-bottom)"/>}
             {bottomIsSkirt && <path d={pants} fill="url(#hc-bottom)"/>}
             {!bottomIsSkirt && <g fill="none" stroke="#fff" strokeOpacity=".13" strokeWidth="2"><path d="M180 376 L180 500"/><path d="M145 353 Q151 378 149 400"/><path d="M215 353 Q209 378 211 400"/></g>}
             {bottomStyle === 'Cargo pants' && <g fill={bottomColor} stroke="#fff" strokeOpacity=".18" strokeWidth="1.5"><path d="M139 390 L159 390 L160 421 L140 421Z"/><path d="M202 390 L221 390 L220 421 L201 421Z"/></g>}
