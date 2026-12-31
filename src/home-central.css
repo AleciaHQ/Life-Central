@@ -2967,3 +2967,188 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
  .people-portrait{width:48px;height:66px}
  .campus-friend-avatar.people-portrait{width:52px;height:68px}
 }
+
+
+/* Compact Jamaican village, simple location stamps and face-only people portraits. */
+.city-world-orbit{width:94px!important;height:94px!important;right:clamp(12px,3vw,34px)!important;top:8px!important;filter:none!important}
+.orbit-planet{animation:none!important;transform:none!important}
+.orbit-ring,.orbit-ring-back,.orbit-ring-front,.orbit-spark{display:none!important;animation:none!important}
+.city-intro-side{gap:10px!important}
+.city-banner.village-banner{height:184px!important;min-height:184px!important;margin-bottom:14px!important;border-radius:18px!important;overflow:hidden!important}
+.village-banner .city-sky{background:linear-gradient(180deg,#c9e5ef 0%,#e8f0d7 77%,#b5d59c 100%)!important}
+.village-banner.city-night .city-sky{background:linear-gradient(180deg,#101d3a 0%,#27385b 66%,#40516a 100%)!important}
+.village-banner .city-banner-copy{left:22px!important;top:23px!important;z-index:5!important;max-width:47%!important}
+.village-banner .city-banner-copy h2{font-size:clamp(18px,2vw,24px)!important;line-height:1.15!important;margin:7px 0 5px!important;color:#455b4b!important}
+.village-banner .city-banner-copy p{font-size:10px!important;line-height:1.45!important;max-width:320px}
+.village-banner .city-time-toggle{margin-top:9px!important;padding:6px 10px!important;border:1px solid rgba(255,255,255,.75)!important;border-radius:99px!important;background:rgba(255,255,255,.72)!important;color:#53694e!important;font-size:9px!important;font-weight:800!important}
+.village-banner.city-night .city-banner-copy h2,.village-banner.city-night .city-banner-copy p{color:#f6f1ff!important}
+.village-banner.city-night .city-banner-copy .eyebrow{color:#e3d9fa!important}
+.village-day-sun{position:absolute;z-index:1;top:18px;right:26%;width:57px;height:57px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fff6c5,#ffce61 70%,#f3a84b);box-shadow:0 0 0 11px rgba(255,245,192,.22),0 0 34px rgba(250,190,89,.46)}
+.village-banner .village-panorama{z-index:2;left:44%;right:0;bottom:0;top:0;overflow:hidden}
+.village-banner .village-hill.hill-back{left:12%;bottom:7%;width:100%;height:58%;background:linear-gradient(160deg,#a9c98c,#6d9c70)}
+.village-banner .village-hill.hill-front{left:-10%;bottom:-2%;width:105%;height:42%;background:linear-gradient(160deg,#b6d78f,#6eaa67)}
+.village-banner .village-cottage{width:66px;height:42px;bottom:20%;border-width:1px}
+.village-banner .village-cottage:before{top:-20px;height:24px;left:-8px;right:-8px}
+.village-banner .village-cottage:after{height:23px;width:13px;box-shadow:-18px -10px 0 -4px #9cc6ca,18px -10px 0 -4px #9cc6ca}
+.village-banner .cottage-one{left:48%;bottom:20%;transform:scale(.92)}
+.village-banner .cottage-two{left:78%;bottom:16%;transform:scale(.72)}
+.village-banner .village-palm{bottom:16%;height:69px;width:7px}
+.village-banner .palm-one{left:23%}.village-banner .palm-two{left:89%;height:55px}
+.village-banner .village-garden-path{position:absolute;z-index:3;display:block;bottom:-20%;left:35%;width:55%;height:40%;border-radius:50%;border:11px solid #e5d4aa;border-bottom:0;transform:rotate(-7deg);opacity:.95}
+.village-playground-art{position:absolute;z-index:4;right:17%;bottom:17%;width:112px;height:57px;display:block}
+.playground-slide{position:absolute;left:8px;bottom:4px;width:30px;height:34px;border-left:4px solid #9b7253;border-top:4px solid #9b7253}
+.playground-slide:after{content:"";position:absolute;top:5px;left:20px;width:24px;height:31px;border-right:5px solid #d27d64;border-bottom:5px solid #d27d64;transform:skew(-24deg);border-radius:0 0 7px 0}
+.playground-swing{position:absolute;right:17px;top:2px;width:39px;height:44px;border:3px solid #8a6b50;border-bottom:0;border-radius:5px 5px 0 0}
+.playground-swing:after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:4px;border-radius:5px;background:#c48a53;box-shadow:0 -31px 0 -1px #8a6b50}
+.playground-tunnel{position:absolute;left:49px;bottom:3px;width:28px;height:19px;border-radius:18px 18px 4px 4px;background:#df9a58;border:3px solid #fff1d5}
+.village-night-moon,.village-moon{position:absolute;z-index:4;top:21px;right:25%;width:47px;height:47px;border-radius:50%;background:#f5edc9;box-shadow:0 0 20px rgba(241,235,196,.24)}
+.village-moon:after{content:"";position:absolute;top:-5px;left:-9px;width:44px;height:44px;border-radius:50%;background:#243452}
+.city-night-sky{position:absolute;z-index:4;inset:0;display:block!important;pointer-events:none}
+.night-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff7d9;box-shadow:0 0 7px rgba(255,255,255,.85)}
+.star-0{left:7%;top:18%}.star-1{left:24%;top:12%}.star-2{left:38%;top:29%}.star-3{left:55%;top:10%}.star-4{left:68%;top:23%}.star-5{left:84%;top:12%}.star-6{left:94%;top:36%}.star-7{left:45%;top:48%}.star-8{left:13%;top:43%}.star-9{left:73%;top:47%}.star-10{left:31%;top:56%}.star-11{left:89%;top:59%}.star-12{left:59%;top:65%}.star-13{left:5%;top:66%}.star-14{left:81%;top:72%}.star-15{left:39%;top:73%}
+.shooting-star{position:absolute;width:44px;height:2px;border-radius:5px;background:linear-gradient(90deg,transparent,#fff8d7,transparent);transform:rotate(-27deg);animation:village-shooting-star 3.8s ease-in infinite}
+.shooting-one{right:34%;top:22%;animation-delay:.4s}.shooting-two{right:12%;top:52%;animation-delay:2s}
+@keyframes village-shooting-star{0%,72%,100%{opacity:0;transform:translate(0,0) rotate(-27deg)}78%{opacity:1}86%{opacity:0;transform:translate(-58px,30px) rotate(-27deg)}}
+.village-banner.city-night .village-hill.hill-back{background:linear-gradient(160deg,#435f55,#263f43)}
+.village-banner.city-night .village-hill.hill-front{background:linear-gradient(160deg,#345843,#193d36)}
+.village-banner.city-night .village-cottage{background:linear-gradient(90deg,#766e79,#5e5968);border-color:#abb3c4}
+.village-banner.city-night .village-cottage:before{background:linear-gradient(145deg,#6f5861,#453c55)}
+.village-banner.city-night .village-cottage:after{background:#b69a73;box-shadow:-18px -10px 0 -4px #f4dba0,18px -10px 0 -4px #f4dba0}
+.village-banner.city-night .village-playground-art{filter:brightness(.73) saturate(.72)}
+.village-banner.city-night .village-garden-path{border-color:#918a73}
+.village-mini-section{padding:16px!important;margin:0 0 15px!important}
+.village-mini-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px}
+.village-mini-heading h2{margin:2px 0 4px;color:#5d4e66;font-size:21px}
+.village-mini-heading p{margin:0;color:#918693;font-size:10px;line-height:1.45}
+.village-mini-size-note{font-size:9px;color:#8e8291;white-space:nowrap}
+.village-mini-map{position:relative;width:min(100%,324px);height:324px;aspect-ratio:1;margin:10px auto 12px;border:5px solid #fff;border-radius:25px;overflow:hidden;isolation:isolate;background:linear-gradient(145deg,#d9ebcb 0%,#c8e0b7 47%,#a9cf9e 100%);box-shadow:0 8px 24px rgba(61,89,59,.13),inset 0 0 0 1px rgba(94,132,83,.14)}
+.village-mini-map:before{content:"";position:absolute;inset:9px;border-radius:18px;border:1px solid rgba(255,255,255,.55);pointer-events:none}
+.village-mini-map:after{content:"";position:absolute;z-index:0;left:-12%;top:44%;width:124%;height:35px;border-radius:30px;background:#eadbb8;border:3px solid rgba(255,255,255,.78);transform:rotate(-27deg);box-shadow:0 2px 4px rgba(99,97,74,.08)}
+.village-mini-path{position:absolute;z-index:1;display:block;background:#eadbb8;border:2px solid rgba(255,255,255,.72);border-radius:30px}
+.village-mini-path.path-a{left:47%;top:-12%;width:21px;height:126%;transform:rotate(22deg)}
+.village-mini-path.path-b{left:-6%;top:63%;width:111%;height:17px;transform:rotate(11deg)}
+.village-mini-path.path-c{left:16%;top:22%;width:71%;height:13px;transform:rotate(-17deg)}
+.village-mini-tree{position:absolute;z-index:2;width:25px;height:25px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#d3e8a9,#599466 74%);box-shadow:0 5px 0 #806d50,0 7px 8px rgba(44,75,51,.15)}
+.village-mini-tree.tree-one{left:8%;top:7%}.village-mini-tree.tree-two{right:7%;top:8%;width:30px;height:30px}.village-mini-tree.tree-three{left:7%;bottom:8%;width:28px;height:28px}
+.village-mini-home{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:110px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px;border:2px solid #fff;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 6px 14px rgba(57,76,48,.18);color:#5b4c63;cursor:pointer}
+.village-mini-home:hover{transform:translate(-50%,-52%) scale(1.03)}
+.village-mini-home-art{display:grid;place-items:center;width:64px;height:50px}
+.village-mini-home-art .city-landmark-svg{width:100%;height:100%}
+.village-mini-home strong{font-size:10px;line-height:1.2}
+.village-mini-home small{font-size:8px;color:#8b7d8c}
+.village-mini-pin{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:75px;padding:0;border:0;background:transparent;cursor:pointer;transform:translate(-50%,-50%);color:#5d5360}
+.village-mini-pin:hover{z-index:8;transform:translate(-50%,-53%) scale(1.05)}
+.village-pin-marker{width:30px;height:30px;display:grid;place-items:center;border:2px solid #fff;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:linear-gradient(145deg,#ed8580,#bc424b);box-shadow:0 3px 7px rgba(126,52,54,.28)}
+.village-pin-marker i{display:block;font-size:14px;font-style:normal;transform:rotate(45deg);filter:brightness(0) invert(1)}
+.village-mini-pin small{max-width:75px;padding:3px 5px;border:1px solid rgba(255,255,255,.8);border-radius:6px;background:rgba(255,255,255,.91);font-size:7px;font-weight:800;line-height:1.15;text-align:center;box-shadow:0 2px 6px rgba(55,75,52,.08)}
+.pin-park{left:50%;top:12%}.pin-bakery{left:17%;top:27%}.pin-cafe{left:82%;top:28%}.pin-vet{left:84%;top:74%}.pin-hospital{left:16%;top:73%}.pin-spiritual{left:50%;top:89%}.pin-shopping{left:83%;top:51%}
+.village-location-shortcuts{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.village-location-shortcuts button{display:flex;align-items:center;gap:6px;min-height:31px;padding:5px 9px;border:1px solid #eee5ed;border-radius:10px;background:#fff;color:#68596d;cursor:pointer}
+.village-location-shortcuts button>span{font-size:13px}
+.village-location-shortcuts button strong{font-size:9px;font-weight:700}
+.village-location-shortcuts button i{font-size:10px;font-style:normal;color:#b44f54}
+.village-location-shortcuts button.active{border-color:#c9797a;background:#fff6f4}
+.village-mini-map-night{background:linear-gradient(145deg,#354e4d 0%,#263f40 55%,#1d3537 100%)}
+.village-mini-map-night:after,.village-mini-map-night .village-mini-path{background:#93866e;border-color:rgba(234,225,194,.7)}
+.village-mini-map-night .village-mini-tree{filter:brightness(.56)}
+.village-mini-map-night .village-mini-home{background:rgba(255,250,232,.96)}
+.village-neighbours{padding:15px!important}
+.village-neighbours .city-resident-list{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
+.village-neighbours .city-resident-list button{grid-template-columns:36px 1fr!important;grid-template-rows:auto auto!important;min-height:56px!important;gap:1px 7px!important;padding:7px!important;border-radius:11px!important}
+.village-neighbours .city-resident-list button .people-portrait{grid-row:span 2;width:36px!important;height:36px!important;border-radius:50%!important}
+.people-portrait{display:grid!important;place-items:center!important;flex:0 0 auto!important;width:52px!important;height:52px!important;overflow:hidden!important;border-radius:50%!important;background:linear-gradient(145deg,#f5eee7,#e7efdf)!important;border:2px solid rgba(255,255,255,.95)!important}
+.people-portrait .avatar-art{display:block!important;width:100%!important;height:100%!important;margin:0!important;overflow:hidden!important}
+.people-portrait .avatar-svg{display:block!important;width:100%!important;height:100%!important;overflow:hidden!important}
+.people-portrait-compact{width:39px!important;height:39px!important;border-radius:50%!important}
+.neighbor-chat-header .people-portrait,.campus-chat-person .people-portrait{width:42px!important;height:42px!important;border-radius:50%!important}
+.campus-friend-card .people-portrait{width:54px!important;height:54px!important;border-radius:50%!important}
+.campus-friend-card{align-items:center!important}
+.village-neighbours .city-resident-list button strong{font-size:9px!important;line-height:1.2!important}
+.village-neighbours .city-resident-list button small{font-size:7px!important;line-height:1.2!important}
+.village-mini-map .city-landmark-svg{display:block}
+.pet-scene-food,.pet-scene-treat{min-width:65px;max-width:116px;min-height:47px;padding:5px 8px;border:2px solid rgba(255,255,255,.95);border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 5px 12px rgba(56,62,49,.16);color:#5b5360;text-align:center}
+.pet-scene-food>span,.pet-scene-treat>span{display:block;font-size:22px;line-height:1.1}
+.pet-scene-food>small,.pet-scene-treat>small{display:block;margin-top:2px;font-size:8px;font-weight:800;line-height:1.2}
+.pet-scene-toy{display:flex!important;flex-direction:column;gap:1px!important;min-width:55px}
+.pet-scene-toy>span{font-size:27px;line-height:1.1}
+.pet-scene-toy>small{max-width:90px;padding:3px 5px;border-radius:6px;background:rgba(255,255,255,.88);font-size:7px;font-weight:800;text-align:center}
+.pet-habitat-aquarium{background:#c8e8ed}
+.pet-habitat-aquarium .pet-scene-backdrop{background:linear-gradient(180deg,#c8eaf1 0%,#9bd3e1 54%,#75b7ca 100%)}
+.aquarium-glass-edge{position:absolute;inset:5px;border:3px solid rgba(255,255,255,.58);border-radius:15px;box-shadow:inset 0 0 24px rgba(255,255,255,.24)}
+.aquarium-gravel{position:absolute;left:0;right:0;bottom:0;height:13%;background:radial-gradient(ellipse at 15% 30%,#d5c49d 0 2px,transparent 3px),radial-gradient(ellipse at 68% 55%,#b7a47f 0 2px,transparent 3px),linear-gradient(#b9a982,#958c70)}
+.aquarium-plant{position:absolute;bottom:10%;width:36px;height:105px;border-left:6px solid #528d74;border-radius:60% 0 0 0}
+.aquarium-plant:before,.aquarium-plant:after{content:"";position:absolute;width:27px;height:13px;border-radius:100% 0 100% 0;background:linear-gradient(130deg,#8fc58a,#397f70)}
+.aquarium-plant:before{left:-1px;top:32px;transform:rotate(-28deg)}.aquarium-plant:after{left:1px;top:63px;transform:rotate(24deg)}
+.aquarium-plant.plant-left{left:8%;transform:scale(1.02)}.aquarium-plant.plant-right{right:9%;transform:scale(.78)}
+.aquarium-bubble{position:absolute;width:9px;height:9px;border:1px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(255,255,255,.26);animation:aquarium-rise 3.5s ease-in infinite}
+.aquarium-bubble.bubble-one{left:22%;bottom:24%}.aquarium-bubble.bubble-two{right:27%;bottom:40%;animation-delay:1s}.aquarium-bubble.bubble-three{left:59%;bottom:18%;animation-delay:2s}
+@keyframes aquarium-rise{0%{transform:translateY(8px);opacity:0}30%{opacity:.9}100%{transform:translateY(-48px);opacity:0}}
+.pet-habitat-cage .pet-scene-backdrop{background:linear-gradient(180deg,#e9e0ce 0%,#e7d6b4 72%,#caa77d 100%)}
+.small-pet-bedding{position:absolute;left:-5%;right:-5%;bottom:-8%;height:39%;border-radius:50% 50% 0 0;background:repeating-linear-gradient(12deg,#d6bd91 0 5px,#ead8b3 5px 10px,#c7a77c 10px 12px)}
+.cage-bar{position:absolute;z-index:1;top:0;bottom:5%;width:2px;background:rgba(255,255,255,.74);box-shadow:1px 0 2px rgba(85,75,60,.16)}
+.cage-bar.bar-one{left:8%}.cage-bar.bar-two{left:92%}.cage-bar.bar-three{left:50%;opacity:.45}
+.small-pet-hideout{position:absolute;z-index:1;right:9%;bottom:19%;width:65px;height:39px;border-radius:28px 28px 8px 8px;background:linear-gradient(145deg,#b58b61,#936a4c);box-shadow:inset 0 -5px 0 rgba(67,48,34,.14)}
+.small-pet-hideout:after{content:"";position:absolute;left:21px;bottom:0;width:23px;height:23px;border-radius:14px 14px 0 0;background:#554332}
+.hamster-wheel{position:absolute;z-index:2;left:8%;bottom:17%;width:53px;height:53px;border:5px solid #b7a6a0;border-radius:50%;box-shadow:inset 0 0 0 4px #e4d6c8}
+.hamster-wheel:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#927b76;transform:translate(-50%,-50%)}
+.pet-habitat-turtle .pet-scene-backdrop{background:linear-gradient(180deg,#c9e3e0 0%,#dce9c4 58%,#8cba80 100%)}
+.turtle-habitat-ground{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(180deg,#8cba7d,#608a5d)}
+.turtle-basking-rock{position:absolute;right:12%;bottom:18%;width:98px;height:32px;border-radius:48% 48% 18% 18%;background:linear-gradient(180deg,#cbbf9c,#8f8c75);box-shadow:0 4px 0 rgba(76,84,65,.2)}
+.turtle-habitat-plant{position:absolute;left:12%;bottom:20%;width:16px;height:64px;border-left:5px solid #55886c;border-radius:50%}
+.turtle-habitat-plant:before,.turtle-habitat-plant:after{content:"";position:absolute;width:29px;height:14px;border-radius:100% 0 100% 0;background:#69a36f}
+.turtle-habitat-plant:before{left:-1px;top:14px;transform:rotate(-32deg)}.turtle-habitat-plant:after{left:0;top:37px;transform:rotate(24deg)}
+.turtle-water-pool{position:absolute;left:0;bottom:0;width:37%;height:16%;border-radius:0 90% 0 0;background:#80c4d2;opacity:.85}
+.turtle-heat-glow{position:absolute;right:18%;top:8%;width:48px;height:48px;border-radius:50%;background:#f2dc9c;box-shadow:0 0 28px rgba(242,220,156,.45)}
+.pet-habitat-aviary .pet-scene-backdrop{background:linear-gradient(180deg,#d4e9e3,#e8ebd2 68%,#b2cf9f)}
+.aviary-perch{position:absolute;left:8%;right:8%;bottom:25%;height:7px;border-radius:8px;background:#97744f;box-shadow:0 5px 0 rgba(80,60,38,.13)}
+.aviary-branch{position:absolute;left:28%;bottom:29%;height:58px;width:5px;background:#94714e;transform:rotate(-25deg)}
+.aviary-leaf{position:absolute;width:24px;height:14px;border-radius:100% 0 100% 0;background:#65a06d}
+.aviary-leaf.leaf-a{left:26%;bottom:49%;transform:rotate(-25deg)}.aviary-leaf.leaf-b{left:35%;bottom:42%;transform:rotate(45deg)}
+.aviary-bar{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.65)}.aviary-bar.bar-a{left:8%}.aviary-bar.bar-b{right:8%}
+.pet-habitat-room .pet-scene-backdrop{background:linear-gradient(180deg,#f3e7dc 0%,#f6eddf 65%,#d7c4a7 100%)}
+.cat-window{position:absolute;right:12%;top:12%;width:68px;height:64px;border:6px solid #fff9ee;border-radius:8px;background:linear-gradient(140deg,#b8d8de,#e2f1e9);box-shadow:0 4px 12px rgba(90,72,58,.12)}
+.cat-window:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#fff9ee;box-shadow:0 30px 0 -1px #fff9ee}
+.pet-habitat-room .pet-scene-ground{background:linear-gradient(180deg,#c7ae91,#9b8168)}
+.pet-habitat-yard .pet-scene-backdrop{background:linear-gradient(180deg,#d9eef0 0%,#eaf0d8 63%,#bdd79e 100%)}
+.pet-habitat-aquarium .pet-scene-animal{left:19%;bottom:18%;width:63%;max-width:270px}
+.pet-habitat-cage .pet-scene-animal{left:20%;bottom:12%;width:61%;max-width:255px}
+.pet-habitat-turtle .pet-scene-animal{left:19%;bottom:10%;width:66%;max-width:285px}
+.pet-habitat-aviary .pet-scene-animal{left:21%;bottom:15%;width:57%;max-width:250px}
+.pet-habitat-room .pet-scene-animal{left:20%;bottom:8%;width:62%;max-width:280px}
+.pet-scene-food{left:8%;bottom:15%;z-index:5}.pet-scene-treat{right:8%;bottom:18%;z-index:5}
+.pet-habitat-aquarium .pet-scene-food{left:8%;bottom:13%;min-width:55px;background:rgba(255,255,255,.78)}
+.pet-habitat-aquarium .pet-scene-treat{right:8%;bottom:15%;min-width:55px;background:rgba(255,255,255,.78)}
+.pet-habitat-aquarium .pet-scene-bed.fish-rest-plants{display:block;left:6%;bottom:12%;width:26%;height:26%;border-radius:40% 40% 0 0;background:rgba(60,117,105,.55);box-shadow:none}
+.pet-scene-bed.fish-rest-plants .bed-pillow,.pet-scene-bed.fish-rest-plants .bed-blanket,.pet-scene-bed.fish-rest-plants .bed-fold{display:none}
+.pet-scene-bed.turtle-rest-rock{left:auto;right:10%;bottom:18%;width:35%;height:22%;border-radius:45% 45% 15% 15%;background:rgba(198,185,148,.75);box-shadow:none}
+.pet-scene-bed.turtle-rest-rock .bed-pillow,.pet-scene-bed.turtle-rest-rock .bed-blanket,.pet-scene-bed.turtle-rest-rock .bed-fold{display:none}
+.pet-scene-bath.pet-mist-bath{background:transparent;box-shadow:none}
+.pet-scene-bath.pet-mist-bath .bath-water,.pet-scene-bath.pet-mist-bath .bath-tap{display:none}
+.pet-scene-bath.pet-mist-bath .bath-bubble{background:rgba(255,255,255,.74);border:1px solid #fff;width:12px;height:12px}
+.pet-playground-actions button.active,.pet-action-grid button.active{border-color:#b77b91;background:#fbf1f5;box-shadow:0 5px 12px rgba(137,83,111,.1)}
+@media(max-width:760px){
+ .village-mini-map{width:min(100%,300px);height:300px}
+ .village-mini-heading{align-items:flex-start}
+ .village-mini-size-note{display:none}
+ .village-neighbours .city-resident-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .village-banner .city-banner-copy{max-width:61%!important;left:14px!important;top:19px!important}
+ .village-banner .city-banner-copy h2{font-size:18px!important}
+ .village-banner .city-banner-copy p{font-size:9px!important}
+ .village-banner .village-panorama{left:47%}
+ .village-playground-art{right:9%;transform:scale(.8);transform-origin:bottom right}
+ .village-day-sun{right:17%;width:43px;height:43px}
+ .village-moon{right:18%;width:36px;height:36px}
+ .people-portrait{width:46px!important;height:46px!important}
+ .campus-friend-card .people-portrait{width:48px!important;height:48px!important}
+}
+@media(max-width:430px){
+ .village-mini-map{width:min(100%,286px);height:286px}
+ .village-mini-home{width:94px;min-height:91px}
+ .village-mini-home-art{width:57px;height:44px}
+ .village-mini-pin{max-width:63px}
+ .village-mini-pin small{max-width:63px;font-size:6px}
+ .village-pin-marker{width:27px;height:27px}
+ .pin-bakery{left:16%;top:27%}.pin-cafe{left:84%;top:27%}.pin-vet{left:84%;top:74%}.pin-hospital{left:16%;top:73%}
+ .village-banner .city-banner-copy p{max-width:200px}
+ .village-playground-art{right:5%;bottom:15%;transform:scale(.65)}
+}
