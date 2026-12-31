@@ -46,7 +46,7 @@ export function CharacterStudio({ character, onChange, onSave }: Props) {
     const line = lines[greetingIndex % lines.length];
     setGreetingIndex(value => value + 1);
     setDialogue(line);
-    setExpression('happy');
+    setExpression(voiceEnabled ? 'speaking' : 'happy');
     if (voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(line);
@@ -106,7 +106,7 @@ export function CharacterStudio({ character, onChange, onSave }: Props) {
             <div className="hc-character-name"><strong>{character.name || 'Your character'}</strong><span>{character.gender} · animated companion</span></div>
           </div>
           <div className="hc-character-dialogue" aria-live="polite"><span>✦</span><p>{dialogue}</p></div>
-          <div className="hc-character-expression-row"><span>Expression</span>{['neutral', 'happy', 'thinking', 'worried', 'surprised', 'sleeping'].map(item => <button type="button" key={item} className={expression === item ? 'selected' : ''} onClick={() => setExpression(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
+          <div className="hc-character-expression-row"><span>Expression</span>{['neutral', 'happy', 'smiling', 'laughing', 'giggling', 'surprised', 'worried', 'sad', 'disappointed', 'frustrated', 'thinking', 'confident', 'excited', 'curious', 'sleeping', 'speaking'].map(item => <button type="button" key={item} className={expression === item ? 'selected' : ''} onClick={() => setExpression(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
           <div className="hc-character-interaction-row"><button type="button" className="button button-soft" onClick={greet}>Tap to interact <span>↗</span></button><button type="button" className={'hc-voice-toggle ' + (voiceEnabled ? 'enabled' : '')} onClick={() => setVoiceEnabled(value => !value)}>{voiceEnabled ? 'Voice on' : 'Voice off'} <span>{voiceEnabled ? '♫' : '⌁'}</span></button></div>
           <small className="hc-character-speech-note">Voice uses your browser’s built-in speech synthesis. No paid AI service is required.</small>
         </section>
