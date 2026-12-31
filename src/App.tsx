@@ -444,6 +444,12 @@ export default function App() {
       const classes = data.modules.flatMap(module => module.classes.filter(slot => slot.weekday === asDate(date).getDay()).map(slot => ({ ...slot, module })));
       return { tasks, classes };
     };
+    const dayHours = Array.from({ length: 24 }, (_, index) => index);
+    const timedDayEvents = dayEvents.filter(event => Boolean(event.time));
+    const anytimeDayEvents = dayEvents.filter(event => !event.time);
+    const renderDayEventContent = (event: typeof dayEvents[number]) => event.kind === 'class'
+      ? <div className="calendar-agenda-card"><span className="calendar-event-kind">CLASS · {event.slot.module.code}</span><strong>{event.title}</strong><small>{timeLabel(event.slot.startTime)}–{timeLabel(event.slot.endTime)}{event.slot.room ? ' · ' + event.slot.room : ''}{event.slot.module.lecturer ? ' · ' + event.slot.module.lecturer : ''}</small>{event.slot.module.image && <img src={event.slot.module.image} alt=""/>}</div>
+      : <div className="calendar-agenda-task">{renderTask(event.task)}</div>;
     return <>
       <section className="page-intro"><div><span className="eyebrow">PLAN WITH CLARITY</span><h1>Your calendar.</h1><p>Switch between the month, week and a day agenda with times down the side.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: selectedDate, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add event</button></section>
       <section className="panel calendar-view-panel">
@@ -452,10 +458,14 @@ export default function App() {
         {calendarView === 'Week' && <div className="calendar-week-view">{visibleDays.map(date => { const events = eventsOn(date); return <button type="button" key={date} className={'calendar-week-column ' + (selectedDate === date ? 'selected' : '')} onClick={() => { setSelectedDate(date); setCalendarView('Day'); }}><strong>{formatDate(date, { weekday: 'short' })}</strong><b>{formatDate(date, { day: 'numeric', month: 'short' })}</b><span>{events.tasks.length + events.classes.length} items</span>{events.classes.slice(0, 3).map(slot => <small key={slot.id}>{slot.startTime} · {slot.module.code}</small>)}{events.tasks.slice(0, 3).map(task => <small key={task.id}>{task.dueTime ? task.dueTime + ' · ' : ''}{task.title}</small>)}</button>; })}</div>}
         {calendarView === 'Day' && <div className="calendar-day-agenda">
           <div className="calendar-agenda-top"><div><span className="eyebrow">YOUR DAILY AGENDA</span><h3>{dateHeading}</h3></div><button className="button button-soft" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: selectedDate, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add to this day</button></div>
-          {dayEvents.length ? dayEvents.map((event, index) => <div className={'calendar-agenda-event ' + (event.kind === 'class' ? 'class-event' : '')} key={event.kind === 'class' ? event.slot.id : event.task.id}>
-            <time>{event.time ? timeLabel(event.time) : 'Anytime'}</time>
-            {event.kind === 'class' ? <div className="calendar-agenda-card"><span className="calendar-event-kind">CLASS · {event.slot.module.code}</span><strong>{event.title}</strong><small>{event.slot.endTime ? timeLabel(event.slot.endTime) : ''}{event.slot.room ? ' · ' + event.slot.room : ''} {event.slot.module.lecturer ? ' · ' + event.slot.module.lecturer : ''}</small>{event.slot.module.image && <img src={event.slot.module.image} alt=""/>}</div> : <div className="calendar-agenda-task">{renderTask(event.task)}</div>}
-          </div>) : <div className="empty-state"><span>☼</span><strong>Nothing scheduled for this day.</strong><p>Add a task with a time or add a class to your weekly timetable.</p></div>}
+          {dayEvents.length ? <>
+            {anytimeDayEvents.length > 0 && <div className="calendar-hour-row calendar-anytime-row"><span className="calendar-hour-label">Anytime</span><div className="calendar-hour-events">{anytimeDayEvents.map(event => <div className="calendar-timeline-event" key={event.kind === 'class' ? event.slot.id : event.task.id}>{renderDayEventContent(event)}</div>)}</div></div>}
+            <div className="calendar-hours-rail">{dayHours.map(hour => {
+              const hourEvents = timedDayEvents.filter(event => Number(event.time.slice(0, 2)) === hour);
+              const label = new Date('2027-01-01T' + String(hour).padStart(2, '0') + ':00:00Z').toLocaleTimeString('en-JM', { hour: 'numeric', timeZone: 'UTC' });
+              return <div className={'calendar-hour-row ' + (hourEvents.length ? 'has-events' : '')} key={hour}><time className="calendar-hour-label">{label}</time><div className="calendar-hour-events">{hourEvents.map(event => <div className="calendar-timeline-event" key={event.kind === 'class' ? event.slot.id : event.task.id}>{renderDayEventContent(event)}</div>)}</div></div>;
+            })}</div>
+          </> : <div className="empty-state"><span>☼</span><strong>Nothing scheduled for this day.</strong><p>Add a task with a time or add a class to your weekly timetable.</p></div>}
           <div className="calendar-day-footer"><span>{selectedTasks.length} tasks · {selectedClasses.length} classes</span><button className="button button-soft" onClick={() => setCalendarView('Week')}>Back to week</button></div>
         </div>}
       </section>
