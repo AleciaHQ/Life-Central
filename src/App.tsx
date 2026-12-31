@@ -165,6 +165,7 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState(todayJamaica());
   const [calendarMonth, setCalendarMonth] = useState(monthKey(todayJamaica()));
   const [selectedLocation, setSelectedLocation] = useState('home');
+  const [openLocation, setOpenLocation] = useState(false);
   const [noteText, setNoteText] = useState('');
   const [newHabit, setNewHabit] = useState('');
   const [newBook, setNewBook] = useState('');
@@ -192,7 +193,7 @@ export default function App() {
   const activeCalling = [...pending].sort((a, b) => a.date.localeCompare(b.date))[0];
   const pageTitle = navGroups.flatMap(g => g.items).find(i => i.id === page)?.label ?? 'Home';
 
-  const navigate = (id: PageId) => { setPage(id); window.location.hash = id; setMobileMenu(false); setShowNotifications(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const navigate = (id: PageId) => { setOpenLocation(false); setPage(id); window.location.hash = id; setMobileMenu(false); setShowNotifications(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const notify = (message: string) => setToast(message);
   const addTask = (event?: FormEvent) => {
     event?.preventDefault();
@@ -242,13 +243,50 @@ export default function App() {
     </div>
   </>;
 
-  const renderCity = () => <>
-    <section className="page-intro"><div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to your city.</h1><p>Every place has a purpose. Choose where your next chapter takes you.</p></div><Pill tone="active">{locations.length} places to explore</Pill></section>
-    <section className="city-banner"><div className="city-sky"><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-road"/></div><div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · DISTRICT MAP</span><h2>A city built around your life.</h2><p>Explore, learn, grow and come home to celebrate.</p></div></section>
-    <div className="location-grid">{locations.map(loc => <button key={loc.id} className={`location-card ${selectedLocation === loc.id ? 'selected' : ''}`} onClick={() => setSelectedLocation(loc.id)}><div className={`location-illustration ${loc.color}`}><span>{loc.icon}</span><i className="building-window w1"/><i className="building-window w2"/><i className="building-window w3"/></div><div className="location-card-copy"><span className="eyebrow">{loc.type}</span><h3>{loc.name}</h3><p>{loc.desc}</p><span className="location-enter">Explore location <b>↗</b></span></div></button>)}</div>
-    <section className="location-detail panel"><div className={`location-detail-icon ${currentLocation.color}`}>{currentLocation.icon}</div><div className="location-detail-copy"><span className="eyebrow">NOW SELECTED · {currentLocation.type}</span><h2>{currentLocation.name}</h2><p>{currentLocation.activity}</p></div><button className="button button-plum" onClick={() => { if (currentLocation.id === 'home') navigate('today'); else if (currentLocation.id === 'campus') navigate('school'); else if (currentLocation.id === 'library') navigate('library'); else if (currentLocation.id === 'quest') navigate('goals'); else if (currentLocation.id === 'wellness') navigate('habits'); else if (currentLocation.id === 'travel' || currentLocation.id === 'finance' || currentLocation.id === 'career') navigate('goals'); else if (currentLocation.id === 'spiritual') navigate('habits'); else navigate('character'); }}>Enter location <span>→</span></button></section>
-  </>;
+  const continueToLocation = () => {
+    setOpenLocation(false);
+    if (currentLocation.id === 'home') navigate('today');
+    else if (currentLocation.id === 'campus') navigate('school');
+    else if (currentLocation.id === 'library') navigate('library');
+    else if (currentLocation.id === 'quest') navigate('goals');
+    else if (currentLocation.id === 'wellness') navigate('habits');
+    else if (currentLocation.id === 'spiritual') navigate('habits');
+    else if (currentLocation.id === 'shopping') navigate('character');
+    else navigate('goals');
+  };
 
+  const renderCity = () => <>
+    <section className="page-intro city-page-intro">
+      <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to your city.</h1><p>Choose a place to step inside. Your city connects the different parts of your real life.</p></div>
+      <Pill tone="active">{locations.length} places to explore</Pill>
+    </section>
+    <section className="city-banner">
+      <div className="city-sky"><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-road"/></div>
+      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · DISTRICT MAP</span><h2>A city built around your life.</h2><p>One world. Every part of your next chapter.</p></div>
+      <div className="city-world-orbit" role="img" aria-label="A softly rotating illustrated world with orbital rings">
+        <div className="orbit-ring orbit-ring-back"/>
+        <div className="orbit-planet"><i className="planet-continent continent-one"/><i className="planet-continent continent-two"/><i className="planet-continent continent-three"/><span className="planet-latitude"/><span className="planet-longitude"/><i className="planet-shine"/></div>
+        <div className="orbit-ring orbit-ring-front"/>
+        <span className="orbit-spark orbit-spark-one">✦</span><span className="orbit-spark orbit-spark-two">✧</span>
+      </div>
+    </section>
+    <div className="city-section-heading"><div><span className="eyebrow">YOUR DISTRICTS</span><h2>Where would you like to go?</h2></div><span>Tap any place to open it ↗</span></div>
+    <div className="location-grid">{locations.map(loc => <button type="button" key={loc.id} className={'location-card ' + (selectedLocation === loc.id ? 'selected' : '')} aria-label={'Open ' + loc.name} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); }}><div className={'location-illustration ' + loc.color}><span>{loc.icon}</span><i className="building-window w1"/><i className="building-window w2"/><i className="building-window w3"/><i className="location-illustration-ground"/></div><div className="location-card-copy"><span className="eyebrow">{loc.type}</span><h3>{loc.name}</h3><p>{loc.desc}</p><span className="location-enter">Open this place <b>↗</b></span></div></button>)}</div>
+    <section className="location-detail panel"><div className={'location-detail-icon ' + currentLocation.color}>{currentLocation.icon}</div><div className="location-detail-copy"><span className="eyebrow">READY WHEN YOU ARE · {currentLocation.type}</span><h2>{currentLocation.name}</h2><p>{currentLocation.activity}</p></div><button className="button button-plum" onClick={() => setOpenLocation(true)}>Open location <span>↗</span></button></section>
+    {openLocation && <div className="city-location-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpenLocation(false); }}>
+      <section className="city-location-modal" role="dialog" aria-modal="true" aria-labelledby="city-location-title">
+        <header className="city-location-heading"><div><span className="eyebrow">{currentLocation.type} · YOUR CITY</span><h2 id="city-location-title">{currentLocation.name}</h2><p>{currentLocation.desc}</p></div><button type="button" className="city-location-close" aria-label="Close location" onClick={() => setOpenLocation(false)}>×</button></header>
+        <div className={'city-scene-illustration scene-' + currentLocation.id} role="img" aria-label={'Illustrated view of ' + currentLocation.name}>
+          <div className="scene-window"><span/></div><div className="scene-shelves"/>
+          <div className="scene-feature"><span>{currentLocation.icon}</span></div>
+          <div className="scene-plant scene-plant-left"/><div className="scene-plant scene-plant-right"/>
+          <div className="scene-table"/><div className="scene-floor"/>
+          <div className="scene-light-wash"/><span className="scene-stamp">{currentLocation.type}</span>
+        </div>
+        <div className="city-location-footer"><div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button><button type="button" className="button button-plum" onClick={continueToLocation}>Continue <span>→</span></button></div></div>
+      </section>
+    </div>}
+  </>;
   const renderCharacter = () => <>
     <section className="page-intro"><div><span className="eyebrow">YOUR AVATAR, YOUR STYLE</span><h1>Character studio.</h1><p>Make this little world feel like yours. Your changes are saved on this device.</p></div><Pill tone="active">Level {level} · {xp} XP</Pill></section>
     <div className="character-layout"><section className="character-preview panel"><div className="preview-top"><span className="eyebrow">LIVE PREVIEW</span><span className="preview-status"><i/> YOUR CHARACTER</span></div><div className="avatar-stage"><div className="avatar-stage-orb"/><Avatar character={characterDraft} large/></div><div className="character-nameplate"><strong>{characterDraft.name || 'Your character'}</strong><span>{characterDraft.preset} · {characterDraft.outfit} look</span></div><div className="character-stats"><div><span>LEVEL</span><strong>{level}</strong></div><div><span>XP EARNED</span><strong>{xp}</strong></div><div><span>COINS</span><strong>{coins}</strong></div></div></section>
