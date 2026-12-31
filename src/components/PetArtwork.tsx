@@ -65,7 +65,7 @@ export function PetArtwork({ pet, small = false }: Props) {
           <path d="M158 161 C160 177 159 192 159 206 Q162 215 179 214 L191 211 L190 202 L181 194 L184 161Z" fill={'url(#' + id + '-coat)'}/>
           <path d="M65 211 Q78 215 97 211 M159 210 Q174 216 190 210" fill="none" stroke="#503c34" strokeWidth="2"/>
           {/* Chest and neck connect directly to the head. */}
-          <path d="M167 104 C178 89 186 73 205 68 C225 65 245 80 245 105 L226 155 C211 165 194 162 183 150Z" fill={'url(#' + id + '-coat)'}/>
+          <path d="M164 115 C175 100 188 89 204 86 C222 82 239 94 242 112 L225 151 C207 159 188 155 176 143Z" fill={'url(#' + id + '-coat)'}/>
           <g data-pet-head="true">
             <path d="M194 93 C190 68 207 47 235 48 C260 48 281 68 279 96 C278 119 259 136 234 135 C211 133 197 116 194 93Z" fill={'url(#' + id + '-coat)'}/>
             {/* Ears are rooted on either side of the skull. */}
@@ -91,16 +91,16 @@ export function PetArtwork({ pet, small = false }: Props) {
           <path d="M75 151 C71 170 74 191 68 208 Q70 216 85 215 L101 211 L99 197 L91 187 L99 163Z" fill={'url(#' + id + '-coat)'}/>
           <path d="M150 160 C154 180 151 195 153 208 Q158 216 174 213 L185 208 L178 194 L179 160Z" fill={'url(#' + id + '-coat)'}/>
           <path d="M66 211 Q82 216 100 211 M152 210 Q168 216 184 210" fill="none" stroke="#51413b" strokeWidth="2"/>
-          <path d="M173 112 C182 89 189 72 208 67 C234 58 257 72 262 96 C266 121 247 139 224 138 C203 137 184 128 173 112Z" fill={'url(#' + id + '-coat)'}/>
+          <path d="M176 123 C181 106 194 94 213 91 C234 88 251 101 255 119 L250 151 C227 162 199 157 181 144Z" fill={'url(#' + id + '-coat)'}/>
           <g data-pet-head="true">
-            <path d="M187 78 L193 34 Q196 24 205 35 L226 56 C237 53 249 54 260 62 L282 35 Q292 28 293 43 L296 82 C303 115 282 136 245 139 C211 141 185 117 187 78Z" fill={'url(#' + id + '-coat)'}/>
-            <path d="M198 48 L201 39 L216 56 M271 58 L288 40 L287 59" fill="none" stroke="#f1b1ad" strokeWidth="5" opacity=".88"/>
-            {!sleepy ? <g fill={'url(#' + id + '-eye)'} stroke="none"><ellipse cx="222" cy="83" rx="5.5" ry="8"/><ellipse cx="267" cy="83" rx="5.5" ry="8"/></g> : <g fill="none" stroke="#4a3934" strokeWidth="3"><path d="M213 85 Q222 94 231 85"/><path d="M258 85 Q267 94 276 85"/></g>}
-            <path d="M209 73 Q222 66 233 73 M254 73 Q267 66 279 73" fill="none" stroke="#6c5045" strokeWidth="2"/>
-            <ellipse cx="245" cy="105" rx="31" ry="23" fill={'url(#' + id + '-light)'}/>
-            <path d="M239 99 Q245 94 251 99 Q250 108 245 109Z" fill="#bb7b80" stroke="none"/>
-            <path d="M245 108 Q237 118 228 111 M245 108 Q253 118 263 111" fill="none" strokeWidth="2"/>
-            <path d="M221 107 L195 101 M221 114 L195 119 M270 107 L296 101 M270 114 L296 119" fill="none" stroke="#5a4942" strokeWidth="1.5"/>
+            <path d="M190 97 L194 59 Q196 49 207 57 L228 77 C240 72 253 75 264 83 L282 61 Q291 54 295 67 L299 99 C302 130 282 152 248 155 C216 157 190 136 190 97Z" fill={'url(#' + id + '-coat)'}/>
+            <path d="M199 67 L202 60 L216 78 M273 84 L289 65 L289 83" fill="none" stroke="#f1b1ad" strokeWidth="5" opacity=".88"/>
+            {!sleepy ? <g fill={'url(#' + id + '-eye)'} stroke="none"><ellipse cx="223" cy="112" rx="5.5" ry="7"/><ellipse cx="267" cy="112" rx="5.5" ry="7"/></g> : <g fill="none" stroke="#4a3934" strokeWidth="3"><path d="M214 113 Q223 121 232 113"/><path d="M258 113 Q267 121 276 113"/></g>}
+            <path d="M210 102 Q223 96 234 102 M255 102 Q267 96 280 102" fill="none" stroke="#6c5045" strokeWidth="2"/>
+            <ellipse cx="245" cy="135" rx="27" ry="17" fill={'url(#' + id + '-light)'}/>
+            <path d="M239 130 Q245 126 251 130 Q250 137 245 138Z" fill="#bb7b80" stroke="none"/>
+            <path d="M245 137 Q237 146 228 140 M245 137 Q253 146 263 140" fill="none" strokeWidth="2"/>
+            <path d="M220 136 L195 131 M220 142 L195 147 M270 136 L296 131 M270 142 L296 147" fill="none" stroke="#5a4942" strokeWidth="1.5"/>
           </g>
           {longCoat && <g fill="none" stroke={fur} strokeWidth="3"><path d="M70 133 l-8 12 M84 166 l-8 12 M111 184 l-3 13 M143 186 l2 12 M180 127 l10 10"/></g>}
         </g>}
@@ -122,7 +122,7 @@ export function PetArtwork({ pet, small = false }: Props) {
             <ellipse cx="246" cy="128" rx="21" ry="16" fill={'url(#' + id + '-light)'}/>
             <ellipse cx="252" cy="123" rx="5" ry="4" fill="#bd7883" stroke="none"/>
             <path d="M252 127 Q244 135 239 128 M252 127 Q260 135 266 128" fill="none" strokeWidth="2"/>
-            <circle cx="68" cy="177" r="15" fill="#fff" stroke="#bcae9e" strokeWidth="1.5"/>
+            <circle cx="82" cy="183" r="10" fill="#fff" stroke="#bcae9e" strokeWidth="1.5"/>
           </g>
         </g>}
 
@@ -165,8 +165,8 @@ export function PetArtwork({ pet, small = false }: Props) {
         </g>}
 
         {pet.type === 'Fish' && <g {...common}>
-          <path d="M65 127 L27 88 Q10 119 28 160Z" fill={fur}/>
-          <path d="M69 124 C99 71 188 63 244 121 C211 178 113 184 69 124Z" fill={'url(#' + id + '-coat)'}/>
+          <path d="M72 126 L31 91 Q14 127 32 163Z" fill={fur}/>
+          <path d="M61 126 C98 72 188 63 244 121 C211 178 108 184 61 126Z" fill={'url(#' + id + '-coat)'}/>
           <path d="M137 78 Q157 50 188 66 L170 94 M136 169 Q159 194 187 176 L169 150" fill={fur}/>
           {!sleepy ? <circle cx="214" cy="110" r="6" fill={'url(#' + id + '-eye)'} stroke="none"/> : <path d="M206 112 Q214 120 222 112" fill="none" strokeWidth="3"/>}
           <circle cx="216" cy="106" r="2" fill="#fff" stroke="none"/>
