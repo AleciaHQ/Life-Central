@@ -18,7 +18,7 @@ type Book = ReadingBook;
 type CharacterMood = 'happy' | 'sad' | 'overwhelmed' | 'tired';
 type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string; mood?: CharacterMood };
 type PetType = 'Dog' | 'Cat' | 'Rabbit';
-type PetProfile = { type: PetType; name: string; mood: 'Playful' | 'Curious' | 'Sleepy' };
+type PetProfile = { type: PetType; name: string; fur: string; mood: 'Playful' | 'Curious' | 'Sleepy' };
 type Goal = { id: string; title: string; area: string };
 type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; pet: PetProfile; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
 
@@ -120,7 +120,7 @@ const initialData: AppData = {
   bible: { bookmarks: [], planCompleted: [], prayers: [], reflections: [] },
   apartment: EMPTY_APARTMENT,
   character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops', mood: 'happy' },
-  pet: { type: 'Dog', name: 'Milo', mood: 'Playful' },
+  pet: { type: 'Dog', name: 'Milo', fur: '#c58a5b', mood: 'Playful' },
   goals: [],
   resetChecks: [false, false, false, false, false, false, false, false],
   reflections: ['', '', '', '', '', '', '', ''],
@@ -647,6 +647,7 @@ export default function App() {
       <div className="pet-studio-controls">
         <label className="field-label">Pet name<input value={data.pet.name} maxLength={20} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, name: event.target.value } }))}/></label>
         <div className="field-row"><label className="field-label">Pet type<select value={data.pet.type} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, type: event.target.value as PetType } }))}><option>Dog</option><option>Cat</option><option>Rabbit</option></select></label><label className="field-label">Personality<select value={data.pet.mood} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, mood: event.target.value as PetProfile['mood'] } }))}><option>Playful</option><option>Curious</option><option>Sleepy</option></select></label></div>
+        <label className="field-label">Coat colour<input type="color" value={data.pet.fur} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, fur: event.target.value } }))}/></label>
       </div>
     </section>
   </>;
