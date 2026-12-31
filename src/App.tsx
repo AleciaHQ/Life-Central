@@ -166,7 +166,9 @@ function loadData(): AppData {
     const savedHabitDate = parsed.habitDate ?? todayJamaica();
     const savedHabits = Array.isArray(parsed.habits) ? parsed.habits : initialData.habits;
     const habits = savedHabitDate === todayJamaica() ? savedHabits : savedHabits.map(h => ({ ...h, done: false }));
-    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory: Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []])), lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
+    const habitHistory: Record<string, string[]> = Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []]));
+    if (savedHabitDate === todayJamaica()) savedHabits.forEach(habit => { if (habit.done) habitHistory[habit.id] = [...new Set([...(habitHistory[habit.id] ?? []), todayJamaica()])]; });
+    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory, lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
   } catch { return initialData; }
 }
 
@@ -304,6 +306,27 @@ export default function App() {
   useEffect(() => { const timer = window.setInterval(() => setHabitNow(Date.now()), 30000); return () => window.clearInterval(timer); }, []);
 
   const today = todayJamaica();
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted' || localStorage.getItem('life-central-habit-alerts') !== 'enabled') return;
+    const nowText = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Jamaica', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(habitNow));
+    const nowMinutes = Number(nowText.slice(0, 2)) * 60 + Number(nowText.slice(3, 5));
+    data.habits.forEach(habit => {
+      if (habit.done || !habit.reminderTime) return;
+      const [hour, minute] = habit.reminderTime.split(':').map(Number);
+      const dueMinutes = (hour || 0) * 60 + (minute || 0);
+      if (nowMinutes < dueMinutes) return;
+      const status = nowMinutes >= dueMinutes + 60 ? 'missed' : 'due';
+      const key = 'life-central-habit-alert:' + today + ':' + habit.id + ':' + status;
+      if (localStorage.getItem(key)) return;
+      try {
+        new Notification(status === 'missed' ? 'Habit still waiting' : 'Habit reminder', {
+          body: status === 'missed' ? 'You have not checked off ' + habit.name + ' yet today.' : 'It is time for ' + habit.name + '. You can still check it off today.',
+          tag: key,
+        });
+        localStorage.setItem(key, 'sent');
+      } catch { /* Notification permission can be revoked by the browser. */ }
+    });
+  }, [data.habits, habitNow, today]);
   const completed = data.tasks.filter(t => t.done).length;
   const xp = completed * 25 + data.habits.filter(h => h.done).length * 10;
   const level = Math.floor(xp / 250) + 1;
