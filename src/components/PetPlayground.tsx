@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PetArtwork } from './PetArtwork';
+import { PetActivityScene } from './PetActivityScene';
 
 type PetProfile = {
   type: 'Dog' | 'Cat' | 'Rabbit' | 'Hamster' | 'Guinea pig' | 'Bird' | 'Turtle' | 'Fish';
@@ -7,7 +7,7 @@ type PetProfile = {
   body?: 'Slim' | 'Standard' | 'Round' | 'Fluffy'; coat?: 'Short' | 'Medium' | 'Long';
   pattern?: 'Solid' | 'Patches' | 'Spots' | 'Stripes'; eyeColor?: string; accessory?: string;
 };
-export type PetActivity = 'idle' | 'playing' | 'running' | 'bathing' | 'eating' | 'sleeping';
+export type PetActivity = 'idle' | 'playing' | 'running' | 'bathing' | 'eating' | 'treating' | 'sleeping';
 type Props = {
   pet: PetProfile;
   onPetChange: (pet: PetProfile) => void;
@@ -19,7 +19,8 @@ const ACTIVITIES: { id: PetActivity; icon: string; label: string; note: string; 
   { id: 'running', icon: '🎾', label: 'Play fetch', note: 'A little run around', message: 'Fetch! Watch me go! 🎾' },
   { id: 'playing', icon: '🧸', label: 'Free play', note: 'Toys and playtime', message: 'This is my favourite toy! 💗' },
   { id: 'bathing', icon: '🫧', label: 'Bath time', note: 'A warm wash and brush', message: 'A little splash, please! I will be sparkling clean. 🛁' },
-  { id: 'eating', icon: '🥣', label: 'Meal time', note: 'Fresh food and water', message: 'Yum! Thank you for my meal. 🥣' },
+  { id: 'eating', icon: '🥣', label: 'Meal time', note: 'A bowl of food and water', message: 'Yum! Thank you for my meal. 🥣' },
+  { id: 'treating', icon: '🦴', label: 'Give a treat', note: 'A little reward', message: 'My favourite treat! Thank you! ⭐' },
   { id: 'sleeping', icon: '💤', label: 'Rest corner', note: 'A calm place for a nap', message: 'I am curling up for a nap. See you soon. 💤' },
   { id: 'idle', icon: '🌿', label: 'Explore', note: 'Sniff around the garden', message: 'There is so much to sniff and explore! 🌿' },
 ];
@@ -30,18 +31,15 @@ export function PetPlayground({ pet, onPetChange, onActivityChange, activity }: 
     onActivityChange(activity);
     if (activity === 'sleeping') onPetChange({ ...pet, mood: 'Sleepy' });
     else if (activity === 'running' || activity === 'playing') onPetChange({ ...pet, mood: 'Playful' });
-    else if (activity === 'idle') onPetChange({ ...pet, mood: 'Curious' });
+    else if (activity === 'idle' || activity === 'bathing' || activity === 'eating' || activity === 'treating') onPetChange({ ...pet, mood: 'Curious' });
     setMessage(response);
   };
 
   return (
     <section className="pet-playground">
       <div className="pet-playground-scene">
-        <div className="pet-playground-sun"/>
-        <div className="pet-playground-hill hill-back"/>
-        <div className="pet-playground-hill hill-front"/>
-        <div className={'pet-playground-figure activity-' + activity}><PetArtwork pet={pet}/></div>
         <div className="pet-playground-sign">🐾 {pet.name || 'Your pet'}’s corner</div>
+        <PetActivityScene pet={pet} activity={activity}/>
       </div>
       <div className="pet-playground-copy">
         <span className="eyebrow">CARE, PLAY & LITTLE ADVENTURES</span>
