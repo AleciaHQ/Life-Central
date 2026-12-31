@@ -3,16 +3,17 @@ import './home-central.css';
 import { BrainDump as OriginalBrainDump } from './components/BrainDump';
 import { Dashboard as OriginalDashboard } from './pages/Dashboard';
 import { Settings as OriginalSettings } from './pages/Settings';
+import { ReadingRoom, type ReadingBook, type ReadingPreferences, type ReadingSession, type ReadingTimer, type ReadingRoomData } from './components/ReadingRoom';
 
 type Category = 'Personal' | 'Academic' | 'Financial' | 'Career' | 'Spiritual' | 'Travel' | 'Wellness' | 'Review';
 type PageId = 'today' | 'city' | 'character' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'settings' | 'legacy';
 type Task = { id: string; title: string; date: string; category: Category; done: boolean; type: 'task' | 'event' | 'calling'; priority: 'Low' | 'Medium' | 'High'; notes?: string; endDate?: string };
 type Habit = { id: string; name: string; frequency: string; done: boolean };
 type Note = { id: string; text: string; created: string };
-type Book = { id: string; title: string; author: string; progress: number; status: 'Reading' | 'Want to read' | 'Completed' };
+type Book = ReadingBook;
 type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string };
 type Goal = { id: string; title: string; area: string };
-type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; notes: Note[]; books: Book[]; character: Character; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
+type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; character: Character; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
 
 const STORAGE_KEY = 'home-central-v1';
 const todayJamaica = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -88,15 +89,34 @@ const initialData: AppData = {
   habitDate: todayJamaica(),
   notes: [],
   books: [
-    { id: 'b1', title: 'Atomic Habits', author: 'James Clear', progress: 24, status: 'Reading' },
-    { id: 'b2', title: 'The Mountain Is You', author: 'Brianna Wiest', progress: 0, status: 'Want to read' },
+    { id: 'b1', title: 'Atomic Habits', author: 'James Clear', category: 'Self-growth', progress: 24, status: 'Reading', totalPages: 320, page: 77, colour: '#857391', rating: 0, favourite: false, quotes: [], finishedAt: null },
+    { id: 'b2', title: 'The Mountain Is You', author: 'Brianna Wiest', category: 'Self-growth', progress: 0, status: 'Want to read', totalPages: null, page: null, colour: '#b78598', rating: 0, favourite: false, quotes: [], finishedAt: null },
   ],
+  readingPreferences: { defaultMinutes: 25, dailyGoalMinutes: 5, annualGoalBooks: 12 },
+  readingSessions: [],
+  readingTimer: { durationSeconds: 0, remainingSeconds: 0, endsAt: null, startedAt: null, paused: false, bookId: null },
   character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops' },
   goals: [],
   resetChecks: [false, false, false, false, false, false, false, false],
   reflections: ['', '', '', '', '', '', '', ''],
   currency: 'JMD',
 };
+
+function normalizeBooks(books?: Book[]): Book[] {
+  const source = Array.isArray(books) ? books : initialData.books;
+  return source.map(book => ({
+    ...book,
+    author: book.author || 'Author not added',
+    category: book.category || 'Other',
+    totalPages: book.totalPages ?? null,
+    page: book.page ?? null,
+    colour: book.colour || '#8f789d',
+    rating: book.rating ?? 0,
+    favourite: book.favourite ?? false,
+    quotes: Array.isArray(book.quotes) ? book.quotes : [],
+    finishedAt: book.finishedAt ?? null,
+  }));
+}
 
 function loadData(): AppData {
   try {
@@ -106,7 +126,7 @@ function loadData(): AppData {
     const savedHabitDate = parsed.habitDate ?? todayJamaica();
     const savedHabits = Array.isArray(parsed.habits) ? parsed.habits : initialData.habits;
     const habits = savedHabitDate === todayJamaica() ? savedHabits : savedHabits.map(h => ({ ...h, done: false }));
-    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: Array.isArray(parsed.books) ? parsed.books : initialData.books, character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
+    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
   } catch { return initialData; }
 }
 
@@ -168,7 +188,6 @@ export default function App() {
   const [openLocation, setOpenLocation] = useState(false);
   const [noteText, setNoteText] = useState('');
   const [newHabit, setNewHabit] = useState('');
-  const [newBook, setNewBook] = useState('');
   const [taskForm, setTaskForm] = useState({ title: '', date: todayJamaica(), category: 'Personal' as Category, priority: 'Medium' as Task['priority'], notes: '' });
   const [toast, setToast] = useState('');
   const [characterDraft, setCharacterDraft] = useState<Character>(data.character);
@@ -213,7 +232,7 @@ export default function App() {
   const saveCharacter = () => { setData(d => ({ ...d, character: characterDraft })); notify('Your look has been saved.'); };
   const addGoal = (title: string, area: string) => { if (data.goals.some(g => g.title === title)) return; setData(d => ({ ...d, goals: [...d.goals, { id: uid(), title, area }] })); notify('Suggested goal saved. You can edit it any time.'); };
   const exportData = () => { const blob = new Blob([JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'home-central-backup.json'; a.click(); URL.revokeObjectURL(url); notify('Your backup has been downloaded.'); };
-  const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
+  const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed, books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, character: { ...initialData.character, ...parsed.character } }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
   const askNotificationPermission = async () => { if (!('Notification' in window)) { notify('Browser notifications are not supported here.'); return; } const permission = await Notification.requestPermission(); if (permission === 'granted') { new Notification('Home Central', { body: 'Notifications are enabled on this device.' }); notify('Browser notification permission enabled.'); } else notify('Notification permission was not granted.'); };
 
   const renderTask = (task: Task, compact = false) => <div className={`task-row ${task.done ? 'is-done' : ''} ${compact ? 'task-compact' : ''}`} key={task.id}>
@@ -330,7 +349,8 @@ export default function App() {
 
   const renderSchool = () => { const schoolTasks = data.tasks.filter(t => t.category === 'Academic'); return <><section className="page-intro"><div><span className="eyebrow">YOUR EDUCATION JOURNEY</span><h1>Campus life.</h1><p>Keep your modules, deadlines and degree milestones moving in one place.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, category: 'Academic', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add academic task</button></section><div className="school-banner"><div className="school-cap">▤</div><div><span className="eyebrow light-eyebrow">THE NEXT MILESTONE</span><h2>Your degree, one milestone at a time.</h2><p>Keep your assignments visible and protect time for focused study.</p></div></div><div className="quest-summary-row"><div className="quest-summary-card"><span>ACADEMIC TASKS</span><strong>{schoolTasks.length}</strong><small>Across your study journey</small></div><div className="quest-summary-card"><span>COMPLETED</span><strong>{schoolTasks.filter(t => t.done).length}</strong><small>Progress worth celebrating</small></div><div className="quest-summary-card"><span>UP NEXT</span><strong>{schoolTasks.filter(t => !t.done).length}</strong><small>Open academic milestones</small></div></div><section className="panel"><div className="panel-heading"><div><span className="eyebrow">ACADEMIC PLANNER</span><h2>Modules & deadlines</h2></div><Pill>2027 planner</Pill></div>{schoolTasks.length ? <div className="task-list">{schoolTasks.sort((a,b) => a.date.localeCompare(b.date)).map(t => renderTask(t))}</div> : <div className="empty-state"><span>▤</span><strong>Your academic space is ready.</strong><p>Add your modules, study sessions and deadlines as you receive them.</p></div>}</section></>; };
 
-  const renderLibrary = () => <><section className="page-intro"><div><span className="eyebrow">A QUIET PLACE TO GROW</span><h1>The reading room.</h1><p>Collect ideas, build your bookshelf and make time for a few pages.</p></div><Pill tone="active">{data.books.length} books saved</Pill></section><div className="library-hero"><div className="book-stack"><span/><span/><span/><span/></div><div><span className="eyebrow light-eyebrow">YOUR PERSONAL LIBRARY</span><h2>Turn the next page.</h2><p>A reading life is built one small session at a time.</p></div></div><section className="panel"><div className="panel-heading"><div><span className="eyebrow">YOUR BOOKSHELF</span><h2>Books in your world</h2></div><span className="round-soft-icon">▥</span></div><div className="book-grid">{data.books.map((book, i) => <div className="book-card" key={book.id}><div className={`book-cover cover-${i % 4}`}><span>{book.title.split(' ').slice(0, 2).join(' ')}</span><small>{book.author}</small></div><div className="book-info"><Pill tone={book.status === 'Completed' ? 'success' : ''}>{book.status}</Pill><strong>{book.title}</strong><small>{book.author}</small><ProgressBar value={book.progress} tone="sage-fill"/><div className="book-progress"><span>{book.progress}% read</span><div><button onClick={() => setData(d => ({ ...d, books: d.books.map(b => b.id === book.id ? { ...b, progress: Math.min(100, b.progress + 10), status: b.progress + 10 >= 100 ? 'Completed' : 'Reading' } : b) }))}>+10%</button><button onClick={() => setData(d => ({ ...d, books: d.books.filter(b => b.id !== book.id) }))}>Remove</button></div></div></div></div>)}</div><form className="add-inline" onSubmit={e => { e.preventDefault(); if (newBook.trim()) { setData(d => ({ ...d, books: [...d.books, { id: uid(), title: newBook.trim(), author: 'Add author details', progress: 0, status: 'Want to read' }] })); setNewBook(''); } }}><input value={newBook} onChange={e => setNewBook(e.target.value)} placeholder="Add a book to your shelf..."/><button className="button button-plum">＋ Add book</button></form></section></>;
+  const updateReadingData = (change: (current: ReadingRoomData) => ReadingRoomData) => setData(current => ({ ...current, ...change(current) }));
+  const renderLibrary = () => <ReadingRoom data={data} update={updateReadingData} today={today} notify={notify} />;
 
   const renderBrainDump = () => <><section className="page-intro"><div><span className="eyebrow">CLEAR YOUR MIND</span><h1>Let it all out.</h1><p>A soft landing place for ideas, reminders, plans and everything in between.</p></div><Pill>{data.notes.length} saved notes</Pill></section><section className="brain-layout"><div className="panel brain-compose"><div className="brain-paper"><span className="eyebrow">A SPACE JUST FOR YOU</span><h2>What's on your mind?</h2><textarea value={noteText} onChange={e => setNoteText(e.target.value)} placeholder="Start anywhere. It doesn't have to be organised..." rows={8}/><div className="brain-compose-foot"><span>Your thoughts are saved on this device.</span><button className="button button-plum" disabled={!noteText.trim()} onClick={() => { setData(d => ({ ...d, notes: [{ id: uid(), text: noteText.trim(), created: today }, ...d.notes] })); setNoteText(''); notify('Thought saved to your brain dump.'); }}>Save note <span>✦</span></button></div></div></div><div className="panel"><div className="panel-heading"><div><span className="eyebrow">YOUR THOUGHTS</span><h2>Saved notes</h2></div></div>{data.notes.length ? <div className="notes-list">{data.notes.map(note => <div className="saved-note" key={note.id}><span className="eyebrow">{formatDate(note.created)}</span><p>{note.text}</p><div><button onClick={() => { if (window.confirm('Turn this note into a task for today?')) { addQuickTask(note.text.slice(0, 90)); notify('Task created. Your note is still saved.'); } }}>Convert to task</button><button onClick={() => setData(d => ({ ...d, notes: d.notes.filter(n => n.id !== note.id) }))}>Delete</button></div></div>)}</div> : <div className="empty-state"><span>✎</span><strong>Your notes will find a home here.</strong><p>Write freely. You can organise the next step afterwards.</p></div>}</div></section></>;
 
