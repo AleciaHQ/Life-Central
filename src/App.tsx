@@ -331,6 +331,7 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
         <filter id="cartoonShadow" x="-30%" y="-20%" width="160%" height="150%"><feGaussianBlur stdDeviation="7"/></filter>
       </defs>
       <ellipse cx="150" cy="520" rx="75" ry="11" fill="#332332" opacity=".16" filter="url(#cartoonShadow)"/>
+      <path d={hairBack} fill="url(#cartoonHair)" stroke="#100d12" strokeWidth="9" strokeLinejoin="round"/>
       <g transform={'translate(' + (150 * (1 - bodyScale)) + ' 0) scale(' + bodyScale + ' 1)'}>
         <path d="M115 376 L105 496 Q105 510 121 510 H142 L151 421 L162 510 H188 Q202 508 195 493 L185 376Z" fill="#42536f" stroke="#100d12" strokeWidth="8" strokeLinejoin="round"/>
         <path d="M149 391 L150 422" stroke="#1b2638" strokeWidth="4"/>
@@ -345,7 +346,6 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
         <path d="M115 327 Q150 339 185 327" fill="none" stroke="rgba(255,255,255,.23)" strokeWidth="4"/>
         <circle cx="150" cy="361" r="4" fill="#f2d9b4"/>
       </g>
-      <path d={hairBack} fill="url(#cartoonHair)" stroke="#100d12" strokeWidth="9" strokeLinejoin="round"/>
       {character.hair === 'Bun' && <g><circle cx="190" cy="43" r="29" fill="url(#cartoonHair)" stroke="#100d12" strokeWidth="8"/><path d="M174 35 Q193 20 208 43" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="5" strokeLinecap="round"/></g>}
       {(character.hair === 'Afro' || character.hair === 'Curly') && <g fill="url(#cartoonHair)" stroke="#100d12" strokeWidth="7">
         <circle cx="86" cy="91" r={character.hair === 'Afro' ? 29 : 22}/><circle cx="105" cy="52" r="22"/><circle cx="139" cy="31" r="24"/><circle cx="173" cy="40" r="24"/><circle cx="205" cy="75" r="25"/><circle cx="78" cy="137" r="22"/><circle cx="216" cy="137" r="22"/>
