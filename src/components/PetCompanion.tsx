@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { PetArtwork } from './PetArtwork';
+import { PetActivityScene } from './PetActivityScene';
+import type { PetActivity } from './PetPlayground';
 
 type PetProfile = {
   type: 'Dog' | 'Cat' | 'Rabbit' | 'Hamster' | 'Guinea pig' | 'Bird' | 'Turtle' | 'Fish';
@@ -7,10 +8,10 @@ type PetProfile = {
   body?: 'Slim' | 'Standard' | 'Round' | 'Fluffy'; coat?: 'Short' | 'Medium' | 'Long';
   pattern?: 'Solid' | 'Patches' | 'Spots' | 'Stripes'; eyeColor?: string; accessory?: string;
 };
-type Props = { pet: PetProfile; onPetChange: (pet: PetProfile) => void; onActivityChange: (activity: 'idle' | 'playing' | 'running' | 'bathing' | 'eating' | 'sleeping') => void; completedQuests: number };
+type Props = { pet: PetProfile; onPetChange: (pet: PetProfile) => void; onActivityChange: (activity: PetActivity) => void; activity: PetActivity; completedQuests: number };
 type Needs = { hunger: number; happiness: number; energy: number; cleanliness: number; affection: number };
 
-export function PetCompanion({ pet, onPetChange, onActivityChange, completedQuests }: Props) {
+export function PetCompanion({ pet, onPetChange, onActivityChange, activity, completedQuests }: Props) {
   const [needs, setNeeds] = useState<Needs>({ hunger: 72, happiness: 78, energy: 84, cleanliness: 88, affection: 70 });
   const [reaction, setReaction] = useState('I’m happy you’re here!');
   const [action, setAction] = useState('idle');
@@ -25,7 +26,7 @@ export function PetCompanion({ pet, onPetChange, onActivityChange, completedQues
     if (kind === 'cuddle') { change({ affection:100, happiness:needs.happiness+12 }); onActivityChange('playing'); onPetChange({...pet,mood:'Playful'}); setReaction('Aww, I love cuddles. 💗'); }
     if (kind === 'rest') { change({ energy:100, hunger:needs.hunger-4 }); onActivityChange('sleeping'); setReaction('Zzz… a little nap feels lovely. 💤'); onPetChange({...pet,mood:'Sleepy'}); }
     if (kind === 'groom') { change({ cleanliness:100, happiness:needs.happiness+5 }); onActivityChange('bathing'); onPetChange({...pet,mood:'Curious'}); setReaction('All fresh and fluffy! ✨'); }
-    if (kind === 'treat') { if (!treats) { setReaction('I’m all out of treats. Earn more by completing quests!'); return; } setTreats(v=>v-1); change({ happiness:100, affection:needs.affection+8, hunger:needs.hunger+5 }); onActivityChange('eating'); onPetChange({...pet,mood:'Curious'}); setReaction('My favourite treat! ⭐'); }
+    if (kind === 'treat') { if (!treats) { setReaction('I’m all out of treats. Earn more by completing quests!'); return; } setTreats(v=>v-1); change({ happiness:100, affection:needs.affection+8, hunger:needs.hunger+5 }); onActivityChange('treating'); onPetChange({...pet,mood:'Curious'}); setReaction('My favourite treat! ⭐'); }
   };
   const meter = (label:string,value:number,icon:string) => <div className="pet-need" key={label}><div><span>{icon} {label}</span><strong>{value}%</strong></div><div className="pet-need-track"><i style={{width:value+'%'}}/></div></div>;
   return <section className="pet-companion-page">
@@ -33,16 +34,16 @@ export function PetCompanion({ pet, onPetChange, onActivityChange, completedQues
     <div className="pet-companion-grid">
       <section className={'pet-live-card panel pet-action-'+action}>
         <div className="pet-live-top"><span className="pet-live-status"><i/> HERE WITH YOU</span><span className="pet-mood-label">{pet.mood} mood</span></div>
-        <div className="pet-live-stage"><div className="pet-stage-glow"/><div className="pet-companion-art"><PetArtwork pet={pet}/></div><span className="pet-stage-sparkle sparkle-one">✦</span><span className="pet-stage-sparkle sparkle-two">♡</span></div>
+        <div className="pet-live-stage"><div className="pet-stage-glow"/><PetActivityScene pet={pet} activity={activity} compact/></div>
         <div className="pet-live-name"><div><h2>{pet.name||'Your pet'}</h2><p>{pet.breed||pet.type} · Your best little friend</p></div><span>♡</span></div>
         <div className="pet-reaction" role="status"><span>💬</span><p>{reaction}</p></div>
         <div className="pet-action-grid">
           <button type="button" onClick={()=>interact('feed')}><span>🥣</span><strong>Feed</strong><small>Fill tummy</small></button>
-          <button type="button" onClick={()=>interact('play')}><span>🎾</span><strong>Play</strong><small>Have fun</small></button>
+          <button type="button" onClick={()=>interact('play')}><span>🎾</span><strong>Play</strong><small>Fetch the ball or play</small></button>
           <button type="button" onClick={()=>interact('cuddle')}><span>🤗</span><strong>Cuddle</strong><small>Give love</small></button>
-          <button type="button" onClick={()=>interact('rest')}><span>💤</span><strong>Nap time</strong><small>Restore energy</small></button>
-          <button type="button" onClick={()=>interact('groom')}><span>🛁</span><strong>Bath time</strong><small>Freshen up</small></button>
-          <button type="button" onClick={()=>interact('treat')}><span>🦴</span><strong>Give treat</strong><small>{treats} left</small></button>
+          <button type="button" onClick={()=>interact('rest')}><span>💤</span><strong>Nap time</strong><small>Rest on a soft blanket</small></button>
+          <button type="button" onClick={()=>interact('groom')}><span>🛁</span><strong>Bath time</strong><small>Water, soap and bubbles</small></button>
+          <button type="button" onClick={()=>interact('treat')}><span>🦴</span><strong>Give treat</strong><small>{treats} left · see treat scene</small></button>
         </div>
       </section>
       <aside className="pet-side-column">
