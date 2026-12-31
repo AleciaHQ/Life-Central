@@ -126,7 +126,7 @@ const initialData: AppData = {
 function normalizeApartment(saved?: Partial<ApartmentData>): ApartmentData {
   const base = EMPTY_APARTMENT;
   const rooms = Object.keys(base.decor) as (keyof ApartmentData['decor'])[];
-  const current = saved?.decor ?? {};
+  const current = (saved?.decor ?? {}) as Partial<ApartmentData['decor']>;
   const decor = Object.fromEntries(rooms.map((room) => {
     const existing = Array.isArray(current[room]) ? current[room] : [];
     if ((saved?.layoutVersion ?? 0) >= 2) return [room, existing];
