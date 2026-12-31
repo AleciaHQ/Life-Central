@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-export type ApartmentRoom = 'Living room' | 'Bedroom' | 'Kitchen';
+export type ApartmentRoom = 'Living room' | 'Bedroom' | 'Kitchen' | 'Bathroom';
 export type ApartmentPlacement = { id: string; itemId: string };
 export type ApartmentData = { decor: Record<ApartmentRoom, ApartmentPlacement[]>; unlockedItems: string[] };
 
@@ -25,18 +25,24 @@ const FURNITURE: Furniture[] = [
   { id: 'island', name: 'Breakfast island', emoji: '🥣', room: 'Kitchen', unlockAt: 4, note: 'A place to eat or plan.' },
   { id: 'dining', name: 'Two-seat dining set', emoji: '🍽️', room: 'Kitchen', unlockAt: 6, note: 'Make space for good meals.' },
   { id: 'pendant', name: 'Pendant light', emoji: '✨', room: 'Kitchen', unlockAt: 8, note: 'A finishing touch overhead.' },
+  { id: 'bath-vanity', name: 'Bathroom vanity', emoji: '🪞', room: 'Bathroom', unlockAt: 0, note: 'A spot to get ready.' },
+  { id: 'shower', name: 'Glass shower', emoji: '🚿', room: 'Bathroom', unlockAt: 1, note: 'A fresh start to the day.' },
+  { id: 'bath-mat', name: 'Soft bath mat', emoji: '🧺', room: 'Bathroom', unlockAt: 3, note: 'A soft landing after a shower.' },
+  { id: 'bath-cabinet', name: 'Linen cabinet', emoji: '🧴', room: 'Bathroom', unlockAt: 5, note: 'Keep your essentials organised.' },
+  { id: 'spa-plant', name: 'Spa plant', emoji: '🌿', room: 'Bathroom', unlockAt: 7, note: 'A little calm and greenery.' },
 ];
 const ROOMS: { name: ApartmentRoom; icon: string; subtitle: string }[] = [
   { name: 'Living room', icon: '🛋️', subtitle: 'Your space to relax, host and recharge.' },
   { name: 'Bedroom', icon: '🛏️', subtitle: 'A calm one-bedroom retreat, made yours.' },
   { name: 'Kitchen', icon: '🍽️', subtitle: 'A practical little kitchen for everyday living.' },
+  { name: 'Bathroom', icon: '🛁', subtitle: 'Your private spot to get ready and unwind.' },
 ];
 export const EMPTY_APARTMENT: ApartmentData = {
-  decor: { 'Living room': [{ id: 'starter-sofa', itemId: 'sofa' }], Bedroom: [{ id: 'starter-bed', itemId: 'bed' }], Kitchen: [{ id: 'starter-fridge', itemId: 'fridge' }, { id: 'starter-counter', itemId: 'counter' }] },
-  unlockedItems: ['sofa', 'coffee-table', 'bed', 'nightstand', 'fridge', 'counter'],
+  decor: { 'Living room': [{ id: 'starter-sofa', itemId: 'sofa' }], Bedroom: [{ id: 'starter-bed', itemId: 'bed' }], Kitchen: [{ id: 'starter-fridge', itemId: 'fridge' }, { id: 'starter-counter', itemId: 'counter' }], Bathroom: [{ id: 'starter-bath-vanity', itemId: 'bath-vanity' }] },
+  unlockedItems: ['sofa', 'coffee-table', 'bed', 'nightstand', 'fridge', 'counter', 'bath-vanity'],
 };
 
-const ROOM_CLASS: Record<ApartmentRoom, string> = { 'Living room': 'apt-living', Bedroom: 'apt-bedroom', Kitchen: 'apt-kitchen' };
+const ROOM_CLASS: Record<ApartmentRoom, string> = { 'Living room': 'apt-living', Bedroom: 'apt-bedroom', Kitchen: 'apt-kitchen', Bathroom: 'apt-bathroom' };
 
 export function Apartment({ open, onClose, data, update, completedTasks }: {
   open: boolean;
