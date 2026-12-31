@@ -726,3 +726,296 @@ svg text{font-family:var(--hc-font)!important}
   .apt-wall-art{width:56px;height:46px;right:8%;top:9%}
   .apt-room-scene{min-height:225px}
 }
+
+
+/* One typography choice controls every area of the current app, including Settings. */
+:root{--hc-app-font:'Poppins',sans-serif}
+:root[data-font="system"]{--hc-app-font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root[data-font="poppins"]{--hc-app-font:'Poppins',sans-serif}
+:root[data-font="book"]{--hc-app-font:"Book Antiqua",Palatino,serif}
+:root[data-font="arial"]{--hc-app-font:Arial,sans-serif}
+.hc-shell,.hc-shell *,.hc-shell *::before,.hc-shell *::after{font-family:var(--hc-app-font)!important}
+.hc-shell .eyebrow,.hc-shell .nav-label{font-family:var(--hc-app-font)!important}
+.avatar-svg{display:block;width:100%;height:100%;overflow:visible}
+.avatar-art.character-illustration{background:transparent!important;isolation:isolate}
+.avatar-art.character-illustration .avatar-svg{filter:drop-shadow(0 7px 9px rgba(57,43,66,.12))}
+.character-preview .avatar-stage .avatar-art{width:220px;height:285px}
+.sidebar-avatar .avatar-art{width:37px;height:37px}
+.rr-book-blurb{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#81768a!important;font-size:8px!important;line-height:1.45}
+.rr-book-description{max-width:440px;margin:7px 0 4px!important;color:#7e7287!important;font-size:10px!important;line-height:1.6}
+
+/* Apartment build mode — a full-room view, not a card preview. */
+.apartment-backdrop{position:fixed;inset:0;z-index:155;display:grid;place-items:center;padding:clamp(10px,2vw,24px);background:rgba(39,29,47,.62);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
+.apartment-experience{width:min(1320px,97vw);max-height:96vh;overflow:auto;padding:clamp(16px,2vw,27px);border:1px solid rgba(255,255,255,.9);border-radius:25px;background:rgba(255,255,255,.97);box-shadow:0 32px 100px rgba(20,14,25,.35);color:#4b3c52}
+.apt-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:17px;border-bottom:1px solid #eee8f0}
+.apt-header h2{margin:5px 0;color:#49384f;font-size:clamp(24px,3vw,33px);font-weight:600}
+.apt-header p{margin:0;color:#8f8495;font-size:10px;line-height:1.55}
+.apt-header-actions{display:flex;align-items:center;gap:12px}
+.apt-quest-count{padding:8px 11px;border:1px solid #eee6f0;border-radius:99px;background:#faf7fb;color:#80668b;font-size:9px;font-weight:700;white-space:nowrap}
+.apt-close{width:36px;height:36px;border:1px solid #eee7f0;border-radius:12px;background:#f7f3f8;color:#705a79;font-size:23px}
+.apt-room-tabs{display:flex;gap:8px;overflow-x:auto;padding:15px 0}
+.apt-room-tabs button{display:flex;align-items:center;gap:8px;flex:none;padding:9px 13px;border:1px solid #eee7f0;border-radius:12px;background:#faf8fb;color:#796c81;font-size:9px;font-weight:700}
+.apt-room-tabs button>span{font-size:16px}
+.apt-room-tabs button.active{border-color:#cdbbd4;background:#f0eaf4;color:#5b4566;box-shadow:0 4px 12px rgba(91,69,102,.08)}
+.apt-room-tabs button small{color:#a397a7;font-size:7px;font-weight:500}
+.apt-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px;align-items:start}
+.apt-room-panel,.apt-catalog-panel{min-width:0;padding:16px;border:1px solid #eee8f0;border-radius:18px;background:rgba(255,255,255,.84)}
+.apt-room-heading,.apt-catalog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+.apt-room-heading h3,.apt-catalog-heading h3{margin:4px 0;color:#4e3e56;font-size:18px;font-weight:600}
+.apt-room-heading p{margin:3px 0 0;color:#93889a;font-size:9px}
+.apt-reset,.apt-reward-toggle{padding:7px 9px;border:1px solid #eee7f0;border-radius:9px;background:#faf7fb;color:#806d88;font-size:8px;font-weight:700}
+.apt-room-scene{height:clamp(300px,47vh,480px);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.86);border-radius:17px;background:linear-gradient(145deg,#e9e1ed 0%,#e2e8f0 65%,#d4e0d6 100%);box-shadow:inset 0 0 55px rgba(255,255,255,.36)}
+.apt-room-scene:before{content:"";position:absolute;inset:0 0 23% 0;background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 88%);pointer-events:none}
+.apt-window{position:absolute;z-index:1;top:9%;left:8%;width:24%;height:46%;border:10px solid rgba(255,255,255,.76);border-bottom-width:13px;border-radius:16px 16px 4px 4px;background:linear-gradient(180deg,#bcd6e6,#e6ebee 66%,#aec7b2);box-shadow:0 11px 24px rgba(79,66,92,.13),inset 0 0 0 1px rgba(120,102,133,.14)}
+.apt-window:before,.apt-window:after{content:"";position:absolute;background:rgba(255,255,255,.76)}
+.apt-window:before{left:50%;top:0;bottom:0;width:5px;transform:translateX(-50%)}
+.apt-window:after{left:0;right:0;top:55%;height:5px}
+.apt-window i{position:absolute;bottom:-2px;left:7%;height:28%;width:13%;border-radius:100% 100% 0 0;background:rgba(114,159,121,.58)}
+.apt-window i:nth-child(2){left:27%;height:36%;width:19%}
+.apt-wall-art{position:absolute;z-index:1;top:16%;right:16%;width:19%;height:26%;display:flex;align-items:center;justify-content:center;border:8px solid rgba(255,255,255,.8);border-radius:4px;background:linear-gradient(145deg,#eedee9,#c9d7e6);color:#9879a5;font-size:32px;box-shadow:0 7px 18px rgba(72,54,83,.10)}
+.apt-wall-art:before{content:"";position:absolute;inset:8px;border:1px solid rgba(130,109,146,.24)}
+.apt-floor{position:absolute;z-index:1;bottom:0;left:0;right:0;height:25%;background:linear-gradient(180deg,#c8b9c8,#a996ad);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.apt-floor:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 15%),linear-gradient(180deg,transparent,rgba(71,56,80,.10))}
+.apt-room-furniture{position:absolute;z-index:3;inset:0}
+.apt-placed-item{position:absolute;display:flex;min-width:76px;max-width:135px;flex-direction:column;align-items:center;gap:3px;padding:7px;border:1px solid rgba(255,255,255,.52);border-radius:13px;background:rgba(255,255,255,.34);box-shadow:0 9px 20px rgba(54,42,64,.12);text-align:center;backdrop-filter:blur(7px)}
+.apt-placed-item>span{font-size:clamp(28px,4vw,48px);line-height:1.12;filter:drop-shadow(0 5px 5px rgba(53,42,61,.13))}
+.apt-placed-item>small{max-width:100%;overflow:hidden;color:#66596f;font-size:7px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.apt-placed-item>button{position:absolute;top:-7px;right:-7px;width:20px;height:20px;padding:0;border:1px solid white;border-radius:50%;background:#fff;color:#966e86;font-size:14px;line-height:18px;box-shadow:0 3px 9px rgba(50,38,57,.16)}
+.apt-item-0{left:12%;bottom:23%}
+.apt-item-1{left:40%;bottom:17%}
+.apt-item-2{right:10%;bottom:21%}
+.apt-item-3{left:40%;top:25%}
+.apt-item-4{right:15%;top:49%}
+.apt-item-5{left:11%;top:56%}
+.apt-empty-room{position:absolute;z-index:4;left:50%;top:57%;transform:translate(-50%,-50%);display:flex;max-width:240px;flex-direction:column;align-items:center;gap:6px;padding:18px;border:1px solid rgba(255,255,255,.65);border-radius:16px;background:rgba(255,255,255,.65);text-align:center;backdrop-filter:blur(10px)}
+.apt-empty-room>span{font-size:25px;color:#997ba6}
+.apt-empty-room strong{color:#5c4b65;font-size:12px}
+.apt-empty-room small{color:#96899c;font-size:8px;line-height:1.5}
+.apt-scene-nameplate{position:absolute;z-index:4;right:12px;bottom:10px;padding:7px 10px;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:rgba(255,255,255,.52);color:#796a82;font-size:7px;font-weight:800;letter-spacing:1.2px;backdrop-filter:blur(8px)}
+.apt-room-note{display:flex;gap:8px;align-items:center;margin-top:11px;color:#9a90a0;font-size:8px;line-height:1.5}
+.apt-room-note>span{color:#8a7094;font-weight:800;letter-spacing:1px}
+.apt-catalog-panel{position:sticky;top:10px;max-height:clamp(340px,62vh,550px);overflow-y:auto}
+.apt-catalog-heading h3{font-size:16px}
+.apt-reward-guide{margin:9px 0;padding:12px;border:1px solid #eee7f0;border-radius:12px;background:#faf7fb}
+.apt-reward-guide strong{color:#695673;font-size:9px}
+.apt-reward-guide p{margin:4px 0 8px;color:#93889b;font-size:8px;line-height:1.5}
+.apt-reward-meter{height:5px;overflow:hidden;border-radius:99px;background:#eee7f0}
+.apt-reward-meter span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8d729a,#c6a8cf)}
+.apt-reward-guide>small{display:block;margin-top:6px;color:#9a8fa0;font-size:7px}
+.apt-catalog-list{display:flex;flex-direction:column;gap:7px}
+.apt-furniture-card{display:flex;align-items:center;gap:9px;min-width:0;padding:9px;border:1px solid #eee8f0;border-radius:12px;background:rgba(255,255,255,.82)}
+.apt-furniture-card.locked{opacity:.58;background:#f8f6f9}
+.apt-furniture-card.placed{border-color:#d5c5dc;background:#f8f3fa}
+.apt-furniture-icon{width:35px;height:35px;display:grid;place-items:center;flex:none;border-radius:11px;background:#f1eaf4;font-size:19px}
+.apt-furniture-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.apt-furniture-copy strong{overflow:hidden;color:#5e4e65;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.apt-furniture-copy small{color:#a096a4;font-size:7px;line-height:1.3}
+.apt-furniture-card>button{flex:none;padding:7px 9px;border:1px solid #e8deeb;border-radius:8px;background:#f4eef6;color:#755c80;font-size:7px;font-weight:800}
+.apt-furniture-card>button:disabled{background:#eaf0e9;color:#769078;opacity:1}
+.apt-lock-label{flex:none;color:#a79cab;font-size:7px;font-weight:700}
+.apt-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:14px;padding-top:13px;border-top:1px solid #eee8f0}
+.apt-footer>span{color:#9a8ea0;font-size:8px}
+.apt-footer .button{font-size:9px}
+.apt-bathroom .apt-room-scene,.apt-room-scene.apt-bathroom{background:linear-gradient(140deg,#e7edf2,#e3e4ef 55%,#cbd7d9)}
+.apt-bathroom .apt-wall-art{background:linear-gradient(145deg,#f7f2ed,#dce5ea)}
+.apartment-entry-scene{cursor:zoom-in;position:relative;transition:filter .2s,transform .2s}
+.apartment-entry-scene:hover{filter:saturate(1.08);transform:scale(1.005)}
+.scene-enter-apartment{position:absolute;left:50%;bottom:15px;transform:translateX(-50%);padding:10px 15px;border:1px solid rgba(255,255,255,.8);border-radius:99px;background:rgba(255,255,255,.83);color:#66516f;font-size:9px;font-weight:800;box-shadow:0 8px 22px rgba(54,42,64,.15);white-space:nowrap}
+@media(max-width:850px){
+  .apartment-layout,.apt-layout{grid-template-columns:1fr}
+  .apt-catalog-panel{position:static;max-height:none}
+  .apt-room-scene{height:330px}
+  .academic-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .academic-week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .apartment-backdrop{padding:6px}
+  .apartment-experience{width:100%;max-height:98vh;padding:12px;border-radius:18px}
+  .apt-header{gap:8px}
+  .apt-header-actions{flex-direction:column-reverse;align-items:flex-end;gap:6px}
+  .apt-quest-count{font-size:7px}
+  .apt-room-tabs{gap:5px}
+  .apt-room-tabs button{padding:8px 9px;font-size:8px}
+  .apt-room-scene{height:300px}
+  .apt-layout{grid-template-columns:1fr}
+  .apt-room-panel,.apt-catalog-panel{padding:11px}
+  .apt-footer{align-items:flex-start;flex-direction:column}
+  .academic-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .academic-week-grid{grid-template-columns:1fr}
+  .academic-form-grid{grid-template-columns:1fr}
+  .academic-form-wide{grid-column:auto}
+  .calendar-hour-row{grid-template-columns:57px minmax(0,1fr);gap:8px}
+  .calendar-hour-label{font-size:8px}
+  .calendar-agenda-card{padding:9px}
+  .calendar-hour-events{min-height:43px}
+}
+
+/* Academic module cards, weekly timetable, GPA and assignment planner. */
+.academics-room{display:flex;flex-direction:column;gap:17px;min-width:0}
+.academic-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.academic-summary-grid article{display:flex;min-width:0;flex-direction:column;gap:4px;padding:15px 17px;border:1px solid rgba(255,255,255,.9);border-radius:15px;background:rgba(255,255,255,.7);box-shadow:0 8px 23px rgba(55,39,70,.045)}
+.academic-summary-grid strong{color:#4e3c55;font-size:26px;font-weight:600}
+.academic-summary-grid small{color:#998fa0;font-size:8px}
+.academic-modules-panel,.academic-timetable-panel,.academic-gpa-panel,.academic-task-panel{padding:20px}
+.academic-module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px}
+.academic-module-card{min-width:0;overflow:hidden;border:1px solid #eee8f0;border-radius:16px;background:rgba(255,255,255,.86);box-shadow:0 7px 20px rgba(54,39,66,.045)}
+.academic-module-image{height:135px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,#e9e0ef,#e5eaf3 58%,#e0ede5);color:#907a9a}
+.academic-module-image img{width:100%;height:100%;object-fit:cover}
+.academic-module-image>span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:30px}
+.academic-module-image>span small{font-size:7px}
+.academic-module-image>b{position:absolute;left:10px;bottom:10px;padding:6px 9px;border:1px solid rgba(255,255,255,.72);border-radius:99px;background:rgba(255,255,255,.83);color:#66516e;font-size:8px;letter-spacing:.7px}
+.academic-module-body{padding:14px}
+.academic-module-body h3{margin:5px 0;color:#4f4057;font-size:15px;font-weight:700}
+.academic-module-body>p{margin:3px 0;color:#988d9d;font-size:9px}
+.academic-module-body .academic-module-notes{margin-top:8px;padding:8px;border-radius:9px;background:#faf7fb;color:#817487;line-height:1.5}
+.academic-grade{display:flex;flex-direction:column;gap:5px;margin:11px 0;color:#86788e;font-size:8px;font-weight:700}
+.academic-grade select,.academic-form-grid input,.academic-form-grid select,.academic-form-grid textarea,.academic-add-class input,.academic-add-class select{width:100%;min-width:0;border:1px solid #ece5ef;border-radius:9px;background:#fcfafc;color:#55475c;font-size:9px}
+.academic-grade select,.academic-form-grid input,.academic-form-grid select,.academic-add-class input,.academic-add-class select{height:36px;padding:0 9px}
+.academic-class-list{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+.academic-class-list>div{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;background:#f8f5fa;color:#7c6b83;font-size:7px}
+.academic-class-list>div span{flex:1;line-height:1.4}
+.academic-class-list>div button{width:19px;height:19px;padding:0;border:0;border-radius:50%;background:#efe8f1;color:#927a99;font-size:13px}
+.academic-class-list>small{color:#a79daa;font-size:8px}
+.academic-module-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.academic-module-actions button{padding:7px 8px;border:1px solid #ece5ef;border-radius:8px;background:#faf8fb;color:#806d88;font-size:7px;font-weight:700}
+.academic-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.academic-week-grid>article{min-width:0;min-height:118px;padding:10px 8px;border:1px solid #eee8f0;border-radius:12px;background:#fcfafc}
+.academic-week-class{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px;border-radius:9px;background:#f1eaf4}
+.academic-week-class strong{color:#6a5274;font-size:8px}
+.academic-week-class b{color:#7e6b87;font-size:7px}
+.academic-week-class small{color:#94889b;font-size:7px;line-height:1.4}
+.academic-no-class{display:block;margin-top:13px;color:#b0a7b2;font-size:7px}
+.academic-add-class{margin-top:17px;padding:14px;border:1px solid #eee8f0;border-radius:13px;background:#faf8fb}
+.academic-add-class h3{margin:0 0 10px;color:#584761;font-size:12px}
+.academic-add-class form{display:grid;grid-template-columns:1.2fr .8fr .8fr .8fr 1fr auto;align-items:end;gap:8px}
+.academic-add-class label,.academic-form-grid label{display:flex;flex-direction:column;gap:5px;margin:0;color:#82758a;font-size:8px;font-weight:700}
+.academic-add-class button{white-space:nowrap;font-size:8px}
+.academic-gpa-value{min-width:56px;padding:8px 10px;border-radius:12px;background:#f1eaf4;color:#694f75;font-size:20px;font-weight:700;text-align:center}
+.academic-gpa-bottom{display:flex;align-items:center;gap:15px}
+.academic-gpa-bottom label{width:135px;display:flex;flex-direction:column;gap:6px;flex:none;margin:0;color:#87798e;font-size:8px;font-weight:700}
+.academic-gpa-bottom input{height:36px;border:1px solid #eee7f0;border-radius:9px;padding:0 9px;background:#fff;color:#57485f;font-size:10px}
+.academic-gpa-bottom p{margin:0;color:#978c9b;font-size:9px;line-height:1.5}
+.academic-task-list{display:flex;flex-direction:column}
+.academic-task-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f1edf2}
+.academic-task-row>div{display:flex;flex:1;flex-direction:column;gap:3px}
+.academic-task-row strong{color:#5b4c62;font-size:9px}
+.academic-task-row small{color:#a096a4;font-size:8px}
+.academic-task-row>span{color:#8a9b85;font-size:8px}
+.academic-task-row.done strong{text-decoration:line-through;color:#aaa0ae}
+.academic-task-check{width:19px;height:19px;padding:0;border:1px solid #dcd2e0;border-radius:6px;background:#fff;color:#fff;font-size:10px}
+.academic-task-check.checked{border-color:#7c9b81;background:#7c9b81}
+.academic-modal-backdrop{position:fixed;inset:0;z-index:145;display:grid;place-items:center;padding:16px;background:rgba(39,29,47,.52);backdrop-filter:blur(12px)}
+.academic-module-modal{width:min(680px,100%);max-height:92vh;overflow:auto;padding:22px;border:1px solid rgba(255,255,255,.9);border-radius:22px;background:#fff;box-shadow:0 28px 80px rgba(30,22,37,.24)}
+.academic-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.academic-form-wide{grid-column:1/-1}
+.academic-form-grid textarea{padding:9px;resize:vertical}
+.academic-image-upload input{height:auto;padding:8px;background:#fff}
+.academic-image-upload small{color:#a196a6;font-size:7px;line-height:1.4}
+.academic-image-preview{display:flex;align-items:center;gap:12px;margin-top:12px}
+.academic-image-preview img{width:90px;height:64px;object-fit:cover;border-radius:9px}
+.academic-image-preview button{padding:7px 9px;border-radius:8px;background:#f8edf1;color:#a96f86;font-size:8px}
+
+/* Bible & Prayer room. */
+.bible-room{display:flex;flex-direction:column;gap:16px}
+.bible-mark{width:44px;height:44px;display:grid;place-items:center;border:1px solid #eee6f0;border-radius:15px;background:#f6f0f7;color:#92749c;font-size:22px}
+.bible-hero{padding:24px;border:1px solid rgba(255,255,255,.9);border-radius:20px;background:linear-gradient(120deg,#f3edf7,#e8edf5 57%,#e7efe9);box-shadow:0 12px 30px rgba(59,45,74,.06)}
+.bible-hero-top{display:flex;justify-content:space-between;gap:10px;color:#9b8ea2;font-size:8px}
+.bible-hero blockquote{max-width:850px;margin:15px 0 8px;color:#56445f;font-family:inherit;font-size:clamp(18px,2.5vw,26px);line-height:1.45}
+.bible-hero>strong{color:#887196;font-size:9px;letter-spacing:.8px}
+.bible-hero>p{max-width:800px;color:#807387;font-size:10px;line-height:1.65}
+.bible-hero .button{font-size:9px}
+.bible-tabs{display:flex;flex-wrap:wrap;gap:7px;padding:5px;border:1px solid #eee8f0;border-radius:13px;background:rgba(255,255,255,.68)}
+.bible-tabs button{padding:9px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#83768a;font-size:9px;font-weight:700}
+.bible-tabs button.active{border-color:#d9cce0;background:#f1ebf5;color:#654e70}
+.bible-tabs button small{margin-left:6px}
+.bible-scripture-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.75fr);gap:14px;align-items:start}
+.bible-verse-panel,.bible-verse-list,.bible-plan-panel,.bible-saved-panel{padding:20px}
+.bible-bookmark{padding:7px 10px;border:1px solid #eee7f0;border-radius:9px;background:#faf8fb;color:#8b7892;font-size:8px;font-weight:700}
+.bible-bookmark.active{border-color:#dcc9e1;background:#f2eaf5;color:#785781}
+.bible-main-verse{margin:16px 0;padding:19px;border-left:3px solid #c5aaca;border-radius:0 12px 12px 0;background:#faf7fb;color:#5f4c68;font-size:17px;line-height:1.55}
+.bible-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.bible-notes>div{padding:11px;border:1px solid #f0eaf1;border-radius:10px;background:#fff}
+.bible-notes p{margin:6px 0 0;color:#8a7e91;font-size:8px;line-height:1.6}
+.bible-reading-link{display:inline-block;margin-top:15px;color:#846b8e;font-size:9px;font-weight:700}
+.bible-verse-list h2{margin:5px 0 13px;color:#55435e;font-size:17px}
+.bible-verse-list>button{display:flex;width:100%;flex-direction:column;gap:4px;margin:5px 0;padding:10px;border:1px solid #eee8f0;border-radius:10px;background:#fff;text-align:left}
+.bible-verse-list>button.active{border-color:#cbb7d3;background:#f8f3fa}
+.bible-verse-list>button strong{color:#6b5575;font-size:9px}
+.bible-verse-list>button small{color:#99909f;font-size:7px;line-height:1.45}
+.bible-plan-progress{height:6px;margin:10px 0 17px;overflow:hidden;border-radius:99px;background:#f0eaf2}
+.bible-plan-progress>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b7298,#c4a9cc)}
+.bible-plan-count{padding:7px 10px;border-radius:10px;background:#f1eaf4;color:#765d80;font-size:10px;font-weight:800}
+.bible-plan-list{display:flex;flex-direction:column;gap:7px}
+.bible-plan-list article{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #eee8f0;border-radius:12px;background:#fff}
+.bible-plan-list article.complete{background:#f5f9f3;border-color:#e3ece1}
+.bible-plan-list article>button{width:29px;height:29px;padding:0;border:1px solid #e7dce9;border-radius:9px;background:#f6f0f7;color:#80658a;font-size:10px;font-weight:800}
+.bible-plan-list article.complete>button{border-color:#829d83;background:#829d83;color:white}
+.bible-plan-list article>div{flex:1}
+.bible-plan-list article>div strong{display:block;margin:2px 0;color:#5f4e67;font-size:10px}
+.bible-plan-list article>div p{margin:3px 0 0;color:#978d9c;font-size:8px;line-height:1.5}
+.bible-plan-list article>a{color:#886e92;font-size:8px;font-weight:800}
+.bible-prayer-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bible-prayer-form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bible-prayer-form textarea{width:100%;padding:12px;border:1px solid #eee7f0;border-radius:11px;background:#fcfafc;color:#584a61;font-size:10px;resize:vertical}
+.bible-prayer-form .button{align-self:flex-start;font-size:9px}
+.bible-prayer-list{display:flex;flex-direction:column}
+.bible-prayer-list article{padding:12px 0;border-bottom:1px solid #f0eaf1}
+.bible-prayer-list article>div:first-child{display:flex;flex-direction:column;gap:4px}
+.bible-prayer-list article p{margin:0;color:#796d82;font-size:9px;line-height:1.6;white-space:pre-wrap}
+.bible-prayer-list article>div:last-child{display:flex;gap:7px;margin-top:8px}
+.bible-prayer-list article button{padding:6px 8px;border:1px solid #eee7f0;border-radius:8px;background:#faf8fb;color:#887791;font-size:7px}
+.bible-prayer-list article button.answered{border-color:#d7e6d5;background:#edf5eb;color:#67866c}
+.bible-saved-panel article{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #f0eaf1}
+.bible-saved-panel article>button:first-child{flex:1;padding:0;border:0;background:transparent;text-align:left}
+.bible-saved-panel article strong{color:#665270;font-size:10px}
+.bible-saved-panel article p{margin:5px 0 0;color:#897d91;font-size:9px;line-height:1.55}
+.bible-remove-bookmark{padding:7px 9px;border-radius:8px;background:#faf1f4;color:#ad7187;font-size:8px}
+@media(max-width:850px){
+  .apt-layout{grid-template-columns:1fr}
+  .apt-catalog-panel{position:static;max-height:none}
+  .bible-scripture-layout,.bible-prayer-layout{grid-template-columns:1fr}
+  .bible-notes{grid-template-columns:1fr}
+}
+@media(max-width:550px){
+  .academic-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .academic-week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .academic-add-class form{grid-template-columns:1fr 1fr}
+  .academic-add-class form button{grid-column:1/-1}
+  .academic-gpa-bottom{align-items:flex-start;flex-direction:column}
+  .apt-header{flex-direction:column}
+  .apt-header-actions{width:100%;justify-content:space-between;flex-direction:row}
+  .apt-room-scene{height:290px}
+  .bible-hero{padding:17px}
+  .bible-hero blockquote{font-size:18px}
+  .bible-plan-list article{align-items:flex-start}
+}
+
+/* Day view hour rail: the time column remains visible beside every scheduled item. */
+.calendar-day-agenda{display:flex;flex-direction:column;gap:12px}
+.calendar-agenda-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:10px;border-bottom:1px solid #f0eaf1}
+.calendar-agenda-top h3{margin:4px 0;color:#55455f;font-size:15px}
+.calendar-agenda-top .button{font-size:8px}
+.calendar-hours-rail{display:flex;flex-direction:column}
+.calendar-hour-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;min-height:48px}
+.calendar-hour-label{display:block;padding:8px 5px 0 0;border-right:1px solid #eee8f0;color:#968b9b;font-size:9px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.calendar-hour-events{min-height:48px;padding:4px 0 6px;border-bottom:1px solid #f3eff4}
+.calendar-hour-row.has-events .calendar-hour-label{color:#6d5a78;font-weight:800}
+.calendar-timeline-event{margin:0 0 5px}
+.calendar-hour-row .calendar-agenda-card{position:relative;margin:0;padding:10px 12px;border:1px solid #e8e0ed;border-left:3px solid #8d78a0;border-radius:10px;background:linear-gradient(110deg,#f8f3fa,#fff);box-shadow:0 4px 11px rgba(62,48,73,.045)}
+.calendar-agenda-card strong{display:block;color:#5c4b65;font-size:10px}
+.calendar-agenda-card small{display:block;margin-top:4px;color:#95899d;font-size:8px;line-height:1.45}
+.calendar-event-kind{display:block;margin-bottom:3px;color:#9a7ca5;font-size:7px;font-weight:800;letter-spacing:1px}
+.calendar-agenda-card img{display:block;width:70px;height:44px;margin-top:7px;object-fit:cover;border-radius:7px}
+.calendar-hour-row .calendar-agenda-task{padding:3px 0}
+.calendar-anytime-row{margin:2px 0 9px}
+.calendar-anytime-row .calendar-hour-label{padding-top:10px;color:#9c8ca2}
+.calendar-day-footer{display:flex;align-items:center;justify-content:space-between;padding-top:11px;border-top:1px solid #eee8f0;color:#978d9d;font-size:8px}
+@media(max-width:600px){
+  .calendar-hour-row{grid-template-columns:58px minmax(0,1fr);gap:8px}
+  .calendar-hour-label{font-size:8px}
+  .calendar-hour-events{min-height:42px}
+  .calendar-agenda-top{align-items:flex-start;flex-direction:column}
+}
+
+/* Book descriptions are part of the cover card's reading details. */
+.rr-current-book-info .rr-book-blurb{color:#93879b;font-size:8px;line-height:1.45}
