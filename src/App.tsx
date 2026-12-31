@@ -289,6 +289,9 @@ export default function App() {
   const [noteText, setNoteText] = useState('');
   const [newHabit, setNewHabit] = useState('');
   const [newHabitEmoji, setNewHabitEmoji] = useState('🌱');
+  const [newHabitTarget, setNewHabitTarget] = useState(7);
+  const [newHabitReminderTime, setNewHabitReminderTime] = useState('20:00');
+  const [habitNow, setHabitNow] = useState(() => Date.now());
   const [taskForm, setTaskForm] = useState({ title: '', date: todayJamaica(), time: '', category: 'Personal' as Category, priority: 'Medium' as Task['priority'], notes: '' });
   const [toast, setToast] = useState('');
   const [characterDraft, setCharacterDraft] = useState<Character>(data.character);
@@ -298,6 +301,7 @@ export default function App() {
   useEffect(() => { const onHash = () => { setPage(pageFromHash(window.location.hash.slice(1))); }; window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash); }, []);
   useEffect(() => { if (toast) { const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); } return undefined; }, [toast]);
   useEffect(() => { setCharacterDraft(data.character); }, [data.character]);
+  useEffect(() => { const timer = window.setInterval(() => setHabitNow(Date.now()), 30000); return () => window.clearInterval(timer); }, []);
 
   const today = todayJamaica();
   const completed = data.tasks.filter(t => t.done).length;
@@ -334,7 +338,7 @@ export default function App() {
   const addGoal = (title: string, area: string) => { if (data.goals.some(g => g.title === title)) return; setData(d => ({ ...d, goals: [...d.goals, { id: uid(), title, area }] })); notify('Suggested goal saved. You can edit it any time.'); };
   const exportData = () => { const blob = new Blob([JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'home-central-backup.json'; a.click(); URL.revokeObjectURL(url); notify('Your backup has been downloaded.'); };
   const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed, books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory: Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []])), lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character } }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
-  const askNotificationPermission = async () => { if (!('Notification' in window)) { notify('Browser notifications are not supported here.'); return; } const permission = await Notification.requestPermission(); if (permission === 'granted') { new Notification('Home Central', { body: 'Notifications are enabled on this device.' }); notify('Browser notification permission enabled.'); } else notify('Notification permission was not granted.'); };
+  const askNotificationPermission = async () => { if (!('Notification' in window)) { notify('Browser notifications are not supported in this browser.'); return; } const permission = await Notification.requestPermission(); if (permission === 'granted') { localStorage.setItem('life-central-habit-alerts', 'enabled'); new Notification('Life Central', { body: 'Habit reminders are enabled while the app is open.' }); notify('Habit reminders enabled on this device.'); } else { localStorage.removeItem('life-central-habit-alerts'); notify('Notification permission was not granted.'); } };
 
   const renderTask = (task: Task, compact = false) => <div className={`task-row ${task.done ? 'is-done' : ''} ${compact ? 'task-compact' : ''}`} key={task.id}>
     <button className={`task-check ${task.done ? 'checked' : ''}`} onClick={() => completeTask(task.id)} aria-label={task.done ? 'Mark incomplete' : 'Mark complete'}>{task.done ? '✓' : ''}</button>
@@ -504,18 +508,92 @@ export default function App() {
     </>;
   };
 
-  const renderHabits = () => <>
-    <section className="page-intro"><div><span className="eyebrow">SHOW UP FOR YOURSELF</span><h1>Small habits, big shifts.</h1><p>Build routines that support the life you want. Rest days are part of progress too.</p></div><Pill tone="active">{data.habits.filter(h => h.done).length} / {data.habits.length} today</Pill></section>
-    <section className="habit-hero"><div><span className="eyebrow light-eyebrow">TODAY'S ROUTINE</span><h2>Consistency, not perfection.</h2><p>Every little check-in is a reminder that you are investing in yourself.</p></div><div className="habit-ring"><strong>{data.habits.length ? Math.round(data.habits.filter(h => h.done).length / data.habits.length * 100) : 0}%</strong><span>complete</span></div></section>
-    <section className="panel"><div className="panel-heading"><div><span className="eyebrow">YOUR DAILY RHYTHM</span><h2>Habit tracker</h2></div><span className="round-soft-icon">◷</span></div>
-      <div className="habit-list">{data.habits.map(h => <div className={'habit-item ' + (h.done ? 'habit-done' : '')} key={h.id}><button className={'habit-check ' + (h.done ? 'checked' : '')} onClick={() => setData(d => ({ ...d, habitDate: today, habits: d.habits.map(x => x.id === h.id ? { ...x, done: !x.done } : x) }))} aria-label={h.done ? 'Mark habit incomplete' : 'Mark habit complete'}>{h.done ? '✓' : ''}</button><span className="habit-emoji" aria-hidden="true">{h.emoji || habitEmojiFor(h.name)}</span><div className="habit-item-copy"><strong>{h.name}</strong><small>{h.frequency}</small></div><Pill tone={h.done ? 'success' : ''}>{h.done ? 'Done today' : 'In progress'}</Pill><button className="icon-button subtle" aria-label={'Delete ' + h.name} onClick={() => setData(d => ({ ...d, habits: d.habits.filter(x => x.id !== h.id) }))}>×</button></div>)}</div>
-      <form className="habit-create-form" onSubmit={e => { e.preventDefault(); if (newHabit.trim()) { setData(d => ({ ...d, habitDate: today, habits: [...d.habits, { id: uid(), name: newHabit.trim(), frequency: 'Daily', done: false, emoji: newHabitEmoji }] })); setNewHabit(''); setNewHabitEmoji('🌱'); } }}>
-        <div className="habit-emoji-row"><span>Choose an emoji</span>{habitEmojis.map(emoji => <button type="button" key={emoji} className={newHabitEmoji === emoji ? 'selected' : ''} aria-label={'Choose ' + emoji} aria-pressed={newHabitEmoji === emoji} onClick={() => setNewHabitEmoji(emoji)}>{emoji}</button>)}</div>
-        <div className="habit-add-row"><span className="habit-selected-emoji">{newHabitEmoji}</span><input value={newHabit} onChange={e => setNewHabit(e.target.value)} placeholder="Add a habit you want to build..."/><button className="button button-plum" disabled={!newHabit.trim()}>＋ Add habit</button></div>
-      </form>
-    </section>
-    <section className="panel note-panel"><span className="eyebrow">A KIND REMINDER</span><h2>You don't have to do everything every day.</h2><p>Habits are here to support you, not measure your worth. Adjust the pace when life changes.</p></section>
-  </>;
+  const renderHabits = () => {
+    const weekDates = Array.from({ length: 7 }, (_, index) => new Date(Date.parse(today + 'T12:00:00-05:00') - (6 - index) * 86400000).toISOString().slice(0, 10));
+    const weekLabels = weekDates.map(date => new Intl.DateTimeFormat('en-JM', { weekday: 'short', timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z')));
+    const jamaicaTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Jamaica', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(habitNow));
+    const currentMinutes = Number(jamaicaTime.slice(0, 2)) * 60 + Number(jamaicaTime.slice(3, 5));
+    const statusFor = (habit: Habit) => {
+      if (habit.done) return { label: 'Completed today', tone: 'complete' };
+      if (!habit.reminderTime) return { label: 'No reminder set', tone: 'neutral' };
+      const parts = habit.reminderTime.split(':').map(Number);
+      const due = (parts[0] || 0) * 60 + (parts[1] || 0);
+      if (currentMinutes < due) return { label: 'Upcoming · ' + habit.reminderTime, tone: 'upcoming' };
+      if (currentMinutes < due + 60) return { label: 'Due now · ' + habit.reminderTime, tone: 'due' };
+      return { label: 'Missed · not checked off', tone: 'missed' };
+    };
+    const toggleHabit = (habit: Habit) => {
+      const wasDone = habit.done;
+      setData(current => {
+        const existing = current.habitHistory[habit.id] ?? [];
+        const dates = wasDone ? existing.filter(date => date !== today) : [...new Set([...existing, today])];
+        return {
+          ...current,
+          habitDate: today,
+          habits: current.habits.map(item => item.id === habit.id ? { ...item, done: !wasDone } : item),
+          habitHistory: { ...current.habitHistory, [habit.id]: dates },
+        };
+      });
+    };
+    const setHabitTarget = (id: string, value: number) => setData(current => ({
+      ...current,
+      habits: current.habits.map(habit => habit.id === id ? { ...habit, weeklyTarget: value, frequency: value === 7 ? 'Daily' : value + ' times a week' } : habit),
+    }));
+    const setHabitReminder = (id: string, value: string) => setData(current => ({
+      ...current, habits: current.habits.map(habit => habit.id === id ? { ...habit, reminderTime: value } : habit),
+    }));
+    const totalWeeklyCheckins = data.habits.reduce((sum, habit) => sum + (data.habitHistory[habit.id] ?? []).filter(date => weekDates.includes(date)).length, 0);
+    return <>
+      <section className="page-intro"><div><span className="eyebrow">SHOW UP FOR YOURSELF</span><h1>Small habits, big shifts.</h1><p>Track your consistency, review your weekly pattern and get a nudge when a routine is due.</p></div><Pill tone="active">{data.habits.filter(h => h.done).length} / {data.habits.length} today</Pill></section>
+      <div className="habit-analytics-summary">
+        <article><span className="eyebrow">TODAY'S CHECK-INS</span><strong>{data.habits.filter(h => h.done).length}<small> / {data.habits.length}</small></strong><p>Habits completed today</p></article>
+        <article><span className="eyebrow">THIS WEEK</span><strong>{totalWeeklyCheckins}</strong><p>Total habit check-ins across your routines</p></article>
+        <article><span className="eyebrow">WEEKLY TARGETS MET</span><strong>{data.habits.filter(h => (data.habitHistory[h.id] ?? []).filter(date => weekDates.includes(date)).length >= (h.weeklyTarget ?? 7)).length}<small> / {data.habits.length}</small></strong><p>Routines at or above their target</p></article>
+      </div>
+      <section className="habit-hero"><div><span className="eyebrow light-eyebrow">TODAY'S ROUTINE</span><h2>Consistency, not perfection.</h2><p>Every little check-in is a reminder that you are investing in yourself.</p></div><div className="habit-ring"><strong>{data.habits.length ? Math.round(data.habits.filter(h => h.done).length / data.habits.length * 100) : 0}%</strong><span>complete</span></div></section>
+      <section className="panel">
+        <div className="panel-heading"><div><span className="eyebrow">YOUR DAILY RHYTHM</span><h2>Habit tracker & weekly analytics</h2><p className="panel-subtitle">Each bar represents one day in the last seven days. Your target is editable.</p></div><button className="button button-soft" onClick={askNotificationPermission}>♧ Enable reminders</button></div>
+        <div className="habit-list">{data.habits.map(habit => {
+          const dates = data.habitHistory[habit.id] ?? [];
+          const count = dates.filter(date => weekDates.includes(date)).length;
+          const target = habit.weeklyTarget ?? (habit.frequency === 'Daily' ? 7 : 3);
+          const status = statusFor(habit);
+          return <article className={'habit-card ' + (habit.done ? 'habit-done' : '')} key={habit.id}>
+            <div className="habit-item">
+              <button className={'habit-check ' + (habit.done ? 'checked' : '')} onClick={() => toggleHabit(habit)} aria-label={habit.done ? 'Mark habit incomplete' : 'Mark habit complete'}>{habit.done ? '✓' : ''}</button>
+              <span className="habit-emoji" aria-hidden="true">{habit.emoji || habitEmojiFor(habit.name)}</span>
+              <div className="habit-item-copy"><strong>{habit.name}</strong><small>{habit.frequency}</small></div>
+              <Pill tone={habit.done ? 'success' : ''}>{habit.done ? 'Done today' : 'In progress'}</Pill>
+              <button className="icon-button subtle" aria-label={'Delete ' + habit.name} onClick={() => setData(d => ({ ...d, habits: d.habits.filter(x => x.id !== habit.id), habitHistory: Object.fromEntries(Object.entries(d.habitHistory).filter(([id]) => id !== habit.id)) }))}>×</button>
+            </div>
+            <div className="habit-week-analysis">
+              <div className="habit-week-heading"><span>LAST 7 DAYS</span><strong>{count} / {target} check-ins</strong><span className={'habit-reminder-status ' + status.tone}>{status.label}</span></div>
+              <div className="habit-week-bars">{weekDates.map((date, index) => {
+                const done = dates.includes(date);
+                return <div className="habit-week-day" key={date}><div className={'habit-week-bar ' + (done ? 'filled' : '')}><i style={{ height: done ? '100%' : '8%' }}/></div><small>{weekLabels[index]}</small></div>;
+              })}</div>
+            </div>
+            <div className="habit-preferences-row">
+              <label>Weekly target<select value={target} onChange={event => setHabitTarget(habit.id, Number(event.target.value))}>{[1,2,3,4,5,6,7].map(value => <option key={value} value={value}>{value} {value === 1 ? 'day' : 'days'} per week</option>)}</select></label>
+              <label>Daily reminder<input type="time" value={habit.reminderTime ?? ''} onChange={event => setHabitReminder(habit.id, event.target.value)}/></label>
+            </div>
+          </article>;
+        })}</div>
+        <form className="habit-create-form" onSubmit={event => {
+          event.preventDefault();
+          if (!newHabit.trim()) return;
+          const habitId = uid();
+          setData(current => ({ ...current, habitDate: today, habits: [...current.habits, { id: habitId, name: newHabit.trim(), frequency: newHabitTarget === 7 ? 'Daily' : newHabitTarget + ' times a week', done: false, emoji: newHabitEmoji, weeklyTarget: newHabitTarget, reminderTime: newHabitReminderTime }] }));
+          setNewHabit(''); setNewHabitEmoji('🌱'); setNewHabitTarget(7); setNewHabitReminderTime('20:00');
+        }}>
+          <div className="habit-emoji-row"><span>Choose an emoji</span>{habitEmojis.map(emoji => <button type="button" key={emoji} className={newHabitEmoji === emoji ? 'selected' : ''} aria-label={'Choose ' + emoji} aria-pressed={newHabitEmoji === emoji} onClick={() => setNewHabitEmoji(emoji)}>{emoji}</button>)}</div>
+          <div className="habit-add-row"><span className="habit-selected-emoji">{newHabitEmoji}</span><input value={newHabit} onChange={event => setNewHabit(event.target.value)} placeholder="Add a habit you want to build..."/><button className="button button-plum" disabled={!newHabit.trim()}>＋ Add habit</button></div>
+          <div className="habit-new-options"><label>Target days each week<select value={newHabitTarget} onChange={event => setNewHabitTarget(Number(event.target.value))}>{[1,2,3,4,5,6,7].map(value => <option key={value} value={value}>{value} {value === 1 ? 'day' : 'days'}</option>)}</select></label><label>Remind me at<input type="time" value={newHabitReminderTime} onChange={event => setNewHabitReminderTime(event.target.value)}/></label></div>
+        </form>
+      </section>
+      <section className="panel note-panel"><span className="eyebrow">REMINDER STATUS</span><h2>Upcoming, due and missed check-ins.</h2><p>Upcoming means the reminder time has not arrived. Due now means the time has arrived. After one hour without a check-in, the habit is marked missed for today. Enable browser reminders above to receive an alert while Life Central is open.</p></section>
+    </>;
+  };
 
   const renderSchool = () => {
     const schoolTasks = data.tasks.filter(task => task.category === 'Academic');
