@@ -354,6 +354,7 @@ export default function App() {
 
   const navigate = (id: PageId) => { setOpenLocation(false); setPage(id); window.location.hash = id; setMobileMenu(false); setShowNotifications(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const notify = (message: string) => setToast(message);
+  const enterApartment = () => { setOpenLocation(false); setApartmentOpen(true); };
   const addTask = (event?: FormEvent) => {
     event?.preventDefault();
     if (!taskForm.title.trim()) return;
@@ -493,7 +494,7 @@ export default function App() {
     {openLocation && <div className="city-location-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpenLocation(false); }}>
       <section className="city-location-modal" role="dialog" aria-modal="true" aria-labelledby="city-location-title">
         <header className="city-location-heading"><div><span className="eyebrow">{currentLocation.type} · YOUR CITY</span><h2 id="city-location-title">{currentLocation.name}</h2><p>{currentLocation.desc}</p></div><button type="button" className="city-location-close" aria-label="Close location" onClick={() => setOpenLocation(false)}>×</button></header>
-        <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' apartment-scene-entry' : '')} role={currentLocation.id === 'home' ? 'button' : 'img'} tabIndex={currentLocation.id === 'home' ? 0 : undefined} aria-label={currentLocation.id === 'home' ? 'Enter and decorate your apartment' : 'Illustrated view of ' + currentLocation.name} onClick={() => { if (currentLocation.id === 'home') setApartmentOpen(true); }} onKeyDown={event => { if (currentLocation.id === 'home' && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setApartmentOpen(true); } }}>
+        <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' apartment-scene-entry' : '')} role={currentLocation.id === 'home' ? 'button' : 'img'} tabIndex={currentLocation.id === 'home' ? 0 : undefined} aria-label={currentLocation.id === 'home' ? 'Enter and decorate your apartment' : 'Illustrated view of ' + currentLocation.name} onClick={() => { if (currentLocation.id === 'home') enterApartment(); }} onKeyDown={event => { if (currentLocation.id === 'home' && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); enterApartment(); } }}>
           <div className="scene-window"><span/></div><div className="scene-shelves"/>
           <div className="scene-feature"><span>{currentLocation.icon}</span></div>
           <div className="scene-plant scene-plant-left"/><div className="scene-plant scene-plant-right"/>
@@ -501,7 +502,7 @@ export default function App() {
           <div className="scene-light-wash"/><span className="scene-stamp">{currentLocation.type}</span>
           {currentLocation.id === 'home' && <span className="scene-enter-apartment">Enter your apartment <b>↗</b></span>}
         </div>
-        <div className="city-location-footer"><div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={() => setApartmentOpen(true)}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Continue <span>→</span></button>}</div></div>
+        <div className="city-location-footer"><div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={enterApartment}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Continue <span>→</span></button>}</div></div>
       </section>
     </div>}
     <Apartment open={apartmentOpen} onClose={() => setApartmentOpen(false)} data={data.apartment} update={change => setData(current => ({ ...current, apartment: change(current.apartment) }))} completedTasks={completed} />
