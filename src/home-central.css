@@ -2677,3 +2677,137 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 @media(max-width:850px){.pet-companion-grid{grid-template-columns:1fr}.pet-side-column{grid-template-columns:repeat(2,minmax(0,1fr))}.pet-profile-editor{grid-template-columns:1fr}}
 @media(max-width:560px){.pet-companion-heading{align-items:flex-start;flex-direction:column}.pet-side-column{grid-template-columns:1fr}.pet-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pet-editor-fields{grid-template-columns:1fr}.pet-live-stage{min-height:220px}}
 @media(prefers-reduced-motion:reduce){.welcome-paw-mark,.pet-companion-art,.pet-stage-sparkle{animation:none!important}}
+
+
+/* HOME CENTRAL — village world, live neighbour chats and pet playground */
+.city-page-intro .orbit-planet{animation:city-globe-spin 24s linear infinite!important;transform-origin:center}
+@keyframes city-globe-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.village-banner{background:linear-gradient(105deg,#e8f0df,#e9eee0 48%,#dbe9e4)!important}
+.village-banner .city-sky{background:linear-gradient(180deg,#d9ebee 0%,#ecf1dc 76%,#c9d9b9 100%)}
+.village-panorama{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.village-hill{position:absolute;display:block;border-radius:50% 50% 0 0}
+.village-hill.hill-back{left:27%;bottom:18%;width:83%;height:54%;background:linear-gradient(160deg,#aecb9c,#789d78)}
+.village-hill.hill-front{left:-10%;bottom:0;width:92%;height:42%;background:linear-gradient(160deg,#c8d9a8,#82aa78)}
+.village-cottage{position:absolute;z-index:2;bottom:19%;display:block;width:94px;height:64px;border:2px solid rgba(255,255,255,.82);border-radius:7px 7px 0 0;background:linear-gradient(90deg,#f5e5c9,#ead1a9);box-shadow:0 9px 15px rgba(59,82,54,.16)}
+.village-cottage:before{content:"";position:absolute;left:-12px;right:-12px;top:-29px;height:35px;background:linear-gradient(145deg,#b86f59,#8d5549);clip-path:polygon(50% 0,100% 85%,94% 100%,6% 100%,0 85%);filter:drop-shadow(0 3px 1px rgba(62,58,45,.15))}
+.village-cottage:after{content:"";position:absolute;bottom:0;left:40%;width:20px;height:36px;border-radius:8px 8px 0 0;background:#9f765e;box-shadow:-28px -14px 0 -5px #9cc6ca,29px -14px 0 -5px #9cc6ca}
+.cottage-one{left:47%;bottom:24%;transform:scale(1.08)}
+.cottage-two{left:72%;bottom:18%;transform:scale(.76)}
+.cottage-three{left:31%;bottom:14%;transform:scale(.62)}
+.village-palm{position:absolute;z-index:3;bottom:20%;display:block;width:9px;height:86px;border-radius:100% 0 0 100%;background:linear-gradient(90deg,#896d4d,#b99a68);transform:rotate(-7deg)}
+.village-palm:before{content:"";position:absolute;left:-39px;top:-13px;width:88px;height:39px;border-radius:100% 10% 100% 10%;background:linear-gradient(160deg,#8dbb78,#477c58);clip-path:polygon(50% 60%,0 0,43% 37%,27% 0,54% 34%,78% 0,63% 42%,100% 17%,72% 60%)}
+.palm-one{left:66%;height:103px}.palm-two{left:17%;height:70px;transform:scale(.8) rotate(9deg)}
+.village-garden-path{position:absolute;z-index:4;left:28%;bottom:-22px;width:57%;height:78px;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#d9c9a6,#c9b58f);border:5px solid rgba(255,255,255,.38);transform:rotate(-5deg)}
+.village-banner .city-banner-copy{max-width:47%;top:27px;left:clamp(20px,3vw,34px)}
+.village-banner .city-banner-copy h2{font-size:clamp(21px,2.2vw,29px);color:#465a48}
+.village-banner .city-banner-copy p{color:#667d67;max-width:370px;font-size:11px}
+.village-banner .city-time-toggle{border-color:rgba(255,255,255,.9)!important;background:rgba(255,255,255,.8)!important;color:#49664d!important}
+.village-notice-card{min-height:140px}
+.village-notice-card p{max-width:540px}
+.city-map-canvas{background-color:#dce9cc!important;background-image:radial-gradient(ellipse at 14% 18%,#c8ddb4 0 13%,transparent 13.5%),radial-gradient(ellipse at 84% 78%,#c4d9b0 0 15%,transparent 15.5%),radial-gradient(ellipse at 49% 49%,#e5edda 0 16%,transparent 16.5%),linear-gradient(135deg,#e8efda,#d7e6c9 48%,#eaf0dd)!important}
+.city-map-road,.city-map-crosswalk,.city-map-signal,.city-map-traffic,.city-map-street-lamp{display:none!important}
+.city-map-canvas:before{content:"";position:absolute;z-index:0;left:8%;top:6%;width:84%;height:88%;border:2px dashed rgba(255,255,255,.42);border-radius:36% 46% 35% 42%;pointer-events:none}
+.village-map-path{position:absolute;z-index:1;display:block;border:10px solid rgba(230,215,177,.86);border-left-color:transparent;border-right-color:transparent;border-bottom-color:transparent;border-radius:50%;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(100,117,81,.08))}
+.village-map-path-one{left:9%;top:27%;width:84%;height:42%;transform:rotate(13deg)}
+.village-map-path-two{left:23%;top:15%;width:49%;height:73%;transform:rotate(73deg)}
+.village-map-path-three{left:9%;top:51%;width:82%;height:27%;transform:rotate(-12deg)}
+.city-map-parkland{left:38%!important;top:34%!important;width:24%!important;height:31%!important;border:4px solid rgba(255,255,255,.78)!important;border-radius:42%!important;background:radial-gradient(ellipse at 48% 45%,#b5d99f,#8dbb83 74%)!important;box-shadow:0 9px 20px rgba(80,120,82,.15)!important}
+.city-map-parkland .park-fountain{background:#d9edf0;border-color:#fff}
+.city-map-tree{opacity:.88;filter:drop-shadow(0 4px 2px rgba(53,91,52,.14))}
+.city-map-spot{z-index:5!important}
+.city-map-spot>strong{background:rgba(255,255,255,.94)!important;border-color:rgba(255,255,255,.95)!important;color:#4c604c!important;font-size:10px!important}
+.city-map-building{border-radius:11px 11px 8px 8px!important;border:2px solid rgba(255,255,255,.96)!important;box-shadow:0 6px 0 rgba(111,99,107,.10),0 9px 16px rgba(63,78,59,.10)!important}
+.city-map-building:before{border-radius:5px 5px 0 0!important;background:#bd9076!important}
+.map-home{left:50%!important;top:79%!important}
+.map-park{left:50%!important;top:46%!important}
+.map-bakery{left:18%!important;top:19%!important}
+.map-cafe{left:82%!important;top:19%!important}
+.map-vet{left:18%!important;top:75%!important}
+.map-hospital{left:82%!important;top:75%!important}
+.map-spiritual{left:37%!important;top:53%!important}
+.map-shopping{left:64%!important;top:53%!important}
+.city-map-pet{left:50%!important;top:96%!important;transform:translate(-50%,-50%)!important}
+.city-map-pet .pet-art{width:50px!important;height:42px!important}
+.city-map-pet small{color:#5a7155!important}
+.location-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.location-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .village-banner .city-banner-copy{max-width:100%;width:calc(100% - 36px);top:18px;left:18px}
+ .village-banner .city-banner-copy h2{max-width:300px}
+ .village-banner .city-banner-copy p{max-width:280px}
+ .city-map-canvas{height:940px!important;min-height:940px!important}
+ .map-home{left:50%!important;top:83%!important}
+ .map-park{left:50%!important;top:48%!important}
+ .map-bakery{left:24%!important;top:18%!important}
+ .map-cafe{left:76%!important;top:18%!important}
+ .map-vet{left:24%!important;top:76%!important}
+ .map-hospital{left:76%!important;top:76%!important}
+ .map-spiritual{left:25%!important;top:48%!important}
+ .map-shopping{left:75%!important;top:48%!important}
+ .city-map-pet{left:50%!important;top:96%!important}
+ .location-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.city-page-intro .orbit-planet{animation:none!important}}
+
+/* Neighbour conversations open as a right-side chat, with two-sided message history. */
+.neighbor-chat-backdrop{position:fixed;z-index:190;inset:0;display:flex;justify-content:flex-end;background:rgba(35,31,39,.28);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:city-fade-in .16s ease both}
+.neighbor-chat-panel{display:flex;flex-direction:column;width:min(440px,100%);height:100%;padding:20px;background:rgba(255,255,255,.97);border-left:1px solid rgba(255,255,255,.9);box-shadow:-18px 0 55px rgba(39,29,47,.18);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.neighbor-chat-header{display:flex;align-items:center;gap:12px;padding:4px 0 16px;border-bottom:1px solid #eee8ef}
+.neighbor-chat-avatar{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:16px;background:#f4edf5;font-size:26px}
+.neighbor-chat-header>div{display:grid;gap:3px;flex:1;min-width:0}
+.neighbor-chat-header strong{color:#4f4158;font-size:15px}
+.neighbor-chat-header small{color:#938998;font-size:10px}
+.neighbor-chat-header>button{width:35px;height:35px;border:1px solid #eee7f0;border-radius:11px;background:#faf7fb;color:#796b80;font-size:23px;cursor:pointer}
+.neighbor-chat-messages{display:flex;flex:1;flex-direction:column;gap:13px;overflow-y:auto;padding:20px 2px}
+.neighbor-chat-message{display:flex;flex-direction:column;gap:4px;max-width:86%}
+.neighbor-chat-message>span{font-size:9px;font-weight:800;color:#9a8d9d}
+.neighbor-chat-message p{margin:0;padding:12px 14px;border-radius:16px;background:#f5f1f6;color:#584c5e;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.neighbor-chat-message.from-you{align-self:flex-end;align-items:flex-end}
+.neighbor-chat-message.from-you p{background:#80678d;color:#fff;border-bottom-right-radius:5px}
+.neighbor-chat-message.from-neighbor{align-self:flex-start}
+.neighbor-chat-message.from-neighbor p{border-bottom-left-radius:5px}
+.neighbor-chat-suggestions{display:flex;gap:7px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #f0eaf1}
+.neighbor-chat-suggestions button{padding:7px 10px;border:1px solid #e8dfeb;border-radius:999px;background:#fff;color:#786480;font-size:9px;font-weight:700;cursor:pointer}
+.neighbor-chat-compose{align-items:center;padding-top:10px;border-top:1px solid #eee8ef}
+.neighbor-chat-compose input{height:44px!important;padding:0 14px!important;border-radius:14px!important;font-size:12px!important}
+.neighbor-chat-compose .button{height:42px;font-size:11px!important;padding:9px 16px!important;border-radius:13px!important}
+@media(max-width:520px){.neighbor-chat-panel{padding:16px}.neighbor-chat-suggestions{gap:6px}.neighbor-chat-suggestions button{font-size:8px;padding:7px 8px}}
+
+/* Pet playground activities and the live pet display on the Home board. */
+.pet-playground{display:grid;gap:16px;margin-top:18px;padding:18px;border:1px solid #e9efe4;border-radius:20px;background:linear-gradient(145deg,#fbfdf7,#f0f6ea)}
+.pet-playground-scene{position:relative;display:grid;place-items:center;min-height:220px;overflow:hidden;border-radius:17px;background:linear-gradient(180deg,#dceff0 0 48%,#cfe4b8 48% 100%)}
+.pet-playground-sun{position:absolute;right:12%;top:12%;width:46px;height:46px;border-radius:50%;background:#f6d996;box-shadow:0 0 0 11px rgba(255,255,255,.18)}
+.pet-playground-hill{position:absolute;bottom:-30px;display:block;border-radius:50% 50% 0 0}
+.pet-playground-hill.hill-back{left:-15%;width:75%;height:95px;background:#a8ce96}
+.pet-playground-hill.hill-front{right:-15%;width:80%;height:115px;background:#89b57e}
+.pet-playground-figure{position:relative;z-index:2;width:min(58%,260px);margin-top:8px;filter:drop-shadow(0 8px 8px rgba(49,68,48,.13))}
+.pet-playground-figure .pet-art{width:100%;height:auto;max-width:260px;margin:auto}
+.pet-playground-figure.activity-running .pet-art{animation:pet-run-dash .52s ease-in-out infinite alternate}
+.pet-playground-figure.activity-playing .pet-art{animation:pet-play-hop .48s ease-in-out infinite}
+.pet-playground-figure.activity-bathing .pet-art{animation:pet-groom .7s ease-in-out infinite alternate}
+.pet-playground-figure.activity-eating .pet-art{animation:pet-snack .5s ease-in-out infinite}
+.pet-playground-figure.activity-sleeping .pet-art{animation:pet-rest 2.4s ease-in-out infinite}
+.pet-playground-sign{position:absolute;z-index:3;left:13px;top:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.9);border-radius:99px;background:rgba(255,255,255,.8);color:#637b5d;font-size:10px;font-weight:800}
+.pet-playground-copy h3{margin:5px 0;color:#4c5e4a;font-family:'Playfair Display',serif;font-size:22px}
+.pet-playground-copy p{margin:0;color:#71816c;font-size:12px;line-height:1.5}
+.pet-playground-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.pet-playground-actions button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:88px;padding:12px 8px;border:1px solid #e5ebdf;border-radius:14px;background:rgba(255,255,255,.9);cursor:pointer;transition:transform .18s,border-color .18s}
+.pet-playground-actions button:hover{transform:translateY(-2px);border-color:#b6cda8}
+.pet-playground-actions button>span{font-size:22px}
+.pet-playground-actions strong{color:#586b53;font-size:11px}
+.pet-playground-actions small{color:#8e9a87;font-size:9px;text-align:center}
+.dashboard-pet-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);gap:20px;align-items:center;margin:0 0 22px;padding:18px 22px;border:1px solid #eee7ef;border-radius:20px;background:linear-gradient(115deg,#fbf8fc,#f1f6ed);overflow:hidden}
+.dashboard-pet-copy h2{margin:5px 0;color:#55445d;font-family:'Playfair Display',serif;font-size:22px}
+.dashboard-pet-copy p{margin:0 0 9px;color:#85798a;font-size:11px;line-height:1.55}
+.dashboard-pet-stage{position:relative;display:grid;place-items:center;min-height:160px;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 72%,#d6e5ca,#eef4e9 62%,transparent 76%)}
+.dashboard-pet-shadow{position:absolute;bottom:18px;width:55%;height:18px;border-radius:50%;background:rgba(75,93,65,.16);filter:blur(9px)}
+.dashboard-pet-art{position:relative;z-index:1;width:min(76%,240px)}
+.dashboard-pet-art .pet-art{width:100%;height:auto;max-width:240px;margin:auto}
+.dashboard-pet-status{position:absolute;z-index:2;right:10px;top:10px;padding:7px 10px;border:1px solid rgba(255,255,255,.9);border-radius:99px;background:rgba(255,255,255,.86);color:#63765e;font-size:9px;font-weight:800}
+.pet-board-running .dashboard-pet-art{animation:pet-run-dash .44s ease-in-out infinite alternate}
+.pet-board-playing .dashboard-pet-art{animation:pet-play-hop .55s ease-in-out infinite}
+.pet-board-bathing .dashboard-pet-art{animation:pet-groom .75s ease-in-out infinite alternate}
+.pet-board-eating .dashboard-pet-art{animation:pet-snack .6s ease-in-out infinite}
+@keyframes pet-run-dash{from{transform:translateX(-7px) rotate(-3deg)}to{transform:translateX(7px) rotate(3deg)}}
+@media(max-width:720px){.dashboard-pet-board{grid-template-columns:1fr}.dashboard-pet-stage{min-height:170px}.pet-playground-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.pet-playground-figure .pet-art,.dashboard-pet-art{animation:none!important}}
