@@ -304,7 +304,13 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
       {frontHair}
       {character.glasses === 'Glasses' && <g fill="none" stroke="#34282b" strokeWidth="2.6"><rect x="121" y="162" width="33" height="27" rx="9"/><rect x="166" y="162" width="33" height="27" rx="9"/><path d="M154 173 Q160 168 166 173 M121 171 L111 168 M199 171 L209 168"/></g>}
       {character.earrings && character.earrings !== 'None' && <g fill="none" stroke="#d6ae66" strokeWidth="2.6"><circle cx="106" cy="196" r={character.earrings === 'Gold hoops' ? 8 : 3}/><circle cx="214" cy="196" r={character.earrings === 'Gold hoops' ? 8 : 3}/></g>}
-      {character.necklace && character.necklace !== 'None' && <g fill="none" stroke="#c8a45f" strokeWidth="2"><path d="M135 270 Q160 303 185 270"/><path d="M160 291 L160 302"/>{character.necklace === 'Pendant' && <path d="M155 303 L160 312 L165 303Z" fill="#d7b36b"/></g>}
+      {character.necklace && character.necklace !== 'None' ? (
+        <g fill="none" stroke="#c8a45f" strokeWidth="2">
+          <path d="M135 270 Q160 303 185 270"/>
+          <path d="M160 291 L160 302"/>
+          {character.necklace === 'Pendant' ? <path d="M155 303 L160 312 L165 303Z" fill="#d7b36b"/> : null}
+        </g>
+      ) : null}
       {character.wristwear && character.wristwear !== 'None' && <g stroke="#d1ad69" strokeWidth="4" fill="none"><path d="M73 405 Q82 411 88 405"/><path d="M232 405 Q240 411 247 405"/></g>}
       {character.handbag && character.handbag !== 'None' && <g fill="none" stroke="#59434a" strokeWidth="4"><path d="M204 300 Q242 280 262 328 L260 429 Q236 442 216 429Z"/><path d="M215 312 Q232 274 250 318"/></g>}
       {character.hairAccessory && character.hairAccessory !== 'None' && <g fill="none" stroke="#d1ad70" strokeWidth="4"><path d={character.hairAccessory === 'Headband' ? 'M112 98 Q160 44 207 98' : 'M194 92 L205 81'}/><circle cx="207" cy="79" r="5" fill="#e6c889" stroke="#a67c49"/></g>}
