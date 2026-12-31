@@ -185,7 +185,7 @@ const initialData: AppData = {
   bible: { bookmarks: [], planCompleted: [], prayers: [], reflections: [] },
   apartment: EMPTY_APARTMENT,
   character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Braids', hairColor: '#171717', outfit: 'Everyday', accessory: 'Gold hoops', mood: 'happy', bodyShape: 'Curvy' },
-  pet: { type: 'Dog', name: 'Milo', fur: '#c58a5b', mood: 'Playful', breed: 'Golden Retriever', body: 'Fluffy', coat: 'Medium', pattern: 'Solid', eyeColor: '#302735', accessory: 'None' },
+  pet: { type: 'Cat', name: 'Milo', fur: '#c58a5b', mood: 'Playful', breed: 'Domestic Shorthair', body: 'Standard', coat: 'Short', pattern: 'Solid', eyeColor: '#302735', accessory: 'None' },
   homeParish: 'Kingston',
   homeTown: 'Kingston',
   goals: [],
@@ -289,6 +289,7 @@ const CAMPUS_CLASSMATES = [
   { id: 'jayden', name: 'Jayden', role: 'Your course mate', icon: '🧑🏽‍🎓', line: 'I’m taking a quick basketball break in the campus courtyard. How is your day going?', activity: '🏀 In the courtyard · taking a basketball break', interest: 'Sports, group work and campus events' },
   { id: 'imani', name: 'Imani', role: 'Your campus friend', icon: '👩🏾‍🎓', line: 'I’m in the project room planning our next group presentation. Come and share your ideas!', activity: '💻 In the project room · planning a presentation', interest: 'Creative projects, presentations and café visits' },
 ];
+const SELECTABLE_PET_TYPES: PetType[] = ['Cat', 'Turtle', 'Fish'];
 const PET_BREEDS: Record<PetType, string[]> = {
   Dog: ['Golden Retriever', 'Poodle', 'Dachshund', 'Beagle', 'Shih Tzu', 'German Shepherd', 'Chihuahua', 'Labrador'],
   Cat: ['Persian', 'Maine Coon', 'Siamese', 'British Shorthair', 'Ragdoll', 'Tabby', 'Sphynx', 'Domestic Shorthair'],
@@ -763,7 +764,7 @@ export default function App() {
 
   const renderCity = () => <>
     <section className="page-intro city-page-intro">
-      <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to {data.homeTown || 'Kingston'} Village.</h1><p>Choose your parish on the Jamaica map, then explore a small Jamaican village in that part of the island.</p></div>
+      <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to {data.homeTown || 'Kingston'} Village.</h1><p>A little Jamaican village with familiar places, close together.</p></div>
       <div className="city-intro-side">
         <button type="button" className="city-world-orbit" onClick={() => setJamaicaMapOpen(value => !value)} aria-expanded={jamaicaMapOpen} aria-label="Open the Jamaica map and choose one of fourteen parishes" title="Choose your Jamaican parish">
           <span className="orbit-planet"><i className="planet-continent continent-one"/><i className="planet-continent continent-two"/><i className="planet-continent continent-three"/><span className="planet-latitude"/><span className="planet-longitude"/><i className="planet-shine"/></span>
@@ -784,52 +785,67 @@ export default function App() {
       }}
     />}
     <section className={'city-banner village-banner ' + (cityNight ? 'city-night' : '')}>
-      <div className="city-sky"><div className="city-night-sky" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} className={'night-star star-' + index}/>)}<span className="shooting-star shooting-one"/><span className="shooting-star shooting-two"/><span className="shooting-star shooting-three"/></div><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/>
-        <div className="village-panorama" aria-hidden="true"><span className="village-hill hill-back"/><span className="village-hill hill-front"/><span className="village-cottage cottage-one"/><span className="village-cottage cottage-two"/><span className="village-cottage cottage-three"/><span className="village-palm palm-one"/><span className="village-palm palm-two"/><span className="village-garden-path"/></div>
+      <div className="city-sky">
+        {cityNight ? <div className="city-night-sky" aria-hidden="true">
+          {Array.from({ length: 16 }, (_, index) => <i key={index} className={'night-star star-' + index}/>)}
+          <span className="shooting-star shooting-one"/><span className="shooting-star shooting-two"/>
+          <span className="village-moon"/>
+        </div> : <span className="village-day-sun" aria-hidden="true"/>}
+        <div className="village-panorama" aria-hidden="true">
+          <span className="village-hill hill-back"/><span className="village-hill hill-front"/>
+          <span className="village-cottage cottage-one"/><span className="village-cottage cottage-two"/>
+          <span className="village-palm palm-one"/><span className="village-palm palm-two"/>
+          <span className="village-garden-path"/>
+          <span className="village-playground-art"><i className="playground-slide"/><i className="playground-swing"/><i className="playground-tunnel"/></span>
+        </div>
       </div>
-      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · YOUR JAMAICAN VILLAGE</span><h2>{cityNight ? 'A quiet village evening.' : (data.homeTown || 'Kingston') + ' Village, Jamaica.'}</h2><p>{cityNight ? 'Porch lights glow as the village winds down for the evening.' : 'A little community, leafy yards, familiar neighbours and places within walking distance.'}</p><button type="button" className="city-time-toggle" aria-pressed={cityNight} onClick={() => setCityNight(value => !value)}>{cityNight ? '☀️ Switch to daytime' : '🌙 Explore at night'}</button></div>
+      <div className="city-banner-copy">
+        <span className="eyebrow">HOME CENTRAL · YOUR JAMAICAN VILLAGE</span>
+        <h2>{data.homeTown || 'Kingston'} Village, Jamaica.</h2>
+        <p>{cityNight ? 'The moon is out, the stars are shining and the village is quiet.' : 'Sunshine, green grass and a little playground for your pet.'}</p>
+        <button type="button" className="city-time-toggle" aria-pressed={cityNight} onClick={() => setCityNight(value => !value)}>{cityNight ? '☀️ Switch to daytime' : '🌙 Explore at night'}</button>
+      </div>
     </section>
-    <section className="city-life-tools">
-      <div className="city-wellbeing-card panel"><div><span className="eyebrow">A QUICK CHECK-IN</span><h2>How are you feeling today?</h2><p>Choose the closest match. Your check-in is saved to this device.</p></div><div className="wellbeing-feelings">{['Great','Okay','Tired','Unwell','Sick'].map(feeling => <button type="button" key={feeling} className={data.wellbeing.feeling === feeling && data.wellbeing.date === today ? 'active' : ''} onClick={() => { setData(current => ({ ...current, wellbeing: { ...current.wellbeing, date: today, feeling } })); if (feeling === 'Sick' || feeling === 'Unwell') { setSelectedLocation('hospital'); setOpenLocation(true); setCityTransitMessage('You checked in as ' + feeling.toLowerCase() + '. The community hospital is ready for your visit.'); } }}><span>{({Great:'😊',Okay:'🙂',Tired:'😴',Unwell:'🤒',Sick:'🤧'} as Record<string,string>)[feeling]}</span><small>{feeling}</small></button>)}</div><label className="city-health-note">Anything you want to note?<input value={data.wellbeing.note} onChange={event => setData(current => ({ ...current, wellbeing: { ...current.wellbeing, date: today, note: event.target.value } }))} placeholder="A little note about how you feel..."/></label></div>
-      <div className="city-transit-card panel village-notice-card"><div><span className="eyebrow">VILLAGE NOTICEBOARD</span><h2>Everything is close by.</h2><p>Visit the green, stop at the corner shop or pop into the pet-care clinic. The village is made for walking and bumping into familiar faces.</p></div><div className="city-transit-actions"><button type="button" className="button button-plum" onClick={() => { setSelectedLocation('home'); setOpenLocation(true); }}>🐾 Pet playground</button><button type="button" className="button button-soft" onClick={() => openCityPerson('zara')}>Meet a neighbour</button></div></div>
-    </section>
-    <section className="city-map-section panel">
-      <div className="city-map-heading"><div><span className="eyebrow">THE NEIGHBOURHOOD MAP</span><h2>Explore {data.homeTown || 'Kingston'} Village</h2><p>A small community map with familiar places, garden paths and green spaces.</p></div><span className="city-map-key"><i/> Open location</span></div>
-      <div className={'city-map-canvas ' + (cityNight ? 'city-map-night' : '')}>
-        <div className="village-map-path village-map-path-one"/><div className="village-map-path village-map-path-two"/><div className="village-map-path village-map-path-three"/>
-        <div className="city-map-parkland"><span className="park-tree tree-a"/><span className="park-tree tree-b"/><span className="park-tree tree-c"/><span className="park-tree tree-d"/><span className="park-fountain">⛲</span></div><div className="city-map-water"/>
-        
-        <div className="city-map-tree map-tree-one"/><div className="city-map-tree map-tree-two"/><div className="city-map-tree map-tree-three"/><div className="city-map-tree map-tree-four"/><div className="city-map-tree map-tree-five"/>
-        <div className="city-map-street-lamp map-lamp-a"><i/></div><div className="city-map-street-lamp map-lamp-b"><i/></div><div className="city-map-street-lamp map-lamp-c"><i/></div><div className="city-map-street-lamp map-lamp-d"><i/></div><div className="city-map-street-lamp map-lamp-e"><i/></div>
-        {locations.map(loc => <button type="button" key={loc.id} className={'city-map-spot map-' + loc.id} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }} aria-label={'Visit ' + loc.name}>
-          <span className="city-map-building"><CityLandmark id={loc.id}/></span><strong>{loc.name}</strong><small>Explore ↗</small>
+
+    <section className="village-mini-section panel">
+      <div className="village-mini-heading"><div><span className="eyebrow">YOUR NEIGHBOURHOOD</span><h2>Village</h2><p>Tap a red location stamp to open that place. Your pet’s home is in the middle.</p></div><span className="village-mini-size-note">A little place to explore</span></div>
+      <div className={'village-mini-map ' + (cityNight ? 'village-mini-map-night' : '')}>
+        <span className="village-mini-path path-a"/><span className="village-mini-path path-b"/><span className="village-mini-path path-c"/>
+        <span className="village-mini-tree tree-one"/><span className="village-mini-tree tree-two"/><span className="village-mini-tree tree-three"/>
+        <button type="button" className="village-mini-home" onClick={() => { setSelectedLocation('home'); setOpenLocation(true); setCityResident(null); }} aria-label="Open Pet Playground, your pet's home">
+          <span className="village-mini-home-art"><CityLandmark id="home"/></span><strong>Pet Playground</strong><small>Your pet’s home</small>
+        </button>
+        {locations.filter(loc => loc.id !== 'home').map(loc => <button type="button" key={loc.id} className={'village-mini-pin pin-' + loc.id} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }} aria-label={'Open ' + loc.name}>
+          <span className="village-pin-marker"><i>{loc.icon}</i></span><small>{loc.name}</small>
         </button>)}
       </div>
-      <div className="city-neighbours">
-        <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE VILLAGE</span><h3>Meet your neighbours</h3></div><span>Choose a neighbour to start a conversation.</span></div>
-        <div className="city-resident-list">{CITY_RESIDENTS.map(resident => <button type="button" key={resident.id} className={cityResident === resident.id ? 'active' : ''} onClick={() => openCityPerson(resident.id)}><PeoplePortrait personId={resident.id} compact/><strong>{resident.name}</strong><small>{resident.role}</small></button>)}</div>
-        {selectedCityPerson && <div className="neighbor-chat-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCityResident(null); }}>
-          <aside className="neighbor-chat-panel" role="dialog" aria-modal="true" aria-label={'Chat with ' + selectedCityPerson.name}>
-            <header className="neighbor-chat-header"><PeoplePortrait personId={selectedCityPerson.id} compact/><div><strong>{selectedCityPerson.name}</strong><small>{selectedCityPerson.role} · in your village</small></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close chat">×</button></header>
-            <div className="neighbor-chat-messages" aria-live="polite">{cityConversationMessages.map((message, index) => <div key={index} className={'neighbor-chat-message ' + (message.sender === 'you' ? 'from-you' : 'from-neighbor')}><span>{message.sender === 'you' ? 'You' : selectedCityPerson.name}</span><p>{message.text}</p></div>)}</div>
-            <div className="neighbor-chat-suggestions"><button type="button" onClick={() => answerCityPerson('How are you feeling today?')}>How are you?</button><button type="button" onClick={() => answerCityPerson('Tell me about the village.')}>Tell me about the village</button><button type="button" onClick={() => planCityMeetup('cafe')}>Meet for tea ☕</button><button type="button" onClick={() => planCityMeetup('park')}>Walk together 🌳</button><button type="button" onClick={visitCityPerson}>Visit workplace ↗</button></div>
-            <form className="city-chat-form neighbor-chat-compose" onSubmit={event => { event.preventDefault(); if (!cityChatInput.trim()) return; answerCityPerson(cityChatInput); setCityChatInput(''); }}>
-              <input aria-label={'Message ' + selectedCityPerson.name} value={cityChatInput} onChange={event => setCityChatInput(event.target.value)} placeholder={'Message ' + selectedCityPerson.name + '…'}/>
-              <button type="submit" className="button button-plum" disabled={!cityChatInput.trim()}>Send</button>
-            </form>
-          </aside>
-        </div>}
+      <div className="village-location-shortcuts">
+        {locations.map(loc => <button type="button" key={loc.id} className={selectedLocation === loc.id ? 'active' : ''} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }}>
+          <span>{loc.icon}</span><strong>{loc.name}</strong><i>↗</i>
+        </button>)}
       </div>
     </section>
-    <div className="city-section-heading"><div><span className="eyebrow">AROUND THE VILLAGE</span><h2>Choose a place to visit</h2></div><span>Small places, close to home ↗</span></div>
-    <div className="location-grid">{locations.map(loc => <button type="button" key={loc.id} className={'location-card ' + (selectedLocation === loc.id ? 'selected' : '')} aria-label={'Open ' + loc.name} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }}><div className={'location-illustration ' + loc.color}><CityLandmark id={loc.id}/></div><div className="location-card-copy"><span className="eyebrow">{loc.type}</span><h3>{loc.name}</h3><p>{loc.desc}</p><span className="location-enter">Open this place <b>↗</b></span></div></button>)}</div>
-    <section className="location-detail panel"><div className={'location-detail-icon ' + currentLocation.color}>{currentLocation.icon}</div><div className="location-detail-copy"><span className="eyebrow">READY WHEN YOU ARE · {currentLocation.type}</span><h2>{currentLocation.name}</h2><p>{currentLocation.activity}</p></div><button className="button button-plum" onClick={() => setOpenLocation(true)}>Open location <span>↗</span></button></section>
-    {openLocation && <div className="city-location-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpenLocation(false); }}>
+
+    <section className="city-neighbours village-neighbours panel">
+      <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE VILLAGE</span><h3>Meet your neighbours</h3></div><span>Choose a neighbour to start a conversation.</span></div>
+      <div className="city-resident-list">{CITY_RESIDENTS.map(resident => <button type="button" key={resident.id} className={cityResident === resident.id ? 'active' : ''} onClick={() => openCityPerson(resident.id)}><PeoplePortrait personId={resident.id} compact/><strong>{resident.name}</strong><small>{resident.role}</small></button>)}</div>
+      {selectedCityPerson && <div className="neighbor-chat-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCityResident(null); }}>
+        <aside className="neighbor-chat-panel" role="dialog" aria-modal="true" aria-label={'Chat with ' + selectedCityPerson.name}>
+          <header className="neighbor-chat-header"><PeoplePortrait personId={selectedCityPerson.id} compact/><div><strong>{selectedCityPerson.name}</strong><small>{selectedCityPerson.role} · in your village</small></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close chat">×</button></header>
+          <div className="neighbor-chat-messages" aria-live="polite">{cityConversationMessages.map((message, index) => <div key={index} className={'neighbor-chat-message ' + (message.sender === 'you' ? 'from-you' : 'from-neighbor')}><span>{message.sender === 'you' ? 'You' : selectedCityPerson.name}</span><p>{message.text}</p></div>)}</div>
+          <div className="neighbor-chat-suggestions"><button type="button" onClick={() => answerCityPerson('How are you feeling today?')}>How are you?</button><button type="button" onClick={() => answerCityPerson('Tell me about the village.')}>Tell me about the village</button><button type="button" onClick={() => planCityMeetup('cafe')}>Meet for tea ☕</button><button type="button" onClick={() => planCityMeetup('park')}>Walk together 🌳</button><button type="button" onClick={visitCityPerson}>Visit workplace ↗</button></div>
+          <form className="city-chat-form neighbor-chat-compose" onSubmit={event => { event.preventDefault(); if (!cityChatInput.trim()) return; answerCityPerson(cityChatInput); setCityChatInput(''); }}>
+            <input aria-label={'Message ' + selectedCityPerson.name} value={cityChatInput} onChange={event => setCityChatInput(event.target.value)} placeholder={'Message ' + selectedCityPerson.name + '…'}/>
+            <button type="submit" className="button button-plum" disabled={!cityChatInput.trim()}>Send</button>
+          </form>
+        </aside>
+      </div>}
+    </section>
+
+    {openLocation && <div className="city-location-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setOpenLocation(false); }}>
       <section className="city-location-modal" role="dialog" aria-modal="true" aria-labelledby="city-location-title">
         <header className="city-location-heading"><div><span className="eyebrow">{currentLocation.type} · your village</span><h2 id="city-location-title">{currentLocation.name}</h2><p>{currentLocation.desc}</p></div><button type="button" className="city-location-close" aria-label="Close location" onClick={() => setOpenLocation(false)}>×</button></header>
-        {currentLocation.id !== 'home' && <div className={'city-scene-illustration scene-' + currentLocation.id} aria-label={currentLocation.name}>
-          <CityLandmark id={currentLocation.id}/><span className="scene-stamp">{currentLocation.type}</span><span className="scene-enter-apartment">Visit {currentLocation.name} <b>↗</b></span>
-        </div>}
+        {currentLocation.id !== 'home' && <div className={'city-scene-illustration scene-' + currentLocation.id} aria-label={currentLocation.name}><CityLandmark id={currentLocation.id}/><span className="scene-stamp">{currentLocation.type}</span><span className="scene-enter-apartment">Visit {currentLocation.name} <b>↗</b></span></div>}
         {(cityMeetup && cityMeetup.locationId === currentLocation.id && currentLocation.id === 'cafe') || (campusMeetup && campusMeetup.locationId === currentLocation.id && currentLocation.id === 'cafe') ? <div className="shared-tea-moment"><span className="tea-cup-emoji" aria-hidden="true">☕</span><div><strong>{cityMeetup ? CITY_RESIDENTS.find(person => person.id === cityMeetup.personId)?.name : CAMPUS_CLASSMATES.find(person => person.id === campusMeetup?.friendId)?.name} is here with you.</strong><p>You have found a table together. Sip your tea, catch up and enjoy the break. ☕</p></div><span className="tea-toast">Cheers!</span></div> : null}
         {currentLocation.id === 'home' ? <PetPlayground pet={data.pet} onPetChange={pet => setData(current => ({ ...current, pet }))} onActivityChange={setPetActivity} activity={petActivity}/> : <div className="city-location-footer">{campusMeetup && campusMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CAMPUS_CLASSMATES.find(item => item.id === campusMeetup.friendId)?.name} is meeting you here.</strong><p>You have made plans to spend a little time together. Choose your next activity when you arrive.</p></div>}{cityMeetup && cityMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CITY_RESIDENTS.find(item => item.id === cityMeetup.personId)?.name} is meeting you here.</strong><p>You made plans together. Your friend is now at this destination.</p></div>}{cityTransitMessage && <div className="campus-meetup-note"><strong>{cityTransitMessage}</strong><p>Choose an activity when you arrive.</p></div>}<div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to village</button><button type="button" className="button button-plum" onClick={continueToLocation}>Continue <span>↗</span></button></div></div>}
       </section>
@@ -843,7 +859,7 @@ export default function App() {
       </div>
       <div className="pet-studio-controls">
         <label className="field-label">Pet name<input value={data.pet.name} maxLength={20} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, name: event.target.value } }))}/></label>
-        <div className="field-row"><label className="field-label">Pet type<select value={data.pet.type} onChange={event => setData(current => { const type = event.target.value as PetType; return { ...current, pet: { ...current.pet, type, breed: PET_BREEDS[type][0] } }; })}>{Object.keys(PET_BREEDS).map(type => <option key={type}>{type}</option>)}</select></label><label className="field-label">Breed / variety<select value={data.pet.breed || PET_BREEDS[data.pet.type][0]} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, breed: event.target.value } }))}>{PET_BREEDS[data.pet.type].map(breed => <option key={breed}>{breed}</option>)}</select></label></div>
+        <div className="field-row"><label className="field-label">Pet type<select value={data.pet.type} onChange={event => setData(current => { const type = event.target.value as PetType; return { ...current, pet: { ...current.pet, type, breed: PET_BREEDS[type][0] } }; })}>{(!SELECTABLE_PET_TYPES.includes(data.pet.type) ? [data.pet.type, ...SELECTABLE_PET_TYPES] : SELECTABLE_PET_TYPES).map(type => <option key={type}>{type}</option>)}</select></label><label className="field-label">Breed / variety<select value={data.pet.breed || PET_BREEDS[data.pet.type][0]} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, breed: event.target.value } }))}>{PET_BREEDS[data.pet.type].map(breed => <option key={breed}>{breed}</option>)}</select></label></div>
         <div className="field-row"><label className="field-label">Body shape<select value={data.pet.body || 'Standard'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, body: event.target.value as PetProfile['body'] } }))}><option>Slim</option><option>Standard</option><option>Round</option><option>Fluffy</option></select></label><label className="field-label">Coat length<select value={data.pet.coat || 'Short'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, coat: event.target.value as PetProfile['coat'] } }))}><option>Short</option><option>Medium</option><option>Long</option></select></label></div>
         <div className="field-row"><label className="field-label">Coat pattern<select value={data.pet.pattern || 'Solid'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, pattern: event.target.value as PetProfile['pattern'] } }))}><option>Solid</option><option>Spots</option><option>Patches</option><option>Stripes</option></select></label><label className="field-label">Eye colour<select value={data.pet.eyeColor || '#302735'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, eyeColor: event.target.value } }))}><option value="#302735">Brown</option><option value="#4f8c9d">Blue</option><option value="#66885d">Green</option><option value="#171717">Black</option></select></label></div>
         <div className="field-row"><label className="field-label">Personality<select value={data.pet.mood} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, mood: event.target.value as PetProfile['mood'] } }))}><option>Playful</option><option>Curious</option><option>Sleepy</option></select></label><label className="field-label">Pet accessory<select value={data.pet.accessory || 'None'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, accessory: event.target.value } }))}>{PET_ACCESSORIES.map(item => <option key={item.value} value={item.value} disabled={completed < item.unlockAt}>{item.value}{completed < item.unlockAt ? ` · unlock at ${item.unlockAt} quests` : ''}</option>)}</select></label></div>
