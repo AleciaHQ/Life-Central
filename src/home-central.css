@@ -2615,3 +2615,14 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
  .city-map-spot>small{font-size:7px!important}
  .city-resident-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* Character studio: subtle, natural blinking; no greeting bubble or tap-to-wave behaviour */
+.hc-premium-character-button{cursor:default!important;display:block!important}
+.hc-premium-character-button:focus{outline:none!important}
+.hc-rig-eyes{transform-box:fill-box;transform-origin:center;animation:hc-natural-blink 5.2s infinite}
+@keyframes hc-natural-blink{
+  0%,41%,44%,78%,81%,100%{transform:scaleY(1)}
+  42.5%,79.5%{transform:scaleY(.07)}
+}
+@media(prefers-reduced-motion:reduce){.hc-rig-eyes{animation:none}}
