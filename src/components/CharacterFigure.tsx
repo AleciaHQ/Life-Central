@@ -91,7 +91,7 @@ export function CharacterFigure({ character, large = false, expressionOverride }
   const isLongSkirt = bottomStyle === 'Long skirt';
   const openToe = shoeStyle === 'Slippers' || shoeStyle === 'Open-toe slides' || shoeStyle === 'Sandals' || shoeStyle === 'Barefoot';
   const earrings = character.earrings || (character.accessory === 'Gold hoops' ? 'Gold hoops' : character.accessory === 'Silver studs' ? 'Studs' : 'None');
-  const necklace = character.necklace || (character.accessory === 'Necklace' ? 'Pendant' : 'None');
+  const necklace = character.necklace || (character.accessory === 'Necklace' ? 'Pendant' : 'Fine chain');
   const wristwear = character.wristwear || (character.accessory === 'Watch' ? 'Watch' : 'None');
   const glasses = character.glasses || (character.accessory === 'Glasses' ? 'Glasses' : 'None');
   const hairAccessory = character.hairAccessory || 'None';
