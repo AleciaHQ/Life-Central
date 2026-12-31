@@ -5,51 +5,46 @@ import { Academics } from './pages/Academics';
 import { Calendar } from './pages/Calendar';
 import { Reminders } from './pages/Reminders';
 import { Settings } from './pages/Settings';
-import * as P from './pages/Personal';
-import { Celebration } from './components/Avatar';
 import { Books } from './pages/Books';
-import { Wheel } from './components/Wheel';
 import { DayPage } from './pages/DayPage';
 import { Achieve } from './pages/Achieve';
+import * as P from './pages/Personal';
+import { Wheel } from './components/Wheel';
+import { Celebration } from './components/Avatar';
+import { Side } from './components/Dash';
 import { NAV } from './lib/nav';
 
 const route = () => window.location.hash.slice(1) || 'today';
 const PAGES: Record<string, () => JSX.Element> = {
   today: () => <Analytics />, calendar: () => <Calendar />, academics: () => <Academics />, habits: () => <P.Habits />,
-  page: () => <DayPage />, books: () => <Books />, health: () => <P.Health />, home: () => <P.Home />, braindump: () => <><h1>Brain Dump</h1><BrainDump {...{}} /></>,
-  reminders: () => <Reminders />, reset: () => <P.Reset />, achievements: () => <><Achieve /><P.Achievements /></>, settings: () => <Settings />,
+  page: () => <DayPage />, books: () => <Books />, health: () => <P.Health />, home: () => <P.Home />,
+  braindump: () => <><h1>Brain Dump</h1><BrainDump {...{}} /></>, reminders: () => <Reminders />, reset: () => <P.Reset />,
+  achievements: () => <><Achieve /><P.Achievements /></>, settings: () => <Settings />,
 };
+const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
 export default function App() {
   const [page, setPage] = useState(route);
-  const [open, setOpen] = useState(() => window.innerWidth > 760);
-
   useEffect(() => {
-    const onChange = () => { setPage(route()); if (window.innerWidth <= 760) setOpen(false); window.scrollTo(0, 0); };
+    const onChange = () => { setPage(route()); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
   const id = PAGES[page] ? page : 'today';
-
+  // Keeps the open tab in view on narrow screens.
+  useEffect(() => { document.querySelector('.topnav [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [id]);
+  const railed = id !== 'calendar' && id !== 'reminders';
+  const link = (n: (typeof NAV)[number]) => <a key={n.id} href={`#${n.id}`} aria-label={n.label} aria-current={n.id === id ? 'page' : undefined}><Icon d={n.icon} /><span>{n.label}</span></a>;
   return (
-    <div className={open ? 'app open' : 'app'}>
-      <aside>
-        <button className="toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">☰</button>
-        <a className="brand" href="#today"><b>LC</b><span>Life Central</span></a>
-        <nav>{NAV.map((n) => (
-          <a key={n.id} href={`#${n.id}`} title={n.label} className={n.low ? 'low' : ''} aria-current={n.id === id ? 'page' : undefined}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg><span>{n.label}</span>
-          </a>))}</nav>
-      </aside>
-      <Celebration />
-      {open && <div className="scrim" onClick={() => setOpen(false)} />}
-      <nav className="tabs" aria-label="Main">
-        {NAV.filter((n) => ['today', 'calendar', 'braindump', 'habits'].includes(n.id)).map((n) => (
-          <a key={n.id} href={`#${n.id}`} aria-current={n.id === id ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>{n.id === 'braindump' ? 'Notes' : n.label}</a>))}
-        <button onClick={() => setOpen(true)} aria-expanded={open}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>More</button>
-      </nav>
+    <>
+      <header className="topnav"><nav aria-label="Sections">{NAV.map(link)}</nav></header>
+      <div className={railed ? 'shell' : 'shell norail'}>
+        <aside className="menu"><a className="brand" href="#today"><b>LC</b><span>Life Central</span></a><nav>{NAV.map(link)}</nav></aside>
+        <main className={id === 'today' ? 'pane' : 'pane cards'} key={id}>{PAGES[id]()}</main>
+        {railed && <div className="rail"><Side /></div>}
+      </div>
       <Wheel page={id} />
-      <main key={id}>{PAGES[id]()}</main>
-    </div>
+      <Celebration />
+    </>
   );
 }

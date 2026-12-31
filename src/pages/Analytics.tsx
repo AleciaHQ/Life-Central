@@ -1,10 +1,11 @@
+import { Mood, HabitCards } from '../components/Dash';
+import { DayStrip, Wellbeing, Shelf, WeekYou, nudge } from '../components/Today';
+import { HomeCard, ThisWeek, TopTasks, Currently } from '../components/HomeCards';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useRows } from '../lib/useRows';
-import { QuickAdd, DayStrip, Wellbeing, Shelf, WeekYou, nudge } from '../components/Today';
 import { HomeTop } from '../components/HomeTop';
 import { Report } from '../components/Report';
-import { Mood, HabitCards, Due, Side } from '../components/Dash';
 import { todayISO, weekdayOf, greeting, today } from '../lib/date';
 
 // King James Version only. Explanations are kept separate from scripture.
@@ -36,38 +37,32 @@ export function Analytics() {
   const [ref, text, context, meaning, step] = VERSES[(Math.floor(Date.parse(now) / 864e5) + weekdayOf(now) * 0) % VERSES.length];
   return (
     <>
-      <div className="dash"><div>
-      <div className="greet">
-        <span className="pill">📅 {today()}</span>
-        <h1>{greeting()}{name && <>, <em>{name}</em></>}</h1>
-        <p className="nudgeline">✦ {nudge()} {!name && <a href="#settings">Add your name</a>}</p>
-        <a className="pill" href="#settings">🎨 Change theme</a>
-        <a className="datecard" href="#calendar">
-          <span>{new Date(now).toLocaleDateString('en-JM', { weekday: 'short', timeZone: 'UTC' })}</span>
-          <strong>{new Date(now).toLocaleDateString('en-JM', { day: 'numeric', month: 'long', timeZone: 'UTC' })}</strong>
-          <em>Open calendar <i>›</i></em>
-        </a>
-        <QuickAdd />
+      <div className="home-hero">
+        <div>
+          <span className="pill">📅 {today()}</span>
+          <h1 className="hi">{greeting()}{name ? <>, <em>{name}</em></> : <>, <em>welcome home</em></>}</h1>
+          <p className="muted">✦ {nudge()} {!name && <a href="#settings">Add your name</a>}</p>
+        </div>
+        <HomeCard />
       </div>
       <HomeTop verse={text} reference={ref} />
-      <DayStrip />
-      <Wellbeing />
-      <div className="duo"><Mood /><HabitCards /></div>
-      <div className="duo">
-      <Due />
-      </div>
-      {late > 0 && <section><p>{`${late} overdue ${late === 1 ? 'task is' : 'tasks are'} waiting. Start with just one.`}</p></section>}
-      <div className="duo"><Shelf /><WeekYou /></div>
-      <section>
+      <div className="bento">
+        <ThisWeek />
+        <TopTasks />
+        <div className="s3"><Mood /></div>
+        <div className="s3"><HabitCards /></div>
+        <div className="s6"><DayStrip /><Wellbeing /></div>
+        <div className="s3"><Shelf /></div>
+        <Currently />
+        <section className="s3">
         <h2>Your activity</h2>
         <div className="row">{Object.keys(RANGES).map((r) => <button key={r} aria-pressed={r === range} onClick={() => setRange(r as keyof typeof RANGES)}>{r}</button>)}</div>
         {total ? <div className="pie" role="img" aria-label="Share of items added by section" style={{ background: `conic-gradient(${pie})` }}>{counts.map((c, i) => { if (!c) return null; const mid = (counts.slice(0, i).reduce((a, b) => a + b, 0) + c / 2) / total * 2 * Math.PI; return <span key={i} style={{ left: `${50 + 32 * Math.sin(mid)}%`, top: `${50 - 32 * Math.cos(mid)}%` }}>{Math.round(c / total * 100)}%</span>; })}</div> : <p className="muted">Nothing added in this period yet.</p>}
         <ul>{AREAS.map(([t, label, color], i) => <li key={t}><span><i className="dot" style={{ background: color }} />{label}</span><b>{counts[i]} ({total ? Math.round(counts[i] / total * 100) : 0}%)</b></li>)}</ul>
         <p className="muted">Counts entries you added. Weekly is the last 7 days, monthly the last 30.</p>
       </section>
-      <Report />
-      </div>
-      <Side />
+        <div className="s3"><WeekYou /></div>
+        <div className="s6"><Report /></div>
       </div>
     </>
   );
