@@ -46,8 +46,9 @@ export function CharacterStudio({ character, onChange, onSave }: Props) {
     const line = lines[greetingIndex % lines.length];
     setGreetingIndex(value => value + 1);
     setDialogue(line);
-    setExpression(voiceEnabled ? 'speaking' : 'happy');
-    if (voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    const canSpeak = voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window;
+    setExpression(canSpeak ? 'speaking' : 'happy');
+    if (canSpeak) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(line);
       utterance.rate = 1.02;
