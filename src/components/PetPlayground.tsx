@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PetActivityScene, type PetActivity } from './PetActivityScene';
+export type { PetActivity } from './PetActivityScene';
 import { getPetCare, type PetKind } from './petCare';
 
 type PetProfile = {
