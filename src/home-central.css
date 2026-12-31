@@ -2811,3 +2811,140 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 @keyframes pet-run-dash{from{transform:translateX(-7px) rotate(-3deg)}to{transform:translateX(7px) rotate(3deg)}}
 @media(max-width:720px){.dashboard-pet-board{grid-template-columns:1fr}.dashboard-pet-stage{min-height:170px}.pet-playground-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.pet-playground-figure .pet-art,.dashboard-pet-art{animation:none!important}}
+
+
+/* FINAL DETAIL PASS — grounded pet scenes, legible parish labels and a tidy phone village. */
+.orbit-ring,.orbit-spark{display:none!important}
+.city-world-orbit .orbit-ring,.city-world-orbit .orbit-spark{display:none!important}
+.city-world-orbit .orbit-planet{animation:city-globe-turn 22s linear infinite!important;transform-style:preserve-3d;backface-visibility:hidden}
+.city-page-intro .city-world-orbit{overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.city-world-orbit .orbit-planet{width:116px!important;height:116px!important}
+@keyframes city-globe-turn{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+
+/* Individual scene props: the object changes when the pet changes activity. */
+.pet-scene{position:relative;isolation:isolate;width:100%;height:100%;min-height:205px;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#dceef0 0 53%,#c9e1b7 53% 100%)}
+.pet-scene-backdrop{position:absolute;z-index:0;inset:0;overflow:hidden;background:linear-gradient(180deg,#dceff2 0%,#eef3de 64%,#b8d29e 100%)}
+.pet-scene-backdrop:before{content:"";position:absolute;left:6%;right:6%;bottom:18%;height:27%;border-radius:50%;background:radial-gradient(ellipse,#d9e8c1,#b4d197 68%,transparent 73%)}
+.pet-scene-ground{position:absolute;left:-8%;right:-8%;bottom:-30%;height:62%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#a6c989,#719e68)}
+.pet-scene-sun{position:absolute;top:12%;right:12%;width:38px;height:38px;border-radius:50%;background:#f4d98e;box-shadow:0 0 0 9px rgba(255,255,255,.18)}
+.pet-scene-leaf{position:absolute;z-index:1;bottom:28%;width:26px;height:16px;border-radius:100% 0 100% 0;background:#619d62;opacity:.68}
+.pet-scene-leaf.leaf-one{left:7%;transform:rotate(-22deg)}.pet-scene-leaf.leaf-two{right:8%;transform:rotate(35deg)}
+.pet-scene-animal{position:absolute;z-index:4;left:20%;bottom:7%;width:64%;max-width:320px;transform-origin:center bottom;filter:drop-shadow(0 8px 7px rgba(48,65,42,.18))}
+.pet-scene-animal .pet-art{width:100%;height:auto;max-width:none;margin:0}
+.pet-scene-prop{position:absolute;z-index:5;display:grid;place-items:center;pointer-events:none}
+.pet-scene-ball{right:11%;bottom:20%;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 28% 23%,#fff7bd 0 8%,#f3b04c 27%,#e17c45 72%,#9c543e 100%);box-shadow:inset -5px -5px 6px rgba(105,52,35,.22),0 6px 7px rgba(54,69,43,.18)}
+.pet-scene-ball:before{content:"";position:absolute;inset:7px;border:2px solid rgba(255,255,255,.62);border-radius:50%;transform:rotate(35deg)}
+.pet-scene-ball span{width:70%;height:2px;background:rgba(255,255,255,.52);transform:rotate(-38deg)}
+.pet-scene-playing .pet-scene-toy{right:10%;bottom:20%;font-size:34px;filter:drop-shadow(0 4px 4px rgba(55,47,37,.18));animation:pet-toy-wiggle .42s ease-in-out infinite alternate}
+.pet-scene-bowl{left:8%;bottom:11%;width:62px;height:34px;border-radius:0 0 22px 22px;background:linear-gradient(180deg,#d4e5ee,#88aeba);border:3px solid #fff;box-shadow:0 6px 8px rgba(47,70,70,.16);overflow:visible}
+.pet-scene-bowl:before{content:"";position:absolute;top:-5px;left:-5px;right:-5px;height:11px;border:3px solid #fff;border-radius:50%;background:#9c7650}
+.pet-scene-bowl .bowl-food{position:absolute;top:-2px;left:0;right:0;text-align:center;color:#59402d;font-size:10px;letter-spacing:1px}
+.pet-scene-bowl>i{position:absolute;right:-7px;bottom:-7px;width:12px;height:8px;border-radius:50%;background:#7f9d74}
+.pet-scene-treat{right:7%;bottom:17%;display:flex;gap:3px;flex-direction:column;transform:rotate(-12deg);filter:drop-shadow(0 5px 4px rgba(54,44,34,.14))}
+.pet-scene-treat>span{font-size:38px}.pet-scene-treat small{padding:3px 6px;border-radius:99px;background:#fff8e9;color:#87643e;font-size:8px;font-weight:800}
+.pet-scene-bath{position:absolute;z-index:3;left:13%;right:13%;bottom:2%;height:46%;border:5px solid rgba(255,255,255,.94);border-radius:9px 9px 32px 32px;background:linear-gradient(180deg,#e9f6f7 0 30%,#83c4d2 31% 100%);box-shadow:0 8px 12px rgba(58,89,91,.17);overflow:visible}
+.pet-scene-bath:before{content:"";position:absolute;left:-10px;right:-10px;top:-8px;height:14px;border-radius:50%;background:#fff;border:2px solid #b9dadd}
+.bath-water{position:absolute;left:0;right:0;top:9px;height:23px;border-radius:0 0 50% 50%;background:repeating-radial-gradient(ellipse at 50% 0,#d9f5f3 0 7px,#7bbdca 9px 12px)}
+.bath-tap{position:absolute;right:9%;top:-37px;width:28px;height:28px;border:5px solid #9aaeb0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.bath-tap:after{content:"";position:absolute;right:-5px;top:20px;width:6px;height:17px;border-radius:5px;background:#65b4ca}
+.bath-bubble{position:absolute;display:block;width:13px;height:13px;border:2px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(255,255,255,.52);box-shadow:inset 2px 2px 3px rgba(255,255,255,.9)}
+.bubble-a{left:14%;top:-24px;animation:pet-bubble-rise 1.9s infinite}.bubble-b{left:67%;top:-31px;animation:pet-bubble-rise 2.4s .3s infinite}.bubble-c{right:8%;top:3px;animation:pet-bubble-rise 2.1s .8s infinite}
+.pet-scene-bed{position:absolute;z-index:2;left:7%;right:7%;bottom:5%;height:43%;border-radius:35px 35px 22px 22px;background:linear-gradient(150deg,#f7eee6,#d9bfc9);border:4px solid rgba(255,255,255,.9);box-shadow:0 9px 13px rgba(80,61,65,.14)}
+.pet-scene-bed:before{content:"";position:absolute;left:6%;right:6%;bottom:8px;height:15px;border-radius:50%;background:rgba(173,126,142,.20)}
+.bed-pillow{position:absolute;left:9%;top:8px;width:28%;height:45%;border-radius:18px;background:linear-gradient(135deg,#fff,#e7d9e8);box-shadow:0 3px 6px rgba(100,77,97,.12)}
+.bed-blanket{position:absolute;left:0;right:0;bottom:0;height:56%;border-radius:18px 18px 15px 15px;background:linear-gradient(145deg,#c1a4c8,#94749e);border-top:3px solid rgba(255,255,255,.78)}
+.bed-fold{position:absolute;left:12%;right:12%;bottom:13%;height:10px;border-top:2px solid rgba(255,255,255,.5);border-radius:50%}
+.pet-scene-caption{position:absolute;z-index:7;right:10px;top:10px;padding:6px 9px;border-radius:99px;background:rgba(255,255,255,.9);color:#5e6d58;font-size:9px;font-weight:800;box-shadow:0 3px 8px rgba(54,76,49,.10)}
+.pet-scene-running .pet-scene-animal{animation:pet-run-dash .43s ease-in-out infinite alternate}
+.pet-scene-playing .pet-scene-animal{animation:pet-play-hop .55s ease-in-out infinite}
+.pet-scene-eating .pet-scene-animal [data-pet-head],.pet-scene-treating .pet-scene-animal [data-pet-head]{transform-box:fill-box;transform-origin:75% 90%;animation:pet-lower-head .55s ease-in-out infinite alternate}
+.pet-scene-bathing .pet-scene-animal{bottom:22%;transform:scale(.9)}
+.pet-scene-sleeping .pet-scene-animal{bottom:12%;transform:translateY(12px) scale(.76) rotate(-5deg);transform-origin:center bottom}
+.pet-scene-idle .pet-scene-animal{animation:pet-idle-bob 3.4s ease-in-out infinite}
+@keyframes pet-toy-wiggle{from{transform:rotate(-12deg) translateY(0)}to{transform:rotate(12deg) translateY(-5px)}}
+@keyframes pet-bubble-rise{0%{transform:translateY(12px) scale(.7);opacity:.2}55%{opacity:1}100%{transform:translateY(-23px) scale(1.05);opacity:0}}
+@keyframes pet-lower-head{from{transform:rotate(0)}to{transform:rotate(10deg) translateY(4px)}}
+.pet-scene-compact{min-height:155px;border-radius:15px}
+.pet-live-stage .pet-scene{min-height:255px}
+.dashboard-pet-stage .pet-scene{min-height:160px;border-radius:16px}
+.pet-playground-scene .pet-scene{min-height:235px;border-radius:16px}
+.pet-playground-scene>.pet-playground-sign{z-index:10}
+@media(max-width:720px){
+ .pet-scene-animal{left:18%;width:68%}
+ .pet-scene-ball{right:7%;width:30px;height:30px}
+ .pet-live-stage .pet-scene{min-height:220px}
+ .pet-playground-scene .pet-scene{min-height:210px}
+}
+@media(prefers-reduced-motion:reduce){.pet-scene-animal,.pet-scene-prop,.bath-bubble{animation:none!important}}
+
+/* More natural coat contours and correct head-to-body attachments. */
+.pet-art.pet-natural-art{width:100%;height:auto;overflow:visible;background:transparent;border-radius:0;box-shadow:none}
+.pet-natural-art svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 5px 5px rgba(58,43,36,.10))}
+.pet-natural-art [data-pet-head]{transform-box:fill-box;transform-origin:center bottom;transition:transform .22s ease}
+.pet-natural-art.pet-art-small{width:52px;height:44px}
+.pet-natural-art.pet-art-small svg{width:100%;height:100%}
+
+/* Village paths with concrete edges and an intentionally compact four-by-two pin layout. */
+.village-map-path{border:12px solid transparent;border-top-color:#d2c7aa;filter:drop-shadow(0 2px 2px rgba(99,93,68,.16))}
+.village-map-path:after{content:"";position:absolute;left:-4px;right:-4px;top:-10px;border-top:2px dashed rgba(255,255,255,.55);border-radius:50%}
+.city-map-tree{width:52px!important;height:54px!important;border-radius:50%!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 5px 4px rgba(47,76,40,.17))}
+.city-map-tree:before{left:4px!important;top:0!important;width:43px!important;height:42px!important;border-radius:48% 52% 44% 56%!important;background:radial-gradient(circle at 32% 24%,#d3e9a9 0 8%,#86b66f 35%,#4f9053 76%,#326f43 100%)!important;box-shadow:-12px 8px 0 -5px #77a961,12px 9px 0 -4px #649d59,0 14px 0 -4px #457e48!important}
+.city-map-tree:after{left:23px!important;right:auto!important;top:32px!important;width:9px!important;height:24px!important;border-radius:2px!important;background:linear-gradient(90deg,#7e5b3e,#c49a65,#72543a)!important;box-shadow:0 4px 0 rgba(109,81,53,.12)!important}
+.map-tree-one{left:4%!important;top:8%!important}.map-tree-two{right:4%!important;top:8%!important}.map-tree-three{left:4%!important;bottom:7%!important}.map-tree-four{right:4%!important;bottom:7%!important}.map-tree-five{left:48%!important;top:48%!important;transform:scale(.72)!important}
+.city-map-canvas{height:710px!important;min-height:710px!important}
+.map-bakery{left:12%!important;top:23%!important}.map-cafe{left:37%!important;top:23%!important}.map-vet{left:62%!important;top:23%!important}.map-hospital{left:87%!important;top:23%!important}
+.map-spiritual{left:12%!important;top:77%!important}.map-shopping{left:37%!important;top:77%!important}.map-park{left:62%!important;top:77%!important}.map-home{left:87%!important;top:77%!important}
+.city-map-spot{width:124px!important}
+.city-map-spot>strong{max-width:120px!important;min-height:27px;display:grid;place-items:center;text-align:center;line-height:1.15!important;padding:5px 7px!important}
+.city-map-spot>small{padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.64);font-size:8px!important}
+.city-map-pet{display:none!important}
+.city-map-parkland{left:41%!important;top:39%!important;width:18%!important;height:23%!important;border-radius:42%!important;opacity:.94}
+@media(max-width:760px){
+ .city-map-canvas{height:940px!important;min-height:940px!important}
+ .city-map-spot{width:128px!important}
+ .city-map-spot>strong{max-width:126px!important;font-size:9px!important}
+ .map-bakery{left:25%!important;top:13%!important}.map-cafe{left:75%!important;top:13%!important}
+ .map-vet{left:25%!important;top:37%!important}.map-hospital{left:75%!important;top:37%!important}
+ .map-spiritual{left:25%!important;top:61%!important}.map-shopping{left:75%!important;top:61%!important}
+ .map-park{left:25%!important;top:85%!important}.map-home{left:75%!important;top:85%!important}
+ .city-map-parkland{left:40%!important;top:41%!important;width:20%!important;height:18%!important}
+ .city-map-tree{transform:scale(.8)}
+ .location-grid{grid-template-columns:1fr!important}
+}
+
+/* Campus classmates have visible current activities and readable two-way chat bubbles. */
+.campus-friend-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.campus-friend-card{min-height:118px!important;align-items:flex-start!important;padding:14px!important}
+.campus-friend-avatar{width:54px!important;height:54px!important;border-radius:17px!important;font-size:31px!important;background:linear-gradient(145deg,#f1eaf4,#e6efe4)!important}
+.campus-friend-copy em{font-size:9px!important;line-height:1.45!important;color:#6f806e!important;font-weight:600!important}
+.campus-friend-copy b{margin-top:3px;color:#8a6b96;font-size:9px}
+.campus-chat-messages{display:flex;flex-direction:column;gap:10px;max-height:270px;overflow-y:auto;margin:12px 0;padding:2px}
+.campus-chat-message{display:flex;flex-direction:column;gap:4px;max-width:86%}
+.campus-chat-message>span{font-size:8px;color:#96899c;font-weight:800}
+.campus-chat-message p{margin:0;padding:10px 12px;border-radius:14px;background:#fff;color:#5e5364;font-size:10px;line-height:1.55;box-shadow:0 3px 9px rgba(68,54,75,.05)}
+.campus-chat-message.from-you{align-self:flex-end;align-items:flex-end}
+.campus-chat-message.from-you p{background:#80678d;color:#fff;border-bottom-right-radius:4px}
+.campus-chat-message.from-friend p{border-bottom-left-radius:4px}
+.shared-tea-moment{display:flex;align-items:center;gap:13px;margin:16px 0;padding:14px;border:1px solid #f0dfc5;border-radius:16px;background:linear-gradient(120deg,#fff9ed,#f8f2e7)}
+.tea-cup-emoji{font-size:38px;animation:tea-sip 2.2s ease-in-out infinite}
+.shared-tea-moment>div{flex:1;min-width:0}
+.shared-tea-moment strong{color:#6c5943;font-size:12px}
+.shared-tea-moment p{margin:3px 0 0;color:#8d7a63;font-size:10px;line-height:1.5}
+.tea-toast{padding:5px 9px;border-radius:999px;background:#fff;color:#8b6a48;font-size:8px;font-weight:800}
+@keyframes tea-sip{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(7deg)}}
+@media(max-width:850px){.campus-friend-list{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){
+ .campus-friend-list{grid-template-columns:1fr}
+ .campus-friend-card{min-height:96px!important}
+ .campus-chat-message{max-width:94%}
+ .shared-tea-moment{align-items:flex-start;flex-wrap:wrap}
+}
+
+/* Parish names are sized to their own drawn region so every label stays visible. */
+.jamaica-island-map{width:100%!important;max-height:none!important;overflow:visible!important}
+.jamaica-parish text{font-size:9px!important;font-weight:850!important;letter-spacing:-.2px!important;fill:#29432d!important;paint-order:stroke!important;stroke:rgba(255,255,255,.96)!important;stroke-width:2.8px!important;stroke-linejoin:round!important;text-anchor:middle!important;pointer-events:none!important}
+.jamaica-parish.selected text{fill:#493716!important}
+.jamaica-parish-list button{min-height:43px!important;padding:7px 9px!important}
+.jamaica-parish-list button span{font-weight:800!important;font-size:10px!important}
+.jamaica-parish-list button small{font-size:8px!important}
+@media(max-width:760px){.jamaica-parish text{font-size:8px!important;stroke-width:2.2px!important}.jamaica-island-map{min-height:0!important;max-height:none!important}}
