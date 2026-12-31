@@ -99,7 +99,7 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
   const shapeScale = character.bodyShape === 'Plus size' ? 1.12 : character.bodyShape === 'Curvy' ? 1.06 : character.bodyShape === 'Petite' ? .94 : 1;
   const closedEyes = ['sleeping', 'giggling', 'laughing'].includes(expression);
   const smiling = ['smiling', 'happy', 'confident', 'excited'].includes(expression);
-  const openSmile = ['giggling', 'laughing', 'excited'].includes(expression);
+  const openSmile = ['giggling', 'laughing', 'excited', 'speaking'].includes(expression);
   const isDress = !!character.dressStyle && character.dressStyle !== 'None';
   const isSkirt = bottomStyle.includes('skirt');
   const isShort = bottomStyle.includes('shorts');
@@ -108,7 +108,9 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
     ? 'M143 221 Q160 207 177 221'
     : expression === 'surprised'
       ? 'M151 216 Q160 210 169 216 Q174 235 160 239 Q146 235 151 216Z'
-      : expression === 'frustrated'
+      : expression === 'speaking'
+        ? 'M147 216 Q160 210 173 216 Q176 233 160 235 Q144 233 147 216Z'
+        : expression === 'frustrated'
         ? 'M143 220 Q160 225 177 220'
         : openSmile
           ? 'M141 215 Q160 249 179 215 Q176 243 160 245 Q144 243 141 215Z'
