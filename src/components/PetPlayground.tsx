@@ -12,6 +12,7 @@ type Props = {
   pet: PetProfile;
   onPetChange: (pet: PetProfile) => void;
   onActivityChange: (activity: PetActivity) => void;
+  activity: PetActivity;
 };
 
 const ACTIVITIES: { id: PetActivity; icon: string; label: string; note: string; message: string }[] = [
@@ -23,7 +24,7 @@ const ACTIVITIES: { id: PetActivity; icon: string; label: string; note: string; 
   { id: 'idle', icon: '🌿', label: 'Explore', note: 'Sniff around the garden', message: 'There is so much to sniff and explore! 🌿' },
 ];
 
-export function PetPlayground({ pet, onPetChange, onActivityChange }: Props) {
+export function PetPlayground({ pet, onPetChange, onActivityChange, activity }: Props) {
   const [message, setMessage] = useState('Welcome to the pet playground. What shall we do first?');
   const choose = (activity: PetActivity, response: string) => {
     onActivityChange(activity);
@@ -39,7 +40,7 @@ export function PetPlayground({ pet, onPetChange, onActivityChange }: Props) {
         <div className="pet-playground-sun"/>
         <div className="pet-playground-hill hill-back"/>
         <div className="pet-playground-hill hill-front"/>
-        <div className={'pet-playground-figure activity-' + 'idle'}><PetArtwork pet={pet}/></div>
+        <div className={'pet-playground-figure activity-' + activity}><PetArtwork pet={pet}/></div>
         <div className="pet-playground-sign">🐾 {pet.name || 'Your pet'}’s corner</div>
       </div>
       <div className="pet-playground-copy">
