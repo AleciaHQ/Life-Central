@@ -7,16 +7,17 @@ import { ReadingRoom, type ReadingBook, type ReadingPreferences, type ReadingSes
 import { Apartment, EMPTY_APARTMENT, type ApartmentData } from './components/Apartment';
 import { BibleRoom, type BibleData } from './components/BibleRoom';
 import { AcademicsRoom, type AcademicModule } from './components/AcademicsRoom';
+import { LifeWheel, DEFAULT_LIFE_WHEEL, type LifeWheelScores } from './components/LifeWheel';
 
 type Category = 'Personal' | 'Academic' | 'Financial' | 'Career' | 'Spiritual' | 'Travel' | 'Wellness' | 'Review';
 type PageId = 'today' | 'city' | 'character' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'bible' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'settings' | 'legacy';
 type Task = { id: string; title: string; date: string; category: Category; done: boolean; type: 'task' | 'event' | 'calling'; priority: 'Low' | 'Medium' | 'High'; notes?: string; dueTime?: string; endDate?: string };
-type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string };
+type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string; weeklyTarget?: number; reminderTime?: string };
 type Note = { id: string; text: string; created: string };
 type Book = ReadingBook;
 type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string };
 type Goal = { id: string; title: string; area: string };
-type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
+type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
 
 const STORAGE_KEY = 'home-central-v1';
 const todayJamaica = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -96,12 +97,14 @@ const initialTasks: Task[] = [
 const initialData: AppData = {
   tasks: initialTasks,
   habits: [
-    { id: 'h1', name: 'Read a little', frequency: 'Daily', done: false, emoji: '📖' },
-    { id: 'h2', name: 'Drink enough water', frequency: 'Daily', done: false, emoji: '💧' },
-    { id: 'h3', name: 'Prayer or quiet reflection', frequency: 'Daily', done: false, emoji: '🙏' },
-    { id: 'h4', name: 'Move my body', frequency: '3 times a week', done: false, emoji: '🏃' },
+    { id: 'h1', name: 'Read a little', frequency: 'Daily', done: false, emoji: '📖', weeklyTarget: 7, reminderTime: '20:00' },
+    { id: 'h2', name: 'Drink enough water', frequency: 'Daily', done: false, emoji: '💧', weeklyTarget: 7, reminderTime: '15:00' },
+    { id: 'h3', name: 'Prayer or quiet reflection', frequency: 'Daily', done: false, emoji: '🙏', weeklyTarget: 7, reminderTime: '07:00' },
+    { id: 'h4', name: 'Move my body', frequency: '3 times a week', done: false, emoji: '🏃', weeklyTarget: 3, reminderTime: '17:30' },
   ],
   habitDate: todayJamaica(),
+  habitHistory: {},
+  lifeWheel: DEFAULT_LIFE_WHEEL,
   notes: [],
   books: [
     { id: 'b1', title: 'Atomic Habits', author: 'James Clear', category: 'Self-growth', progress: 24, status: 'Reading', totalPages: 320, page: 77, colour: '#857391', rating: 0, favourite: false, quotes: [], finishedAt: null },
@@ -119,6 +122,25 @@ const initialData: AppData = {
   reflections: ['', '', '', '', '', '', '', ''],
   currency: 'JMD',
 };
+
+function normalizeApartment(saved?: Partial<ApartmentData>): ApartmentData {
+  const base = EMPTY_APARTMENT;
+  const rooms = Object.keys(base.decor) as (keyof ApartmentData['decor'])[];
+  const current = saved?.decor ?? {};
+  const decor = Object.fromEntries(rooms.map((room) => {
+    const existing = Array.isArray(current[room]) ? current[room] : [];
+    if ((saved?.layoutVersion ?? 0) >= 2) return [room, existing];
+    const merged = [...base.decor[room], ...existing];
+    const unique = new Map<string, (typeof merged)[number]>();
+    merged.forEach((item) => { if (!unique.has(item.itemId)) unique.set(item.itemId, item); });
+    return [room, [...unique.values()]];
+  })) as ApartmentData['decor'];
+  return {
+    layoutVersion: 2,
+    decor,
+    unlockedItems: [...new Set([...(saved?.unlockedItems ?? []), ...base.unlockedItems])],
+  };
+}
 
 function normalizeBooks(books?: Book[]): Book[] {
   const source = Array.isArray(books) ? books : initialData.books;
@@ -144,14 +166,14 @@ function loadData(): AppData {
     const savedHabitDate = parsed.habitDate ?? todayJamaica();
     const savedHabits = Array.isArray(parsed.habits) ? parsed.habits : initialData.habits;
     const habits = savedHabitDate === todayJamaica() ? savedHabits : savedHabits.map(h => ({ ...h, done: false }));
-    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: { ...initialData.apartment, ...parsed.apartment, decor: { ...initialData.apartment.decor, ...parsed.apartment?.decor }, unlockedItems: Array.isArray(parsed.apartment?.unlockedItems) ? parsed.apartment.unlockedItems : initialData.apartment.unlockedItems }, character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
+    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory: Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []])), lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
   } catch { return initialData; }
 }
 
 const navGroups: { label: string; items: { id: PageId; label: string; icon: string }[] }[] = [
   { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '⌂' }, { id: 'city', label: 'Explore city', icon: '⌖' }, { id: 'character', label: 'My character', icon: '♙' }] },
   { label: 'LIFE MANAGEMENT', items: [{ id: 'calendar', label: 'Calendar', icon: '▦' }, { id: 'goals', label: 'Goals & quests', icon: '✧' }, { id: 'habits', label: 'Habits', icon: '◷' }, { id: 'school', label: 'Academics', icon: '▤' }, { id: 'library', label: 'Reading room', icon: '▥' }, { id: 'bible', label: 'Bible & prayer', icon: '✝' }, { id: 'braindump', label: 'Brain dump', icon: '✎' }, { id: 'reset', label: 'Weekly reset', icon: '↻' }, { id: 'reminders', label: 'Reminders', icon: '♧' }] },
-  { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '✦' }, { id: 'settings', label: 'Settings', icon: '⚙' }, { id: 'legacy', label: 'Original Life Central', icon: '↩' }] },
+  { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '✦' }, { id: 'lifewheel', label: 'Life Wheel', icon: '◉' }, { id: 'settings', label: 'Settings', icon: '⚙' }, { id: 'legacy', label: 'Original Life Central', icon: '↩' }] },
 ];
 const locations = [
   { id: 'home', name: 'Your apartment', type: 'HOME BASE', icon: '⌂', desc: 'Your personal headquarters. Rest, plan, get dressed and celebrate your wins.', activity: 'Reset your space, check your calendar and prepare for the day.', color: 'lilac' },
@@ -311,7 +333,7 @@ export default function App() {
   const saveCharacter = () => { setData(d => ({ ...d, character: characterDraft })); notify('Your look has been saved.'); };
   const addGoal = (title: string, area: string) => { if (data.goals.some(g => g.title === title)) return; setData(d => ({ ...d, goals: [...d.goals, { id: uid(), title, area }] })); notify('Suggested goal saved. You can edit it any time.'); };
   const exportData = () => { const blob = new Blob([JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'home-central-backup.json'; a.click(); URL.revokeObjectURL(url); notify('Your backup has been downloaded.'); };
-  const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed, books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: { ...initialData.apartment, ...parsed.apartment, decor: { ...initialData.apartment.decor, ...parsed.apartment?.decor }, unlockedItems: Array.isArray(parsed.apartment?.unlockedItems) ? parsed.apartment.unlockedItems : initialData.apartment.unlockedItems }, character: { ...initialData.character, ...parsed.character } }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
+  const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed, books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory: Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []])), lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character } }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
   const askNotificationPermission = async () => { if (!('Notification' in window)) { notify('Browser notifications are not supported here.'); return; } const permission = await Notification.requestPermission(); if (permission === 'granted') { new Notification('Home Central', { body: 'Notifications are enabled on this device.' }); notify('Browser notification permission enabled.'); } else notify('Notification permission was not granted.'); };
 
   const renderTask = (task: Task, compact = false) => <div className={`task-row ${task.done ? 'is-done' : ''} ${compact ? 'task-compact' : ''}`} key={task.id}>
