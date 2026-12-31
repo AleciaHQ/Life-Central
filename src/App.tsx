@@ -11,6 +11,7 @@ import { PetCompanion } from './components/PetCompanion';
 import { PetPlayground, type PetActivity } from './components/PetPlayground';
 import { PetActivityScene } from './components/PetActivityScene';
 import { PetArtwork } from './components/PetArtwork';
+import { PeoplePortrait } from './components/PeoplePortrait';
 import { JamaicaParishMap } from './components/JamaicaParishMap';
 import { BibleRoom, type BibleData } from './components/BibleRoom';
 import { AcademicsRoom, type AcademicModule } from './components/AcademicsRoom';
@@ -721,11 +722,11 @@ export default function App() {
     return <section className="campus-commons panel">
       <div className="campus-commons-heading"><div><span className="eyebrow">CAMPUS COMMONS</span><h2>People you can get to know</h2><p>Your classmates are doing their own thing around campus. Check in, join an activity or make plans together.</p></div><span className="campus-commons-mark">🎓</span></div>
       <div className="campus-friend-list">{CAMPUS_CLASSMATES.map(item => <button type="button" key={item.id} className={'campus-friend-card ' + (campusFriend === item.id ? 'selected' : '')} onClick={() => { setCampusFriend(item.id); setCampusTopic('checkin'); setCampusCustomReply(''); setCampusChatInput(''); setCampusConversationMessages([{ sender: 'friend', text: item.line }]); }}>
-        <span className="campus-friend-avatar">{item.icon}</span>
+        <PeoplePortrait personId={item.id}/>
         <span className="campus-friend-copy"><strong>{item.name}</strong><small>{item.role}</small><em>{item.activity}</em><b>Open conversation ↗</b></span>
       </button>)}</div>
       {friend && <div className="campus-chat-panel">
-        <div className="campus-chat-person"><span>{friend.icon}</span><div><strong>{friend.name}</strong><small>{friend.role} · {friend.activity}</small></div></div>
+        <div className="campus-chat-person"><PeoplePortrait personId={friend.id} compact/><div><strong>{friend.name}</strong><small>{friend.role} · {friend.activity}</small></div></div>
         <div className="campus-chat-messages" aria-live="polite">{campusConversationMessages.map((message,index) => <div key={index} className={'campus-chat-message ' + (message.sender === 'you' ? 'from-you' : 'from-friend')}><span>{message.sender === 'you' ? 'You' : friend.name}</span><p>{message.text}</p></div>)}</div>
         <div className="campus-chat-actions">
           <button type="button" className="button button-soft" onClick={() => replyToCampusFriend('How is school going?')}>How’s school?</button>
@@ -806,10 +807,10 @@ export default function App() {
       </div>
       <div className="city-neighbours">
         <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE VILLAGE</span><h3>Meet your neighbours</h3></div><span>Choose a neighbour to start a conversation.</span></div>
-        <div className="city-resident-list">{CITY_RESIDENTS.map(resident => <button type="button" key={resident.id} className={cityResident === resident.id ? 'active' : ''} onClick={() => openCityPerson(resident.id)}><span>{resident.icon}</span><strong>{resident.name}</strong><small>{resident.role}</small></button>)}</div>
+        <div className="city-resident-list">{CITY_RESIDENTS.map(resident => <button type="button" key={resident.id} className={cityResident === resident.id ? 'active' : ''} onClick={() => openCityPerson(resident.id)}><PeoplePortrait personId={resident.id} compact/><strong>{resident.name}</strong><small>{resident.role}</small></button>)}</div>
         {selectedCityPerson && <div className="neighbor-chat-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCityResident(null); }}>
           <aside className="neighbor-chat-panel" role="dialog" aria-modal="true" aria-label={'Chat with ' + selectedCityPerson.name}>
-            <header className="neighbor-chat-header"><span className="neighbor-chat-avatar">{selectedCityPerson.icon}</span><div><strong>{selectedCityPerson.name}</strong><small>{selectedCityPerson.role} · in your village</small></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close chat">×</button></header>
+            <header className="neighbor-chat-header"><PeoplePortrait personId={selectedCityPerson.id} compact/><div><strong>{selectedCityPerson.name}</strong><small>{selectedCityPerson.role} · in your village</small></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close chat">×</button></header>
             <div className="neighbor-chat-messages" aria-live="polite">{cityConversationMessages.map((message, index) => <div key={index} className={'neighbor-chat-message ' + (message.sender === 'you' ? 'from-you' : 'from-neighbor')}><span>{message.sender === 'you' ? 'You' : selectedCityPerson.name}</span><p>{message.text}</p></div>)}</div>
             <div className="neighbor-chat-suggestions"><button type="button" onClick={() => answerCityPerson('How are you feeling today?')}>How are you?</button><button type="button" onClick={() => answerCityPerson('Tell me about the village.')}>Tell me about the village</button><button type="button" onClick={() => planCityMeetup('cafe')}>Meet for tea ☕</button><button type="button" onClick={() => planCityMeetup('park')}>Walk together 🌳</button><button type="button" onClick={visitCityPerson}>Visit workplace ↗</button></div>
             <form className="city-chat-form neighbor-chat-compose" onSubmit={event => { event.preventDefault(); if (!cityChatInput.trim()) return; answerCityPerson(cityChatInput); setCityChatInput(''); }}>
