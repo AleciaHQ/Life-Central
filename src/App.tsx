@@ -416,16 +416,16 @@ function PetArtwork({ pet, small = false }: { pet: PetProfile; small?: boolean }
   </div>;
 }
 
-type CakeColours = { body: string; icing: string; base: string; candle: string };
+type CakeColours = { body: string; icing: string; base: string; candle: string; kind: string; topping: string; message: string };
 
 function AchievementCake({ candles }: { candles: number }) {
   const count = Math.max(0, Math.min(12, candles));
   const [colours, setColours] = useState<CakeColours>(() => {
     try {
       const saved = localStorage.getItem('life-central-cake-style-v1');
-      return saved ? { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7', ...JSON.parse(saved) } : { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7' };
+      return saved ? { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7', kind: 'Classic vanilla', topping: 'Sprinkles', message: 'You did it!', ...JSON.parse(saved) } : { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7', kind: 'Classic vanilla', topping: 'Sprinkles', message: 'You did it!' };
     } catch {
-      return { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7' };
+      return { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7', kind: 'Classic vanilla', topping: 'Sprinkles', message: 'You did it!' };
     }
   });
   useEffect(() => {
@@ -435,6 +435,9 @@ function AchievementCake({ candles }: { candles: number }) {
   return <div className="achievement-cake-wrap">
     <div className="achievement-cake-copy"><span className="eyebrow">A LITTLE CELEBRATION</span><h2>Every win deserves a candle.</h2><p>Each achievement you unlock lights another candle. Choose the colours and make your celebration cake your own.</p><strong>{candles} {candles === 1 ? 'candle' : 'candles'} lit</strong>
       <div className="cake-customizer" aria-label="Customize your achievement cake">
+        <label>Cake style <select value={colours.kind} onChange={event=>{const kind=event.target.value;const presets:Record<string,{body:string;icing:string}>={'Classic vanilla':{body:'#bd9ac7',icing:'#f1dce8'},'Red velvet':{body:'#8d303c',icing:'#fff1e8'},'Cheesecake':{body:'#e6c99b',icing:'#fff0d1'},'Chocolate':{body:'#684538',icing:'#d5a16d'},'Strawberry shortcake':{body:'#e8a4b7',icing:'#fff0f4'}};setColours(current=>({...current,kind,...presets[kind]}));}}><option>Classic vanilla</option><option>Red velvet</option><option>Cheesecake</option><option>Chocolate</option><option>Strawberry shortcake</option></select></label>
+        <label>Topping <select value={colours.topping} onChange={event=>setColours(current=>({...current,topping:event.target.value}))}><option>Sprinkles</option><option>Fresh berries</option><option>Chocolate curls</option><option>Glazed fruit</option><option>No topping</option></select></label>
+        <label>Cake message <input maxLength={24} value={colours.message} onChange={event=>setColours(current=>({...current,message:event.target.value}))} placeholder="Write on your cake"/></label>
         <label>Cake <input aria-label="Cake colour" type="color" value={colours.body} onChange={event => updateColour('body', event.target.value)}/></label>
         <label>Icing <input aria-label="Icing colour" type="color" value={colours.icing} onChange={event => updateColour('icing', event.target.value)}/></label>
         <label>Base <input aria-label="Base colour" type="color" value={colours.base} onChange={event => updateColour('base', event.target.value)}/></label>
@@ -456,6 +459,11 @@ function AchievementCake({ candles }: { candles: number }) {
       <path d="M88 143 Q270 114 452 143 L447 166 Q270 194 93 166Z" fill={colours.icing}/>
       <path d="M88 143 Q120 127 145 139 Q170 150 195 138 Q220 126 245 138 Q270 150 295 138 Q320 126 345 138 Q370 150 395 138 Q425 126 452 143" fill="none" stroke="#fff8fb" strokeWidth="9" strokeLinecap="round"/>
       <path d="M108 183 Q270 210 432 183" fill="none" stroke={colours.icing} strokeWidth="7" strokeLinecap="round"/>
+      {colours.topping === 'Fresh berries' && <g>{[190,230,270,310,350].map((x,index)=><g key={x}><circle cx={x} cy={134+(index%2)*3} r="9" fill={index%2?'#7f3448':'#b83b53'}/><circle cx={x-3} cy="131" r="2.5" fill="#f6b1ba"/><path d={'M'+(x-2)+' 125 q5 -10 11 -4'} stroke="#719366" strokeWidth="3" fill="none"/></g>)}</g>}
+      {colours.topping === 'Chocolate curls' && <g fill="none" stroke="#54342c" strokeWidth="4" strokeLinecap="round"><path d="M190 131 q-8 -10 4 -12 q9 1 2 10 M235 132 q-8 -10 4 -12 q9 1 2 10 M280 130 q-8 -10 4 -12 q9 1 2 10 M325 132 q-8 -10 4 -12 q9 1 2 10"/></g>}
+      {colours.topping === 'Glazed fruit' && <g fill="#de9e57"><ellipse cx="210" cy="135" rx="11" ry="7"/><ellipse cx="260" cy="131" rx="11" ry="7"/><ellipse cx="310" cy="135" rx="11" ry="7"/></g>}
+      {colours.topping === 'Sprinkles' && <g strokeWidth="3" strokeLinecap="round"><path d="M188 136 l7 -4 M223 130 l7 4 M257 139 l7 -5 M293 129 l7 5 M327 137 l7 -4" stroke="#d57d93"/><path d="M205 143 l6 -4 M243 143 l7 4 M281 142 l7 -4 M314 143 l6 4" stroke="#88a98a"/></g>}
+      {colours.message && <text x="270" y="157" textAnchor="middle" fontSize="13" fontWeight="700" fill="#8b6675">{colours.message}</text>}
       <path d="M104 207 Q270 231 436 207 L427 226 Q270 252 113 226Z" fill={colours.base}/>
       <path d="M143 211 Q270 230 397 211" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="5" strokeLinecap="round"/>
       <path d="M250 128 Q270 91 290 128" fill="none" stroke="#e6b66e" strokeWidth="4"/>
@@ -926,6 +934,25 @@ export default function App() {
       ...current, habits: current.habits.map(habit => habit.id === id ? { ...habit, reminderTime: value } : habit),
     }));
     const totalWeeklyCheckins = data.habits.reduce((sum, habit) => sum + (data.habitHistory[habit.id] ?? []).filter(date => weekDates.includes(date)).length, 0);
+    const waterHabit = data.habits.find(habit => /water/i.test(habit.name));
+    const changeWaterCups = (nextValue: number) => {
+      if (!waterHabit) return;
+      setData(current => {
+        const existing = current.habits.find(habit => habit.id === waterHabit.id);
+        if (!existing) return current;
+        const goal = existing.waterGoal ?? 8;
+        const cups = Math.max(0, Math.min(30, nextValue));
+        const done = cups >= goal;
+        const previous = existing.done;
+        const dates = current.habitHistory[existing.id] ?? [];
+        const history = done ? [...new Set([...dates, today])] : previous ? dates.filter(date => date !== today) : dates;
+        return { ...current, habitDate: today, habits: current.habits.map(habit => habit.id === existing.id ? { ...habit, waterCups: cups, done } : habit), habitHistory: { ...current.habitHistory, [existing.id]: history } };
+      });
+    };
+    const changeWaterGoal = (goal: number) => {
+      if (!waterHabit) return;
+      setData(current => ({ ...current, habits: current.habits.map(habit => habit.id === waterHabit.id ? { ...habit, waterGoal: goal, done: (habit.waterCups ?? 0) >= goal } : habit) }));
+    };
     return <>
       <section className="page-intro"><div><span className="eyebrow">SHOW UP FOR YOURSELF</span><h1>Small habits, big shifts.</h1><p>Track your consistency, review your weekly pattern and get a nudge when a routine is due.</p></div><Pill tone="active">{data.habits.filter(h => h.done).length} / {data.habits.length} today</Pill></section>
       <div className="habit-analytics-summary">
@@ -934,6 +961,7 @@ export default function App() {
         <article><span className="eyebrow">WEEKLY TARGETS MET</span><strong>{data.habits.filter(h => (data.habitHistory[h.id] ?? []).filter(date => weekDates.includes(date)).length >= (h.weeklyTarget ?? 7)).length}<small> / {data.habits.length}</small></strong><p>Routines at or above their target</p></article>
       </div>
       <section className="habit-hero"><div><span className="eyebrow light-eyebrow">TODAY'S ROUTINE</span><h2>Consistency, not perfection.</h2><p>Every little check-in is a reminder that you are investing in yourself.</p></div><div className="habit-ring"><strong>{data.habits.length ? Math.round(data.habits.filter(h => h.done).length / data.habits.length * 100) : 0}%</strong><span>complete</span></div></section>
+      {waterHabit && <section className="water-intake-panel panel"><div className="water-intake-heading"><div><span className="eyebrow">DAILY HYDRATION</span><h2>Drink a little water. 💧</h2><p>Tap + each time you finish a glass or bottle.</p></div><div className="water-intake-total"><strong>{waterHabit.waterCups ?? 0}</strong><small>OF {waterHabit.waterGoal ?? 8}</small></div></div><div className="water-glass-row">{Array.from({length:waterHabit.waterGoal ?? 8},(_,index)=><button type="button" key={index} className={'water-glass ' + (index < (waterHabit.waterCups ?? 0) ? 'filled' : '')} aria-label={'Set water intake to ' + (index+1) + ' glasses'} onClick={()=>changeWaterCups(index+1)}>💧</button>)}</div><div className="water-intake-actions"><button type="button" className="button button-soft" onClick={()=>changeWaterCups((waterHabit.waterCups ?? 0)-1)} disabled={(waterHabit.waterCups ?? 0)===0}>− One glass</button><button type="button" className="button button-plum" onClick={()=>changeWaterCups((waterHabit.waterCups ?? 0)+1)} disabled={(waterHabit.waterCups ?? 0)>=(waterHabit.waterGoal ?? 8)}>＋ Add a glass</button><label>Daily goal<select value={waterHabit.waterGoal ?? 8} onChange={event=>changeWaterGoal(Number(event.target.value))}>{[4,5,6,7,8,9,10,12,14].map(value=><option key={value} value={value}>{value} glasses</option>)}</select></label></div><p className="water-intake-foot">{(waterHabit.waterCups ?? 0) >= (waterHabit.waterGoal ?? 8) ? 'Daily water goal reached. Lovely work!' : (waterHabit.waterGoal ?? 8) - (waterHabit.waterCups ?? 0) + ' more to reach today’s goal.'} Your log resets for a new day.</p></section>}
       <section className="panel">
         <div className="panel-heading"><div><span className="eyebrow">YOUR DAILY RHYTHM</span><h2>Habit tracker & weekly analytics</h2><p className="panel-subtitle">Each bar represents one day in the last seven days. Your target is editable.</p></div><button className="button button-soft" onClick={askNotificationPermission}>♧ Enable reminders</button></div>
         <div className="habit-list">{data.habits.map(habit => {
@@ -969,7 +997,7 @@ export default function App() {
           setData(current => ({ ...current, habitDate: today, habits: [...current.habits, { id: habitId, name: newHabit.trim(), frequency: newHabitTarget === 7 ? 'Daily' : newHabitTarget + ' times a week', done: false, emoji: newHabitEmoji, weeklyTarget: newHabitTarget, reminderTime: newHabitReminderTime }] }));
           setNewHabit(''); setNewHabitEmoji('🌱'); setNewHabitTarget(7); setNewHabitReminderTime('20:00');
         }}>
-          <div className="habit-emoji-row"><span>Choose an emoji</span>{habitEmojis.map(emoji => <button type="button" key={emoji} className={newHabitEmoji === emoji ? 'selected' : ''} aria-label={'Choose ' + emoji} aria-pressed={newHabitEmoji === emoji} onClick={() => setNewHabitEmoji(emoji)}>{emoji}</button>)}</div>
+          <div className="habit-emoji-row"><span>Choose an emoji</span>{habitEmojis.map(emoji => <button type="button" key={emoji} className={newHabitEmoji === emoji ? 'selected' : ''} aria-label={'Choose ' + emoji} aria-pressed={newHabitEmoji === emoji} onClick={() => setNewHabitEmoji(emoji)}>{emoji}</button>)}<label className="habit-custom-emoji">Your emoji<input aria-label="Type your own habit emoji" value={newHabitEmoji} maxLength={4} onChange={event=>setNewHabitEmoji(event.target.value)} placeholder="✨"/></label></div>
           <div className="habit-add-row"><span className="habit-selected-emoji">{newHabitEmoji}</span><input value={newHabit} onChange={event => setNewHabit(event.target.value)} placeholder="Add a habit you want to build..."/><button className="button button-plum" disabled={!newHabit.trim()}>＋ Add habit</button></div>
           <div className="habit-new-options"><label>Target days each week<select value={newHabitTarget} onChange={event => setNewHabitTarget(Number(event.target.value))}>{[1,2,3,4,5,6,7].map(value => <option key={value} value={value}>{value} {value === 1 ? 'day' : 'days'}</option>)}</select></label><label>Remind me at<input type="time" value={newHabitReminderTime} onChange={event => setNewHabitReminderTime(event.target.value)}/></label></div>
         </form>
