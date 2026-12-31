@@ -17,7 +17,7 @@ export function PeoplePortrait({ personId, compact = false, angle = 0 }: Props) 
   const person = PEOPLE[personId] || PEOPLE.marcus;
   return (
     <span className={'people-portrait' + (compact ? ' people-portrait-compact' : '')}>
-      <CharacterFigure character={person} angle={angle} pose="Relaxed"/>
+      <CharacterFigure character={person} angle={angle} pose="Relaxed" headOnly/>
     </span>
   );
 }
