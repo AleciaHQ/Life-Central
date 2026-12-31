@@ -284,9 +284,9 @@ const CITY_RESIDENTS = [
 ];
 
 const CAMPUS_CLASSMATES = [
-  { id: 'talia', name: 'Talia', role: 'Your study partner', icon: '👩🏻‍🎓', line: 'We should compare study notes before the next class.' },
-  { id: 'jayden', name: 'Jayden', role: 'Your course mate', icon: '🧑🏽‍🎓', line: 'Are you coming to the library after the lecture?' },
-  { id: 'imani', name: 'Imani', role: 'Your campus friend', icon: '👩🏾‍🎓', line: 'I found a lovely little café near the library. We should go sometime.' },
+  { id: 'talia', name: 'Talia', role: 'Your study partner', icon: '👩🏻‍🎓', line: 'Hey! I’m in the library revising our lecture notes. Want to study together?', activity: '📚 In the library · revising lecture notes', interest: 'Study plans and keeping on top of assignments' },
+  { id: 'jayden', name: 'Jayden', role: 'Your course mate', icon: '🧑🏽‍🎓', line: 'I’m taking a quick basketball break in the campus courtyard. How is your day going?', activity: '🏀 In the courtyard · taking a basketball break', interest: 'Sports, group work and campus events' },
+  { id: 'imani', name: 'Imani', role: 'Your campus friend', icon: '👩🏾‍🎓', line: 'I’m in the project room planning our next group presentation. Come and share your ideas!', activity: '💻 In the project room · planning a presentation', interest: 'Creative projects, presentations and café visits' },
 ];
 const PET_BREEDS: Record<PetType, string[]> = {
   Dog: ['Golden Retriever', 'Poodle', 'Dachshund', 'Beagle', 'Shih Tzu', 'German Shepherd', 'Chihuahua', 'Labrador'],
@@ -429,6 +429,7 @@ export default function App() {
   const [campusTopic, setCampusTopic] = useState<'checkin' | 'study'>('checkin');
   const [campusChatInput, setCampusChatInput] = useState('');
   const [campusCustomReply, setCampusCustomReply] = useState('');
+  const [campusConversationMessages, setCampusConversationMessages] = useState<{ sender: 'you' | 'friend'; text: string }[]>([]);
   const [campusMeetup, setCampusMeetup] = useState<{ friendId: string; locationId: string } | null>(null);
   const [cityNight, setCityNight] = useState(false);
   const [jamaicaMapOpen, setJamaicaMapOpen] = useState(false);
@@ -686,17 +687,59 @@ export default function App() {
     setCampusFriend(null);
     setOpenLocation(true);
   };
+  const replyToCampusFriend = (prompt: string) => {
+    const friend = CAMPUS_CLASSMATES.find(item => item.id === campusFriend);
+    if (!friend || !prompt.trim()) return;
+    const lower = prompt.toLowerCase();
+    let reply = 'That sounds good! Tell me a little more about what you are thinking.';
+    if (lower.includes('what are you doing') || lower.includes('where are you') || lower.includes('what you doing')) {
+      reply = friend.activity + '. Come and find me when you are ready.';
+    } else if (lower.includes('how') && lower.includes('school')) {
+      reply = 'School is going well. I am keeping up with my work and trying to make time for a few breaks. How are your classes going?';
+    } else if (lower.includes('study') || lower.includes('assignment') || lower.includes('notes')) {
+      reply = friend.id === 'talia'
+        ? 'Let’s open our notes and work through the lecture together. We can make a checklist of the parts we need to review.'
+        : friend.id === 'jayden'
+          ? 'I’m in! We can quiz each other after we finish the assignment. It is easier when we work as a team.'
+          : 'Let’s split the presentation into sections, gather our ideas and put the slides together.';
+    } else if (lower.includes('tea') || lower.includes('coffee') || lower.includes('café') || lower.includes('cafe')) {
+      reply = 'Yes, a tea break sounds lovely! Let’s meet at the café. I could use a little break.';
+    } else if (lower.includes('weekend')) {
+      reply = 'I am hoping to relax a little, catch up on a few things and spend time with friends. We should plan something!';
+    } else if (lower.includes('thank')) {
+      reply = 'You are welcome! That is what classmates are for. See you around campus!';
+    }
+    setCampusConversationMessages(current => [
+      ...current,
+      { sender: 'you', text: prompt.trim() },
+      { sender: 'friend', text: reply },
+    ]);
+  };
+
   const renderCampusCommons = () => {
     const friend = CAMPUS_CLASSMATES.find(item => item.id === campusFriend);
-    const dialogue = campusCustomReply || (!friend ? '' : campusTopic === 'study'
-      ? (friend.id === 'talia' ? 'Of course! Let’s compare our notes and work through the next assignment together. We can make a proper study plan.' : friend.id === 'jayden' ? 'I’m in! We can review the lecture notes, quiz each other and grab a snack afterwards.' : 'I would love that. Let’s choose a topic and help each other get ready for class.')
-      : (friend.id === 'talia' ? 'School is going well! I have been keeping up with my readings. How are you finding your classes this semester?' : friend.id === 'jayden' ? 'It has been busy, but I’m managing. How are your assignments coming along?' : 'I’m enjoying the semester so far. I’m trying to balance classes, friends and a little time to relax. How are you?'));
     return <section className="campus-commons panel">
-      <div className="campus-commons-heading"><div><span className="eyebrow">CAMPUS COMMONS</span><h2>People you can get to know</h2><p>Meet your classmates, have a little chat, study together or make plans after class.</p></div><span className="campus-commons-mark">☕</span></div>
-      <>
-        <div className="campus-friend-list">{CAMPUS_CLASSMATES.map(item => <button type="button" key={item.id} className={'campus-friend-card ' + (campusFriend === item.id ? 'selected' : '')} onClick={() => { setCampusFriend(item.id); setCampusTopic('checkin'); setCampusCustomReply(''); setCampusChatInput(''); }}><span className="campus-friend-avatar">{item.icon}</span><span className="campus-friend-copy"><strong>{item.name}</strong><small>{item.role}</small><em>Tap to say hello ↗</em></span></button>)}</div>
-        {friend && <div className="campus-chat-panel"><div className="campus-chat-person"><span>{friend.icon}</span><div><strong>{friend.name}</strong><small>{friend.role} · online on campus</small></div></div><div className="campus-chat-bubble"><strong>{friend.name}</strong><p>{dialogue}</p></div><div className="campus-chat-actions"><button type="button" className="button button-soft" onClick={() => { setCampusTopic('checkin'); setCampusCustomReply(''); }}>How’s school?</button><button type="button" className="button button-soft" onClick={() => { setCampusTopic('study'); setCampusCustomReply(''); }}>Study together</button><button type="button" className="button button-plum" onClick={() => startCampusMeetup('cafe')}>Let’s get tea ☕</button><button type="button" className="button button-soft" onClick={() => startCampusMeetup('park')}>Go to the park 🌳</button></div><form className="campus-chat-form" onSubmit={event => { event.preventDefault(); if (!campusChatInput.trim() || !friend) return; const q=campusChatInput.toLowerCase(); setCampusCustomReply(q.includes('weekend') ? 'I am hoping to relax a little and maybe meet up with friends. We should plan something!' : q.includes('tea') || q.includes('coffee') ? 'That sounds lovely! Let us meet at the café after class.' : q.includes('assignment') || q.includes('study') ? 'Let’s work through it together. We can compare notes and make a plan.' : 'I am glad you asked! It has been a busy semester, but I am doing well. What has been happening with you?'); setCampusChatInput(''); }}><input aria-label={'Message ' + friend.name} value={campusChatInput} onChange={event=>setCampusChatInput(event.target.value)} placeholder={'Say something to ' + friend.name + '…'}/><button type="submit" className="button button-plum" disabled={!campusChatInput.trim()}>Send</button></form></div>}
-      </>
+      <div className="campus-commons-heading"><div><span className="eyebrow">CAMPUS COMMONS</span><h2>People you can get to know</h2><p>Your classmates are doing their own thing around campus. Check in, join an activity or make plans together.</p></div><span className="campus-commons-mark">🎓</span></div>
+      <div className="campus-friend-list">{CAMPUS_CLASSMATES.map(item => <button type="button" key={item.id} className={'campus-friend-card ' + (campusFriend === item.id ? 'selected' : '')} onClick={() => { setCampusFriend(item.id); setCampusTopic('checkin'); setCampusCustomReply(''); setCampusChatInput(''); setCampusConversationMessages([{ sender: 'friend', text: item.line }]); }}>
+        <span className="campus-friend-avatar">{item.icon}</span>
+        <span className="campus-friend-copy"><strong>{item.name}</strong><small>{item.role}</small><em>{item.activity}</em><b>Open conversation ↗</b></span>
+      </button>)}</div>
+      {friend && <div className="campus-chat-panel">
+        <div className="campus-chat-person"><span>{friend.icon}</span><div><strong>{friend.name}</strong><small>{friend.role} · {friend.activity}</small></div></div>
+        <div className="campus-chat-messages" aria-live="polite">{campusConversationMessages.map((message,index) => <div key={index} className={'campus-chat-message ' + (message.sender === 'you' ? 'from-you' : 'from-friend')}><span>{message.sender === 'you' ? 'You' : friend.name}</span><p>{message.text}</p></div>)}</div>
+        <div className="campus-chat-actions">
+          <button type="button" className="button button-soft" onClick={() => replyToCampusFriend('How is school going?')}>How’s school?</button>
+          <button type="button" className="button button-soft" onClick={() => replyToCampusFriend('What are you doing right now?')}>What are you doing?</button>
+          <button type="button" className="button button-soft" onClick={() => replyToCampusFriend('Can we study together?')}>Study together</button>
+          <button type="button" className="button button-plum" onClick={() => replyToCampusFriend('Would you like to get tea?')}>Invite for tea ☕</button>
+          <button type="button" className="button button-soft" onClick={() => startCampusMeetup('cafe')}>Meet at the café ↗</button>
+          <button type="button" className="button button-soft" onClick={() => startCampusMeetup('park')}>Walk at the village green ↗</button>
+        </div>
+        <form className="campus-chat-form" onSubmit={event => { event.preventDefault(); if (!campusChatInput.trim()) return; replyToCampusFriend(campusChatInput); setCampusChatInput(''); }}>
+          <input aria-label={'Message ' + friend.name} value={campusChatInput} onChange={event => setCampusChatInput(event.target.value)} placeholder={'Message ' + friend.name + '…'}/>
+          <button type="submit" className="button button-plum" disabled={!campusChatInput.trim()}>Send</button>
+        </form>
+      </div>}
     </section>;
   };
 
@@ -722,7 +765,7 @@ export default function App() {
       <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to {data.homeTown || 'Kingston'} Village.</h1><p>Choose your parish on the Jamaica map, then explore a small Jamaican village in that part of the island.</p></div>
       <div className="city-intro-side">
         <button type="button" className="city-world-orbit" onClick={() => setJamaicaMapOpen(value => !value)} aria-expanded={jamaicaMapOpen} aria-label="Open the Jamaica map and choose one of fourteen parishes" title="Choose your Jamaican parish">
-          <span className="orbit-ring orbit-ring-back"/><span className="orbit-planet"><i className="planet-continent continent-one"/><i className="planet-continent continent-two"/><i className="planet-continent continent-three"/><span className="planet-latitude"/><span className="planet-longitude"/><i className="planet-shine"/></span><span className="orbit-ring orbit-ring-front"/><span className="orbit-spark orbit-spark-one">✦</span><span className="orbit-spark orbit-spark-two">✧</span>
+          <span className="orbit-planet"><i className="planet-continent continent-one"/><i className="planet-continent continent-two"/><i className="planet-continent continent-three"/><span className="planet-latitude"/><span className="planet-longitude"/><i className="planet-shine"/></span>
         </button>
         <div className="city-parish-chip"><strong>{data.homeTown || 'Kingston'}</strong><small>{data.homeParish || 'Kingston'} Parish · Jamaica</small><Pill tone="active">14 parishes</Pill></div>
       </div>
@@ -760,7 +803,6 @@ export default function App() {
         {locations.map(loc => <button type="button" key={loc.id} className={'city-map-spot map-' + loc.id} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }} aria-label={'Visit ' + loc.name}>
           <span className="city-map-building"><CityLandmark id={loc.id}/></span><strong>{loc.name}</strong><small>Explore ↗</small>
         </button>)}
-        <button type="button" className="city-map-pet" onClick={() => navigate('pet')} aria-label={'Visit ' + data.pet.name + ' the ' + data.pet.type}><PetArtwork pet={data.pet} small/><small>{data.pet.name}</small></button>
       </div>
       <div className="city-neighbours">
         <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE VILLAGE</span><h3>Meet your neighbours</h3></div><span>Choose a neighbour to start a conversation.</span></div>
@@ -787,6 +829,7 @@ export default function App() {
         <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' pet-playground-entry' : '')} aria-label={currentLocation.name}>
           <CityLandmark id={currentLocation.id}/><span className="scene-stamp">{currentLocation.type}</span>{currentLocation.id !== 'home' && <span className="scene-enter-apartment">Visit {currentLocation.name} <b>↗</b></span>}
         </div>
+        {(cityMeetup && cityMeetup.locationId === currentLocation.id && currentLocation.id === 'cafe') || (campusMeetup && campusMeetup.locationId === currentLocation.id && currentLocation.id === 'cafe') ? <div className="shared-tea-moment"><span className="tea-cup-emoji" aria-hidden="true">☕</span><div><strong>{cityMeetup ? CITY_RESIDENTS.find(person => person.id === cityMeetup.personId)?.name : CAMPUS_CLASSMATES.find(person => person.id === campusMeetup?.friendId)?.name} is here with you.</strong><p>You have found a table together. Sip your tea, catch up and enjoy the break. ☕</p></div><span className="tea-toast">Cheers!</span></div> : null}
         {currentLocation.id === 'home' ? <PetPlayground pet={data.pet} onPetChange={pet => setData(current => ({ ...current, pet }))} onActivityChange={setPetActivity} activity={petActivity}/> : <div className="city-location-footer">{campusMeetup && campusMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CAMPUS_CLASSMATES.find(item => item.id === campusMeetup.friendId)?.name} is meeting you here.</strong><p>You have made plans to spend a little time together. Choose your next activity when you arrive.</p></div>}{cityMeetup && cityMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CITY_RESIDENTS.find(item => item.id === cityMeetup.personId)?.name} is meeting you here.</strong><p>You made plans together. Your friend is now at this destination.</p></div>}{cityTransitMessage && <div className="campus-meetup-note"><strong>{cityTransitMessage}</strong><p>Choose an activity when you arrive.</p></div>}<div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to village</button><button type="button" className="button button-plum" onClick={continueToLocation}>Continue <span>↗</span></button></div></div>}
       </section>
     </div>}
