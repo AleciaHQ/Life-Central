@@ -5,7 +5,8 @@ import { Dashboard as OriginalDashboard } from './pages/Dashboard';
 import { Settings as OriginalSettings } from './pages/Settings';
 import { ReadingRoom, type ReadingBook, type ReadingPreferences, type ReadingSession, type ReadingTimer, type ReadingRoomData } from './components/ReadingRoom';
 import { Apartment, EMPTY_APARTMENT, type ApartmentData } from './components/Apartment';
-import { CharacterArtwork } from './components/CharacterArtwork';
+import { CharacterFigure, type CharacterLook } from './components/CharacterFigure';
+import { CharacterStudio } from './components/CharacterStudio';
 import { BibleRoom, type BibleData } from './components/BibleRoom';
 import { AcademicsRoom, type AcademicModule } from './components/AcademicsRoom';
 import { LifeWheel, DEFAULT_LIFE_WHEEL, type LifeWheelScores } from './components/LifeWheel';
@@ -18,7 +19,7 @@ type WellbeingCheckin = { date: string; feeling: string; note: string };
 type Note = { id: string; text: string; created: string };
 type Book = ReadingBook;
 type CharacterMood = 'happy' | 'sad' | 'overwhelmed' | 'tired';
-type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string; mood?: CharacterMood; bodyShape?: 'Petite' | 'Curvy' | 'Athletic' | 'Plus size' };
+type Character = CharacterLook & { preset: string; mood?: CharacterMood };
 type PetType = 'Dog' | 'Cat' | 'Rabbit' | 'Hamster' | 'Guinea pig' | 'Bird' | 'Turtle' | 'Fish';
 type PetProfile = { type: PetType; name: string; fur: string; mood: 'Playful' | 'Curious' | 'Sleepy'; breed?: string; body?: 'Slim' | 'Standard' | 'Round' | 'Fluffy'; coat?: 'Short' | 'Medium' | 'Long'; pattern?: 'Solid' | 'Patches' | 'Spots' | 'Stripes'; eyeColor?: string; accessory?: string };
 type Goal = { id: string; title: string; area: string };
@@ -296,7 +297,7 @@ function CityLandmark({ id }: { id: string }) {
 }
 
 function Avatar({ character, large = false }: { character: Character; large?: boolean }) {
-  return <CharacterArtwork name={character.name || 'Your character'} large={large}/>;
+  return <CharacterFigure character={character} large={large}/>;
 }
 function PetArtwork({ pet, small = false }: { pet: PetProfile; small?: boolean }) {
   const bodyStyle = pet.body ?? 'Standard';
@@ -723,15 +724,7 @@ export default function App() {
     <Apartment open={apartmentOpen} onClose={() => setApartmentOpen(false)} data={data.apartment} update={change => setData(current => ({ ...current, apartment: change(current.apartment) }))} completedTasks={completed} />
   </>;
   const renderCharacter = () => <>
-    <section className="page-intro"><div><span className="eyebrow">YOUR AVATAR, YOUR STYLE</span><h1>Character studio.</h1><p>Make this little world feel like yours. Your changes are saved on this device.</p></div><Pill tone="active">Level {level} · {xp} XP</Pill></section>
-    <div className="character-layout"><section className="character-preview panel"><div className="preview-top"><span className="eyebrow">LIVE PREVIEW</span><span className="preview-status"><i/> YOUR CHARACTER</span></div><div className="avatar-stage"><div className="avatar-stage-orb"/><Avatar character={characterDraft} large/></div><div className="character-nameplate"><strong>{characterDraft.name || 'Your character'}</strong><span>{characterDraft.preset} · {characterDraft.outfit} look</span></div><div className="character-pet-buddy"><PetArtwork pet={data.pet} small/><span><strong>{data.pet.name}</strong><small>Your companion</small></span></div><div className="character-stats"><div><span>LEVEL</span><strong>{level}</strong></div><div><span>XP EARNED</span><strong>{xp}</strong></div><div><span>COINS</span><strong>{coins}</strong></div></div></section>
-      <section className="panel character-reference-panel">
-        <div className="panel-heading"><div><span className="eyebrow">SUPPLIED REFERENCE ARTWORK</span><h2>Character image preserved</h2></div><span className="round-soft-icon">✦</span></div>
-        <p className="character-reference-copy">This preview uses the image you supplied directly. The pose, silhouette, body proportions, face, hair, clothing and original background are kept together as one artwork. Nothing is being redrawn or stretched.</p>
-        <label className="field-label">Character name<input value={characterDraft.name} onChange={event => setCharacterDraft(current => ({ ...current, name: event.target.value }))} placeholder="Name your character"/></label>
-        <button type="button" className="button button-plum character-reference-save" onClick={saveCharacter}>Save character name <span>✓</span></button>
-        <div className="character-reference-note"><strong>For future variations</strong><p>Different body shapes, poses, expressions and outfits need their own matching artwork. This image stays unchanged; I will not use sliders or filters to reshape it.</p></div>
-      </section></div>
+    <CharacterStudio character={characterDraft} onChange={patch => setCharacterDraft(current => ({ ...current, ...patch }))} onSave={saveCharacter}/>
     <section className="pet-studio panel">
       <div className="pet-studio-copy"><span className="eyebrow">YOUR LITTLE SIDEKICK</span><h2>Meet your pet.</h2><p>Your pet lives in your city and appears beside your neighbourhood map. Give them a name and a personality.</p>
         <div className="pet-studio-preview"><div className="pet-studio-art"><PetArtwork pet={data.pet}/></div><div><strong>{data.pet.name}</strong><small>{data.pet.breed || data.pet.type} · {data.pet.mood}</small></div></div>
