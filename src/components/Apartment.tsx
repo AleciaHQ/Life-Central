@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { CharacterFigure, type CharacterLook } from './CharacterFigure';
 
 export type ApartmentRoom = 'Living room' | 'Bedroom' | 'Kitchen' | 'Bathroom';
 export type ApartmentPlacement = { id: string; itemId: string };
@@ -77,12 +78,13 @@ function FurnitureArt({ itemId }: { itemId: string }) {
 
 const ROOM_CLASS: Record<ApartmentRoom, string> = { 'Living room': 'apt-living', Bedroom: 'apt-bedroom', Kitchen: 'apt-kitchen', Bathroom: 'apt-bathroom' };
 
-export function Apartment({ open, onClose, data, update, completedTasks }: {
+export function Apartment({ open, onClose, data, update, completedTasks, character }: {
   open: boolean;
   onClose: () => void;
   data: ApartmentData;
   update: (change: (current: ApartmentData) => ApartmentData) => void;
   completedTasks: number;
+  character: CharacterLook;
 }) {
   const [room, setRoom] = useState<ApartmentRoom>('Living room');
   const [showRewards, setShowRewards] = useState(false);
@@ -151,6 +153,7 @@ export function Apartment({ open, onClose, data, update, completedTasks }: {
                   return <div className={'apt-placed-item apt-item-' + (index % 6)} key={placement.id} title={item.name}><FurnitureArt itemId={item.id}/><small>{item.name}</small><button onClick={() => removeItem(placement.id)} aria-label={'Remove ' + item.name}>×</button></div>;
                 })}
               </div>
+              <div className="apt-player-character" aria-label={character.name + ' in the ' + room.toLowerCase()}><CharacterFigure character={character} large/><span>{character.name}</span></div>
               {placed.length === 0 && <div className="apt-empty-room"><span>✧</span><strong>A fresh start.</strong><small>Choose something from the furniture catalogue to decorate this room.</small></div>}
               <div className="apt-scene-nameplate">HOME CENTRAL · {room.toUpperCase()}</div>
             </div>
