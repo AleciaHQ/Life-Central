@@ -193,7 +193,6 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
       : currentPose === 'Arms raised'
         ? 'M212 273 Q238 248 245 211 Q248 190 240 172'
         : 'M212 273 Q232 289 236 332 L246 416 Q247 430 234 431';
-  const footY = bottomStyle === 'Mini skirt' || bottomStyle === 'Midi skirt' || isShort ? 430 : 430;
   const pantsLeft = wideLeg
     ? 'M113 410 Q136 420 158 412 L153 671 Q130 680 106 668 L94 464Z'
     : 'M117 410 Q138 420 158 413 L153 671 Q133 680 111 668 L108 464Z';
@@ -370,7 +369,6 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
           <linearGradient id={id + '-top'} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".22"/><stop offset=".28" stopColor={topColor}/><stop offset="1" stopColor={topColor}/></linearGradient>
           <linearGradient id={id + '-bottom'} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".16"/><stop offset=".32" stopColor={bottomColor}/><stop offset="1" stopColor={bottomColor}/></linearGradient>
           <linearGradient id={id + '-shoe'} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff"/><stop offset="1" stopColor={shoeColor}/></linearGradient>
-          <linearGradient id={id + '-top'} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".22"/><stop offset=".28" stopColor={topColor}/><stop offset="1" stopColor={topColor}/></linearGradient>
         </defs>
         <ellipse cx="160" cy="735" rx="73" ry="9" fill="#43383a" opacity=".12"/>
         {backView ? backFigure : sideView ? sideFigure : frontFigure}
