@@ -321,7 +321,7 @@ export function ReadingRoom({ data, update, today, notify }: {
   };
 
   const selectedBook = data.books.find((book) => book.id === openBookId);
-  const bookSummaryLines = (selectedBook?.description || '').replace(/\\s+/g, ' ').split(/(?<=[.!?])\\s+/).map(line => line.trim()).filter(Boolean);
+  const bookSummaryLines = (selectedBook?.description || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).map(line => line.trim()).filter(Boolean);
   const bookSummaryMain = bookSummaryLines.slice(0, Math.min(2, bookSummaryLines.length)).join(' ');
   const bookSummaryDetails = bookSummaryLines.slice(2, 5);
   const bookSummaryTakeaway = bookSummaryLines.length > 2 ? bookSummaryLines[bookSummaryLines.length - 1] : 'As you read, notice the idea, choice or question that stays with you afterwards.';
