@@ -12,7 +12,8 @@ import { LifeWheel, DEFAULT_LIFE_WHEEL, type LifeWheelScores } from './component
 type Category = 'Personal' | 'Academic' | 'Financial' | 'Career' | 'Spiritual' | 'Travel' | 'Wellness' | 'Review';
 type PageId = 'today' | 'city' | 'character' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'bible' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'lifewheel' | 'settings' | 'legacy';
 type Task = { id: string; title: string; date: string; category: Category; done: boolean; type: 'task' | 'event' | 'calling'; priority: 'Low' | 'Medium' | 'High'; notes?: string; dueTime?: string; endDate?: string };
-type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string; weeklyTarget?: number; reminderTime?: string };
+type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string; weeklyTarget?: number; reminderTime?: string; waterCups?: number; waterGoal?: number };
+type WellbeingCheckin = { date: string; feeling: string; note: string };
 type Note = { id: string; text: string; created: string };
 type Book = ReadingBook;
 type CharacterMood = 'happy' | 'sad' | 'overwhelmed' | 'tired';
@@ -20,7 +21,7 @@ type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin
 type PetType = 'Dog' | 'Cat' | 'Rabbit' | 'Hamster' | 'Guinea pig' | 'Bird' | 'Turtle' | 'Fish';
 type PetProfile = { type: PetType; name: string; fur: string; mood: 'Playful' | 'Curious' | 'Sleepy'; breed?: string; body?: 'Slim' | 'Standard' | 'Round' | 'Fluffy'; coat?: 'Short' | 'Medium' | 'Long'; pattern?: 'Solid' | 'Patches' | 'Spots' | 'Stripes'; eyeColor?: string; accessory?: string };
 type Goal = { id: string; title: string; area: string };
-type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; pet: PetProfile; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
+type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; pet: PetProfile; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string; wellbeing: WellbeingCheckin };
 
 const STORAGE_KEY = 'home-central-v1';
 const todayJamaica = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -101,7 +102,7 @@ const initialData: AppData = {
   tasks: initialTasks,
   habits: [
     { id: 'h1', name: 'Read a little', frequency: 'Daily', done: false, emoji: '📖', weeklyTarget: 7, reminderTime: '20:00' },
-    { id: 'h2', name: 'Drink enough water', frequency: 'Daily', done: false, emoji: '💧', weeklyTarget: 7, reminderTime: '15:00' },
+    { id: 'h2', name: 'Drink enough water', frequency: 'Daily', done: false, emoji: '💧', weeklyTarget: 7, reminderTime: '15:00', waterCups: 0, waterGoal: 8 },
     { id: 'h3', name: 'Prayer or quiet reflection', frequency: 'Daily', done: false, emoji: '🙏', weeklyTarget: 7, reminderTime: '07:00' },
     { id: 'h4', name: 'Move my body', frequency: '3 times a week', done: false, emoji: '🏃', weeklyTarget: 3, reminderTime: '17:30' },
   ],
@@ -125,6 +126,7 @@ const initialData: AppData = {
   resetChecks: [false, false, false, false, false, false, false, false],
   reflections: ['', '', '', '', '', '', '', ''],
   currency: 'JMD',
+  wellbeing: { date: todayJamaica(), feeling: 'Okay', note: '' },
 };
 
 function normalizeApartment(saved?: Partial<ApartmentData>): ApartmentData {
@@ -174,11 +176,13 @@ function loadData(): AppData {
       emoji: habit.emoji || habitEmojiFor(habit.name),
       weeklyTarget: habit.weeklyTarget ?? (Number(habit.frequency.match(/\d+/)?.[0]) || 7),
       reminderTime: habit.reminderTime ?? (habit.frequency === 'Daily' ? '20:00' : '17:30'),
+      waterCups: savedHabitDate === todayJamaica() ? (habit.waterCups ?? 0) : 0,
+      waterGoal: habit.waterGoal ?? 8,
     }));
     const habits = savedHabitDate === todayJamaica() ? enrichedHabits : enrichedHabits.map(h => ({ ...h, done: false }));
     const habitHistory: Record<string, string[]> = Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []]));
     if (savedHabitDate === todayJamaica()) savedHabits.forEach(habit => { if (habit.done) habitHistory[habit.id] = [...new Set([...(habitHistory[habit.id] ?? []), todayJamaica()])]; });
-    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory, lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [], reflections: Array.isArray(parsed.bible?.reflections) ? parsed.bible.reflections : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, pet: { ...initialData.pet, ...parsed.pet }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
+    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory, lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [], reflections: Array.isArray(parsed.bible?.reflections) ? parsed.bible.reflections : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, pet: { ...initialData.pet, ...parsed.pet }, wellbeing: { ...initialData.wellbeing, ...parsed.wellbeing }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
   } catch { return initialData; }
 }
 
@@ -201,6 +205,11 @@ const locations = [
   { id: 'cafe', name: 'The city café', type: 'SOCIAL & REST', icon: '☕', desc: 'A cosy place to pause, recharge and meet the city characters.', activity: 'Take a break, make a note or collect a side quest.', color: 'sage' },
   { id: 'travel', name: 'Travel terminal', type: 'YOUR NEXT ADVENTURE', icon: '✈', desc: 'Turn future travel ideas into clear plans and achievable steps.', activity: 'Explore destinations, budgets, documents and travel dates.', color: 'blue' },
   { id: 'quest', name: 'Calling board', type: 'SPECIAL QUESTS', icon: '✦', desc: 'See the next meaningful challenge connected to your real-life goals.', activity: 'Review your active calling and choose your next step.', color: 'lilac' },
+  { id: 'bakery', name: 'Narnia’s Bakery', type: 'FOOD & COMMUNITY', icon: '🥐', desc: 'A warm corner bakery with fresh bread, pastries and a friendly counter. Narnia is usually here baking.', activity: 'Visit Narnia, pick up something fresh and catch up over a pastry.', color: 'peach' },
+  { id: 'mechanic', name: 'Andre’s Auto Garage', type: 'TRANSPORT & SERVICE', icon: '🚗', desc: 'A neighbourhood garage with service bays, tools and cars coming in for repairs.', activity: 'Meet Andre, ask about car care or check in on the city’s vehicles.', color: 'blue' },
+  { id: 'vet', name: 'Paws & Whiskers Veterinary Clinic', type: 'ANIMAL CARE', icon: '🐾', desc: 'A bright veterinary clinic where pets can get check-ups and gentle care.', activity: 'Visit Nazara for pet wellness advice and a routine check-up.', color: 'sage' },
+  { id: 'police', name: 'Community Police Station', type: 'PUBLIC SAFETY', icon: '🚓', desc: 'A neighbourhood police station with a front desk and community officers.', activity: 'Meet the community officer and learn about neighbourhood safety.', color: 'blue' },
+  { id: 'florist', name: 'Nia’s Flower Shop', type: 'FLOWERS & HOME', icon: '💐', desc: 'A little flower shop filled with seasonal bouquets and potted plants.', activity: 'Visit Nia and choose a bouquet or a plant for your apartment.', color: 'sage' },
 ];
 const presetCharacters: Record<string, Partial<Character>> = {
   Maya: { gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops' },
@@ -211,9 +220,15 @@ const presetCharacters: Record<string, Partial<Character>> = {
   Jordan: { gender: 'Male', skin: '#704532', hair: 'Locs', hairColor: '#171717', outfit: 'Weekend', accessory: 'Necklace' },
 };
 const CITY_RESIDENTS = [
-  { id: 'zara', name: 'Zara', role: 'Your neighbour', icon: '👩🏽', line: 'I am heading to the park. A little fresh air always helps me reset.' },
-  { id: 'nia', name: 'Nia', role: 'The florist', icon: '👩🏾‍🌾', line: 'I have fresh flowers in the shop today. A little colour makes a home feel special.' },
-  { id: 'marcus', name: 'Marcus', role: 'Your city guide', icon: '🧑🏽', line: 'There are more places to discover. Take your time exploring.' },
+  { id: 'marcus', name: 'Marcus', role: 'Community guide', workplace: 'police', icon: '🧑🏽', line: 'Welcome back! I can show you around. There is a lovely bakery, a park and a few new places to discover.' },
+  { id: 'narnia', name: 'Narnia', role: 'Baker & bakery owner', workplace: 'bakery', icon: '👩🏽‍🍳', line: 'The cinnamon rolls just came out of the oven. Have you tried our red velvet cupcakes?' },
+  { id: 'nazara', name: 'Nazara', role: 'Veterinarian', workplace: 'vet', icon: '👩🏾‍⚕️', line: 'How is your little companion doing? I would love to meet your pet and make sure they are feeling their best.' },
+  { id: 'nia', name: 'Nia', role: 'Florist', workplace: 'florist', icon: '👩🏾‍🌾', line: 'I have fresh flowers in the shop today. A little colour makes a home feel special.' },
+  { id: 'andre', name: 'Andre', role: 'Mechanic', workplace: 'mechanic', icon: '🧑🏽‍🔧', line: 'I am finishing a tune-up. The city cars need a little care too!' },
+  { id: 'zara', name: 'Zara', role: 'Neighbour & friend', workplace: 'cafe', icon: '👩🏽', line: 'I was hoping to catch you! Would you like to take a walk or have tea later?' },
+  { id: 'simone', name: 'Simone', role: 'Community nurse', workplace: 'hospital', icon: '👩🏽‍⚕️', line: 'Remember to take care of yourself. How have you been feeling lately?' },
+  { id: 'devon', name: 'Devon', role: 'City bus driver', workplace: 'travel', icon: '🧑🏽‍✈️', line: 'The campus route is running. Hop on when you are ready to head to class.' },
+  { id: 'officer-james', name: 'Officer James', role: 'Community police officer', workplace: 'police', icon: '👮🏽', line: 'Good to see you. We are keeping an eye on the neighbourhood and helping everyone feel safe.' },
 ];
 const CAMPUS_CLASSMATES = [
   { id: 'talia', name: 'Talia', role: 'Your study partner', icon: '👩🏻‍🎓', line: 'We should compare study notes before the next class.' },
@@ -461,6 +476,10 @@ export default function App() {
   const [selectedLocation, setSelectedLocation] = useState('home');
   const [openLocation, setOpenLocation] = useState(false);
   const [cityResident, setCityResident] = useState<string | null>(null);
+  const [cityConversation, setCityConversation] = useState('');
+  const [cityChatInput, setCityChatInput] = useState('');
+  const [cityMeetup, setCityMeetup] = useState<{ personId: string; locationId: string } | null>(null);
+  const [cityTransitMessage, setCityTransitMessage] = useState('');
   const [campusFriend, setCampusFriend] = useState<string | null>(null);
   const [campusTopic, setCampusTopic] = useState<'checkin' | 'study'>('checkin');
   const [campusMeetup, setCampusMeetup] = useState<{ friendId: string; locationId: string } | null>(null);
@@ -524,6 +543,7 @@ export default function App() {
   const completionRate = data.tasks.length ? Math.round((completed / data.tasks.length) * 100) : 0;
   const currentLocation = locations.find(l => l.id === selectedLocation) ?? locations[0];
   const completedAcademicTasks = data.tasks.filter(task => task.category === 'Academic' && task.done).length;
+  const selectedCityPerson = CITY_RESIDENTS.find(person => person.id === cityResident);
   const activeCalling = [...pending].sort((a, b) => a.date.localeCompare(b.date))[0];
   const pageTitle = navGroups.flatMap(g => g.items).find(i => i.id === page)?.label ?? 'Home';
 
@@ -556,6 +576,24 @@ export default function App() {
   const addQuickTask = (title: string, category: Category = 'Personal', date = today) => setData(d => ({ ...d, tasks: [...d.tasks, { id: uid(), title, category, date, done: false, type: 'task', priority: 'Medium' }] }));
   const saveCharacter = () => { const next = { ...data, character: characterDraft }; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* browser storage may be unavailable */ } setData(next); notify('Your character and outfit have been saved.'); };
   const savePet = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* browser storage may be unavailable */ } notify(`${data.pet.name} has been saved to your city.`); };
+  const openCityPerson = (personId: string) => { const person = CITY_RESIDENTS.find(item => item.id === personId); setCityResident(personId); setCityConversation(person?.line ?? 'Hello! It is nice to see you.'); setCityChatInput(''); };
+  const answerCityPerson = (prompt: string) => {
+    const person = CITY_RESIDENTS.find(item => item.id === cityResident);
+    if (!person) return;
+    const lower = prompt.toLowerCase();
+    let reply = 'That is a good question! I like that you asked. Tell me a little more about what you have in mind.';
+    if (lower.includes('how are') || lower.includes('feeling')) reply = person.id === 'simone' ? 'I am doing well, thank you. More importantly, how are you feeling today? Please do not ignore it if something feels wrong.' : 'I am doing well, thank you for asking! It has been a full day, but I am glad we got to catch up. How are you?';
+    else if (lower.includes('work') || lower.includes('job') || lower.includes('do')) reply = `I work as ${person.role.toLowerCase()}. You can visit me at ${locations.find(place => place.id === person.workplace)?.name ?? 'my workplace'}. Come by any time!`;
+    else if (lower.includes('school') || lower.includes('study') || lower.includes('class')) reply = 'School can get busy, but taking it one assignment at a time helps. Have you had a chance to rest between your classes?';
+    else if (lower.includes('tea') || lower.includes('coffee')) reply = 'I would love that! Meet me at the city café. It will be nice to sit down and talk properly.';
+    else if (lower.includes('park') || lower.includes('walk')) reply = 'A little fresh air sounds lovely. Let us meet by the fountain at the park.';
+    else if (lower.includes('pet') || lower.includes('dog') || lower.includes('cat')) reply = person.id === 'nazara' ? `I would be happy to see ${data.pet.name}. Bring your little companion by the clinic for a friendly check-in.` : `${data.pet.name} sounds like a lovely companion. I hope we get to meet them around town!`;
+    else if (lower.includes('city') || lower.includes('place') || lower.includes('visit')) reply = 'There is plenty to do here! You can visit our workplaces, stop at the bakery, meet friends for tea or catch the bus to campus.';
+    setCityConversation(reply);
+  };
+  const visitCityPerson = () => { if (!selectedCityPerson) return; setCityMeetup({ personId: selectedCityPerson.id, locationId: selectedCityPerson.workplace }); setSelectedLocation(selectedCityPerson.workplace); setOpenLocation(true); setCityTransitMessage('You walked over to ' + selectedCityPerson.name + '’s workplace.'); };
+  const planCityMeetup = (placeId: string) => { if (!selectedCityPerson) return; setCityMeetup({ personId: selectedCityPerson.id, locationId: placeId }); setSelectedLocation(placeId); setOpenLocation(true); setCityTransitMessage(`${selectedCityPerson.name} agreed to meet you at ${locations.find(place => place.id === placeId)?.name ?? 'your destination'}.`); };
+  const rideCityBus = (placeId: string) => { const place = locations.find(item => item.id === placeId); setSelectedLocation(placeId); setOpenLocation(true); setCityMeetup(null); setCityTransitMessage(`You boarded Devon’s city bus to ${place?.name ?? 'your destination'}.`); };
   const addGoal = (title: string, area: string) => { if (data.goals.some(g => g.title === title)) return; setData(d => ({ ...d, goals: [...d.goals, { id: uid(), title, area }] })); notify('Suggested goal saved. You can edit it any time.'); };
   const exportData = () => { const blob = new Blob([JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'home-central-backup.json'; a.click(); URL.revokeObjectURL(url); notify('Your backup has been downloaded.'); };
   const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed, books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory: Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []])), lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [], reflections: Array.isArray(parsed.bible?.reflections) ? parsed.bible.reflections : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, pet: { ...initialData.pet, ...parsed.pet } }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
@@ -660,10 +698,10 @@ export default function App() {
       : (friend.id === 'talia' ? 'School is going well! I have been keeping up with my readings. How are you finding your classes this semester?' : friend.id === 'jayden' ? 'It has been busy, but I’m managing. How are your assignments coming along?' : 'I’m enjoying the semester so far. I’m trying to balance classes, friends and a little time to relax. How are you?');
     return <section className="campus-commons panel">
       <div className="campus-commons-heading"><div><span className="eyebrow">CAMPUS COMMONS</span><h2>People you can get to know</h2><p>Meet your classmates, have a little chat, study together or make plans after class.</p></div><span className="campus-commons-mark">☕</span></div>
-      {completedAcademicTasks > 0 ? <>
+      <>
         <div className="campus-friend-list">{CAMPUS_CLASSMATES.map(item => <button type="button" key={item.id} className={'campus-friend-card ' + (campusFriend === item.id ? 'selected' : '')} onClick={() => { setCampusFriend(item.id); setCampusTopic('checkin'); }}><span className="campus-friend-avatar">{item.icon}</span><span className="campus-friend-copy"><strong>{item.name}</strong><small>{item.role}</small><em>Tap to say hello ↗</em></span></button>)}</div>
         {friend && <div className="campus-chat-panel"><div className="campus-chat-person"><span>{friend.icon}</span><div><strong>{friend.name}</strong><small>{friend.role} · online on campus</small></div></div><div className="campus-chat-bubble"><strong>{friend.name}</strong><p>{dialogue}</p></div><div className="campus-chat-actions"><button type="button" className="button button-soft" onClick={() => setCampusTopic('checkin')}>How’s school?</button><button type="button" className="button button-soft" onClick={() => setCampusTopic('study')}>Study together</button><button type="button" className="button button-plum" onClick={() => startCampusMeetup('cafe')}>Let’s get tea ☕</button><button type="button" className="button button-soft" onClick={() => startCampusMeetup('park')}>Go to the park 🌳</button></div></div>}
-      </> : <div className="campus-social-locked"><strong>Your campus circle is waiting.</strong><p>Complete your first academic task to meet Talia, Jayden and Imani in the Campus Commons.</p><button type="button" className="button button-soft" onClick={() => navigate('school')}>View academic tasks ↗</button></div>}
+      </>
     </section>;
   };
 
@@ -679,6 +717,7 @@ export default function App() {
     else if (currentLocation.id === 'career') navigate('school');
     else if (currentLocation.id === 'cafe') navigate('library');
     else if (currentLocation.id === 'travel') navigate('calendar');
+    else if (currentLocation.id === 'bakery' || currentLocation.id === 'florist' || currentLocation.id === 'mechanic' || currentLocation.id === 'vet' || currentLocation.id === 'police') { setOpenLocation(false); notify(`You are visiting ${currentLocation.name}. Find the staff member in the city community list to chat.`); }
     else navigate('goals');
   };
 
@@ -694,8 +733,12 @@ export default function App() {
       </div>
     </section>
     <section className="city-banner">
-      <div className="city-sky"><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-lamp city-lamp-one"><i/></div><div className="city-lamp city-lamp-two"><i/></div><div className="city-walker" aria-label="Your character walking steadily through the city"><Avatar character={data.character} large/></div><div className="city-road"/></div>
-      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · A LIVING NEIGHBOURHOOD</span><h2>Your city, in daylight.</h2><p>Warm streets, little lights and familiar faces.</p></div>
+      <div className="city-sky"><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-lamp city-lamp-one"><i/></div><div className="city-lamp city-lamp-two"><i/></div><div className="city-traffic-lane"><span className="city-car car-one"/><span className="city-car car-two"/><span className="city-bus-vehicle">BUS</span></div><div className="city-walker" aria-label="Your character walking through the city with your pet"><Avatar character={data.character} large/><PetArtwork pet={data.pet} small/></div><div className="city-road"/></div>
+      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · A LIVING NEIGHBOURHOOD</span><h2>Your city, in daylight.</h2><p>Cars on the road, friendly faces and places to visit.</p></div>
+    </section>
+    <section className="city-life-tools">
+      <div className="city-wellbeing-card panel"><div><span className="eyebrow">A QUICK CHECK-IN</span><h2>How are you feeling today?</h2><p>Choose the closest match. Your check-in is saved to this device.</p></div><div className="wellbeing-feelings">{['Great','Okay','Tired','Unwell','Sick'].map(feeling => <button type="button" key={feeling} className={data.wellbeing.feeling === feeling && data.wellbeing.date === today ? 'active' : ''} onClick={() => { setData(current => ({ ...current, wellbeing: { ...current.wellbeing, date: today, feeling } })); if (feeling === 'Sick' || feeling === 'Unwell') { setSelectedLocation('hospital'); setOpenLocation(true); setCityTransitMessage('You checked in as ' + feeling.toLowerCase() + '. The community hospital is ready for your visit.'); } }}><span>{({Great:'😊',Okay:'🙂',Tired:'😴',Unwell:'🤒',Sick:'🤧'} as Record<string,string>)[feeling]}</span><small>{feeling}</small></button>)}</div><label className="city-health-note">Anything you want to note?<input value={data.wellbeing.note} onChange={event => setData(current => ({ ...current, wellbeing: { ...current.wellbeing, date: today, note: event.target.value } }))} placeholder="A little note about how you feel..."/></label></div>
+      <div className="city-transit-card panel"><div><span className="eyebrow">GETTING AROUND</span><h2>Catch the city bus</h2><p>Devon is on the route. Choose where you are heading.</p></div><div className="city-transit-actions"><button type="button" className="button button-plum" onClick={() => rideCityBus('campus')}>🚌 Ride to campus</button><button type="button" className="button button-soft" onClick={() => rideCityBus('library')}>Ride to library</button><button type="button" className="button button-soft" onClick={() => rideCityBus('park')}>Ride to the park</button></div></div>
     </section>
     <section className="city-map-section panel">
       <div className="city-map-heading"><div><span className="eyebrow">THE NEIGHBOURHOOD MAP</span><h2>Explore the city</h2><p>Tap a building or green space to visit. This is your city view.</p></div><span className="city-map-key"><i/> Open location</span></div>
@@ -712,8 +755,8 @@ export default function App() {
       </div>
       <div className="city-neighbours">
         <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE CITY</span><h3>Meet your neighbours</h3></div><span>Little conversations make a city feel alive.</span></div>
-        <div className="city-resident-list">{CITY_RESIDENTS.map(resident => <button type="button" key={resident.id} className={cityResident === resident.id ? 'active' : ''} onClick={() => setCityResident(cityResident === resident.id ? null : resident.id)}><span>{resident.icon}</span><strong>{resident.name}</strong><small>{resident.role}</small></button>)}</div>
-        {cityResident && <div className="city-resident-dialogue"><span className="city-dialogue-avatar">{CITY_RESIDENTS.find(resident => resident.id === cityResident)?.icon}</span><div><strong>{CITY_RESIDENTS.find(resident => resident.id === cityResident)?.name}</strong><p>“{CITY_RESIDENTS.find(resident => resident.id === cityResident)?.line}”</p></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close conversation">×</button></div>}
+        <div className="city-resident-list">{CITY_RESIDENTS.map(resident => <button type="button" key={resident.id} className={cityResident === resident.id ? 'active' : ''} onClick={() => openCityPerson(resident.id)}><span>{resident.icon}</span><strong>{resident.name}</strong><small>{resident.role}</small></button>)}</div>
+        {selectedCityPerson && <div className="city-resident-dialogue city-resident-chat"><span className="city-dialogue-avatar">{selectedCityPerson.icon}</span><div className="city-dialogue-main"><strong>{selectedCityPerson.name} · {selectedCityPerson.role}</strong><p>{cityConversation || selectedCityPerson.line}</p><div className="city-chat-quick-actions"><button type="button" onClick={() => answerCityPerson('How are you feeling today?')}>How are you?</button><button type="button" onClick={() => answerCityPerson('What do you do for work?')}>Tell me about your work</button><button type="button" onClick={() => planCityMeetup('cafe')}>Have tea ☕</button><button type="button" onClick={() => planCityMeetup('park')}>Visit the park 🌳</button><button type="button" onClick={visitCityPerson}>Visit workplace ↗</button></div><form className="city-chat-form" onSubmit={event => { event.preventDefault(); if (!cityChatInput.trim()) return; answerCityPerson(cityChatInput); setCityChatInput(''); }}><input aria-label={'Message ' + selectedCityPerson.name} value={cityChatInput} onChange={event => setCityChatInput(event.target.value)} placeholder={'Say something to ' + selectedCityPerson.name + '…'}/><button type="submit" className="button button-plum" disabled={!cityChatInput.trim()}>Send</button></form></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close conversation">×</button></div>}
         {renderCampusCommons()}
       </div>
     </section>
@@ -726,7 +769,7 @@ export default function App() {
         <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' apartment-scene-entry' : '')} role="button" tabIndex={0} aria-label={'Enter ' + currentLocation.name} onClick={() => { if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); } }}>
           <CityLandmark id={currentLocation.id}/><span className="scene-stamp">{currentLocation.type}</span><span className="scene-enter-apartment">Enter {currentLocation.name} <b>↗</b></span>
         </div>
-        <div className="city-location-footer">{campusMeetup && campusMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CAMPUS_CLASSMATES.find(item => item.id === campusMeetup.friendId)?.name} is meeting you here.</strong><p>You have made plans to spend a little time together. Choose your next activity when you arrive.</p></div>}<div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={enterApartment}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Enter {currentLocation.name} <span>↗</span></button>}</div></div>
+        <div className="city-location-footer">{campusMeetup && campusMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CAMPUS_CLASSMATES.find(item => item.id === campusMeetup.friendId)?.name} is meeting you here.</strong><p>You have made plans to spend a little time together. Choose your next activity when you arrive.</p></div>}{cityMeetup && cityMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CITY_RESIDENTS.find(item => item.id === cityMeetup.personId)?.name} is meeting you here.</strong><p>You made plans together. Your friend is now at this destination.</p></div>}{cityTransitMessage && <div className="campus-meetup-note"><strong>{cityTransitMessage}</strong><p>City transport is part of your journey. Choose an activity when you arrive.</p></div>}<div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={enterApartment}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Enter {currentLocation.name} <span>↗</span></button>}</div></div>
       </section>
     </div>}
     <Apartment open={apartmentOpen} onClose={() => setApartmentOpen(false)} data={data.apartment} update={change => setData(current => ({ ...current, apartment: change(current.apartment) }))} completedTasks={completed} />
@@ -979,7 +1022,7 @@ export default function App() {
     </>;
   };
 
-  const renderLifeWheel = () => <LifeWheel scores={data.lifeWheel} update={(area, score) => setData(current => ({ ...current, lifeWheel: { ...current.lifeWheel, [area]: score } }))} />;
+  const renderLifeWheel = () => <LifeWheel scores={data.lifeWheel} update={(area, score) => setData(current => ({ ...current, lifeWheel: { ...current.lifeWheel, [area]: score } }))} onSelect={(area) => { const destination: Record<string, PageId> = { health: 'habits', career: 'school', money: 'settings', relationships: 'city', personal: 'goals', spiritual: 'bible', fun: 'city', environment: 'today' }; navigate(destination[area] ?? 'today'); }} />;
 
   const renderSettings = () => <><section className="page-intro"><div><span className="eyebrow">MAKE HOME CENTRAL YOURS</span><h1>Settings &amp; Privacy</h1><p>Your preferences and your data stay in your hands.</p></div><Pill tone="active">Saved on this device</Pill></section><div className="settings-layout"><section className="panel"><span className="eyebrow">YOUR PROFILE</span><h2>Personal details</h2><label className="field-label">Display name<input value={data.character.name} onChange={e => setData(d => ({ ...d, character: { ...d.character, name: e.target.value } }))}/></label><label className="field-label">Primary currency<select value={data.currency} onChange={e => setData(d => ({ ...d, currency: e.target.value }))}><option>JMD</option><option>USD</option><option>GBP</option><option>CAD</option></select></label><div className="setting-readonly"><span>Default location</span><strong>Jamaica</strong></div><div className="setting-readonly"><span>Time zone</span><strong>America/Jamaica</strong></div></section><section className="panel"><span className="eyebrow">YOUR DATA</span><h2>Backup & restore</h2><p className="panel-subtitle">Your current version saves to this browser's local storage. Export a backup before clearing browser data or moving devices.</p><button className="button button-plum full-button" onClick={exportData}>↓ Export my data</button><label className="button button-soft full-button import-label">↑ Restore from backup<input type="file" accept="application/json" onChange={importData}/></label><div className="privacy-note"><span>♧</span><p>No bank connection or external AI service is enabled. Your data is not sent to a server by this starter build.</p></div></section></div><OriginalSettings /></>;
 
