@@ -17,8 +17,10 @@ type Note = { id: string; text: string; created: string };
 type Book = ReadingBook;
 type CharacterMood = 'happy' | 'sad' | 'overwhelmed' | 'tired';
 type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string; mood?: CharacterMood };
+type PetType = 'Dog' | 'Cat' | 'Rabbit';
+type PetProfile = { type: PetType; name: string; mood: 'Playful' | 'Curious' | 'Sleepy' };
 type Goal = { id: string; title: string; area: string };
-type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
+type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; pet: PetProfile; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
 
 const STORAGE_KEY = 'home-central-v1';
 const todayJamaica = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -115,9 +117,10 @@ const initialData: AppData = {
   readingSessions: [],
   readingTimer: { durationSeconds: 0, remainingSeconds: 0, endsAt: null, startedAt: null, paused: false, bookId: null },
   modules: [],
-  bible: { bookmarks: [], planCompleted: [], prayers: [] },
+  bible: { bookmarks: [], planCompleted: [], prayers: [], reflections: [] },
   apartment: EMPTY_APARTMENT,
   character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops', mood: 'happy' },
+  pet: { type: 'Dog', name: 'Milo', mood: 'Playful' },
   goals: [],
   resetChecks: [false, false, false, false, false, false, false, false],
   reflections: ['', '', '', '', '', '', '', ''],
@@ -175,7 +178,7 @@ function loadData(): AppData {
     const habits = savedHabitDate === todayJamaica() ? enrichedHabits : enrichedHabits.map(h => ({ ...h, done: false }));
     const habitHistory: Record<string, string[]> = Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []]));
     if (savedHabitDate === todayJamaica()) savedHabits.forEach(habit => { if (habit.done) habitHistory[habit.id] = [...new Set([...(habitHistory[habit.id] ?? []), todayJamaica()])]; });
-    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory, lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
+    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory, lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [], reflections: Array.isArray(parsed.bible?.reflections) ? parsed.bible.reflections : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, pet: { ...initialData.pet, ...parsed.pet }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
   } catch { return initialData; }
 }
 
@@ -191,6 +194,8 @@ const locations = [
   { id: 'finance', name: 'Financial district', type: 'MONEY & PLANNING', icon: '＄', desc: 'Build a stronger financial foundation one thoughtful decision at a time.', activity: 'Review your savings goal, plan a budget or learn about saving options.', color: 'peach' },
   { id: 'career', name: 'Career district', type: 'WORK & BUSINESS', icon: '↗', desc: 'Grow your professional life and make room for new opportunities.', activity: 'Work on your CV, career skills, job applications or business plans.', color: 'blue' },
   { id: 'wellness', name: 'Wellness centre', type: 'WELLBEING', icon: '☼', desc: 'A gentle space for movement, rest and looking after yourself.', activity: 'Plan movement, hydration, sleep and personal care routines.', color: 'sage' },
+  { id: 'park', name: 'City park', type: 'OUTDOORS & COMMUNITY', icon: '🌳', desc: 'A green neighbourhood park with walking paths, benches and room to meet the people who live here.', activity: 'Take a walk, check in with your wellbeing habits and meet neighbours around the park.', color: 'sage' },
+  { id: 'hospital', name: 'Community hospital', type: 'HEALTH & WELLNESS', icon: '🏥', desc: 'A neighbourhood health landmark in the city map.', activity: 'Visit your wellness routines and keep health-related plans organised.', color: 'blue' },
   { id: 'spiritual', name: 'Quiet sanctuary', type: 'SPIRITUAL LIFE', icon: '✧', desc: 'Slow down and make space for faith, gratitude and reflection.', activity: 'Choose a scripture, set a prayer intention or write a reflection.', color: 'lilac' },
   { id: 'shopping', name: 'Shopping avenue', type: 'STYLE & HOME', icon: '◇', desc: 'Explore fashion, beauty and home items using your virtual rewards.', activity: 'Browse outfits, accessories and apartment decorations.', color: 'peach' },
   { id: 'cafe', name: 'The city café', type: 'SOCIAL & REST', icon: '☕', desc: 'A cosy place to pause, recharge and meet the city characters.', activity: 'Take a break, make a note or collect a side quest.', color: 'sage' },
@@ -205,6 +210,16 @@ const presetCharacters: Record<string, Partial<Character>> = {
   Kai: { gender: 'Male', skin: '#f1c6a5', hair: 'Wavy', hairColor: '#733f2d', outfit: 'Work', accessory: 'Glasses' },
   Jordan: { gender: 'Male', skin: '#704532', hair: 'Locs', hairColor: '#171717', outfit: 'Weekend', accessory: 'Necklace' },
 };
+const CITY_RESIDENTS = [
+  { id: 'zara', name: 'Zara', role: 'Your neighbour', icon: '👩🏽', line: 'I am heading to the park. A little fresh air always helps me reset.' },
+  { id: 'nia', name: 'Nia', role: 'The florist', icon: '👩🏾‍🌾', line: 'I have fresh flowers in the shop today. A little colour makes a home feel special.' },
+  { id: 'marcus', name: 'Marcus', role: 'Your city guide', icon: '🧑🏽', line: 'There are more places to discover. Take your time exploring.' },
+];
+const CAMPUS_CLASSMATES = [
+  { id: 'talia', name: 'Talia', role: 'Your study partner', icon: '👩🏻‍🎓', line: 'We should compare study notes before the next class.' },
+  { id: 'jayden', name: 'Jayden', role: 'Your course mate', icon: '🧑🏽‍🎓', line: 'Are you coming to the library after the lecture?' },
+];
+
 const suggestedGoals = [
   { area: 'Financial growth', items: ['Create a monthly budget', 'Set an emergency fund target', 'Track income and expenses', 'Build a travel savings plan', 'Complete a monthly money review'] },
   { area: 'Education', items: ['Schedule weekly study sessions', 'Build a portfolio of completed projects', 'Strengthen Excel and data analysis skills', 'Review academic performance monthly'] },
@@ -217,77 +232,101 @@ const suggestedGoals = [
 
 function Avatar({ character, large = false }: { character: Character; large?: boolean }) {
   const outfitColours: Record<string, string> = {
-    Everyday: '#3b8c7d', Campus: '#6f719b', Work: '#455c76', Church: '#9b789d',
-    Gym: '#3b907e', Sleepwear: '#8b80b5', Weekend: '#c17a83',
+    Everyday: '#3f8d80', Campus: '#7377a7', Work: '#435c78', Church: '#99769f',
+    Gym: '#398d7c', Sleepwear: '#8b80b5', Weekend: '#c17d86',
   };
-  const outfit = outfitColours[character.outfit] || '#3b8c7d';
-  const isLongHair = ['Locs', 'Braids', 'Straight', 'Wavy'].includes(character.hair);
+  const outfit = outfitColours[character.outfit] || outfitColours.Everyday;
   const curl = character.hair === 'Curly' || character.hair === 'Afro';
-  const hairBack = character.hair === 'Short'
-    ? 'M82 104 C72 67 97 37 132 39 C170 39 190 71 177 111 L170 144 L154 130 L107 130 L91 147Z'
-    : character.hair === 'Straight'
-      ? 'M82 99 C75 50 106 31 136 35 C173 38 190 67 180 112 L176 248 Q163 263 151 246 L153 127 Q125 145 97 126 L91 244 Q76 257 69 241Z'
-      : character.hair === 'Locs' || character.hair === 'Braids'
-        ? 'M78 102 C72 54 105 30 137 35 C173 37 190 69 180 111 L192 231 Q184 259 170 249 L160 131 Q128 145 96 128 L81 250 Q64 259 60 239 L77 116Z'
-        : character.hair === 'Bun'
-          ? 'M83 99 C77 53 105 34 134 35 C169 35 188 66 178 109 L164 140 Q142 123 98 131 L87 143Z'
-          : character.hair === 'Wavy'
-            ? 'M80 102 C73 54 105 30 137 35 C174 38 190 69 178 112 Q192 141 177 166 Q192 194 177 226 L160 242 L157 126 Q126 144 96 128 L87 241 L68 224 Q81 194 68 170 Q82 143 80 102Z'
-            : 'M78 106 C68 61 96 31 131 32 C173 32 193 68 181 113 L168 163 Q147 130 129 131 Q104 129 88 160Z';
-  const accessory = character.accessory;
+  const longHair = ['Locs', 'Braids', 'Straight', 'Wavy'].includes(character.hair);
   const mood = character.mood ?? 'happy';
+  const hairBack = character.hair === 'Short'
+    ? 'M82 96 Q79 42 126 29 Q176 23 195 76 L186 133 L174 122 L166 80 Q126 104 95 130Z'
+    : character.hair === 'Bun'
+      ? 'M82 102 Q76 43 125 29 Q177 23 194 77 L180 139 L164 111 L100 113Z'
+      : 'M72 113 Q68 42 126 27 Q185 18 204 83 L204 263 Q188 277 174 255 L166 119 Q124 145 91 118 L89 259 Q70 277 57 257 L65 129Z';
   return <div className={'avatar-art ' + (large ? 'avatar-large' : '') + ' character-illustration hair-' + categoryClass(character.hair) + ' gender-' + categoryClass(character.gender) + ' mood-' + mood} aria-label={character.name + ' character illustration'}>
-    <svg className="avatar-svg" viewBox="0 0 260 390" role="img" aria-label={character.name + ', a confident athletic illustrated life explorer'} style={{ '--skin': character.skin, '--hair': character.hairColor, '--outfit': outfit } as CSSProperties}>
+    <svg className="avatar-svg" viewBox="0 0 270 510" role="img" aria-label={character.name + ', a confident life-simulation character'} style={{ '--skin': character.skin, '--hair': character.hairColor, '--outfit': outfit } as CSSProperties}>
       <defs>
-        <linearGradient id="avatarSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb, var(--skin) 82%, white)"/><stop offset=".55" stopColor="var(--skin)"/><stop offset="1" stopColor="color-mix(in srgb, var(--skin) 82%, #754b39)"/></linearGradient>
-        <linearGradient id="avatarTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb, var(--outfit) 76%, white)"/><stop offset=".5" stopColor="var(--outfit)"/><stop offset="1" stopColor="color-mix(in srgb, var(--outfit) 70%, #263747)"/></linearGradient>
-        <linearGradient id="avatarTrousers" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#283349"/><stop offset=".48" stopColor="#49566c"/><stop offset="1" stopColor="#283349"/></linearGradient>
-        <linearGradient id="avatarHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb, var(--hair) 74%, #785a60)"/><stop offset=".55" stopColor="var(--hair)"/><stop offset="1" stopColor="#19151c"/></linearGradient>
+        <linearGradient id="simSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb,var(--skin) 80%,white)"/><stop offset=".52" stopColor="var(--skin)"/><stop offset="1" stopColor="color-mix(in srgb,var(--skin) 77%,#50362c)"/></linearGradient>
+        <linearGradient id="simTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb,var(--outfit) 74%,white)"/><stop offset=".55" stopColor="var(--outfit)"/><stop offset="1" stopColor="color-mix(in srgb,var(--outfit) 75%,#182b36)"/></linearGradient>
+        <linearGradient id="simHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb,var(--hair) 70%,#846475)"/><stop offset=".56" stopColor="var(--hair)"/><stop offset="1" stopColor="#15141b"/></linearGradient>
+        <linearGradient id="simJeans" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#28374d"/><stop offset=".48" stopColor="#53627b"/><stop offset="1" stopColor="#25344a"/></linearGradient>
+        <filter id="simSoftShadow" x="-30%" y="-20%" width="160%" height="150%"><feGaussianBlur stdDeviation="7"/></filter>
       </defs>
-      <ellipse cx="130" cy="373" rx="62" ry="9" fill="rgba(42,31,48,.13)"/>
-      <path className="avatar-leg-left" d="M105 243 L130 247 L125 292 L111 355 Q104 366 89 358 L93 326Z" fill="url(#avatarTrousers)"/><path className="avatar-leg-right" d="M130 247 L155 243 L167 326 L172 358 Q158 367 145 355 L135 292Z" fill="url(#avatarTrousers)"/>
-      <path d="M111 252 L130 289 L148 252" fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="3"/>
-      <path className="avatar-shoe-left" d="M98 348 Q92 359 78 365 Q68 374 81 378 L124 377 Q131 371 121 363 L116 350Z" fill="#f4f1f4"/><path className="avatar-shoe-right" d="M148 350 Q144 363 148 370 Q160 378 195 376 Q202 371 190 364 L171 350Z" fill="#f4f1f4"/>
-      <path d="M77 374 Q99 382 122 375 M149 375 Q170 382 197 373" fill="none" stroke="#9c8fa3" strokeWidth="3" strokeLinecap="round"/>
-      <path className="avatar-arm-left" d="M104 213 L91 246 L76 276 Q70 290 83 296 L98 289 L119 251Z" fill="url(#avatarSkin)"/><path className="avatar-arm-right" d="M156 214 L172 244 L190 277 Q196 292 181 298 L167 287 L143 250Z" fill="url(#avatarSkin)"/>
-      <path d="M84 280 Q77 290 84 300 Q93 308 100 297 L99 286Z M180 281 Q188 291 181 301 Q172 307 165 297 L166 286Z" fill="url(#avatarSkin)"/>
-      <path d="M96 158 Q110 148 130 148 Q151 148 166 159 L170 247 Q131 263 90 247Z" fill="url(#avatarTop)"/>
-      <path d="M104 159 L130 180 L156 159 L165 176 L153 197 L160 244 Q132 254 101 244 L108 197 L95 176Z" fill="rgba(255,255,255,.12)"/>
-      <path d="M118 157 L130 181 L142 157" fill="#f6ece8" opacity=".96"/>
-      <path d="M130 182 L130 246" stroke="rgba(255,255,255,.65)" strokeWidth="2"/>
-      <path d="M109 205 L115 229 M151 205 L145 229" stroke="rgba(255,255,255,.34)" strokeWidth="3" strokeLinecap="round"/>
-      <circle cx="130" cy="220" r="3" fill="#e9d6bd"/><circle cx="130" cy="232" r="3" fill="#e9d6bd"/>
-      <path d="M99 242 Q130 252 161 242 L158 261 Q130 270 102 261Z" fill="#34475a"/>
-      <path d="M110 151 L110 137 L150 137 L150 154 Q130 169 110 151Z" fill="url(#avatarSkin)"/>
-      <path d={hairBack} fill="url(#avatarHair)"/>
-      {character.hair === 'Bun' && <><circle cx="162" cy="39" r="24" fill="url(#avatarHair)"/><path d="M150 28 Q165 17 177 33" stroke="rgba(255,255,255,.16)" strokeWidth="4" fill="none"/></>}
-      <path d="M83 78 Q87 46 113 40 Q142 25 165 45 Q187 63 178 103 Q169 137 147 148 Q130 158 109 146 Q85 133 81 105Z" fill="url(#avatarSkin)"/>
-      <path d="M82 93 Q68 49 104 27 Q139 8 169 32 Q197 55 180 103 Q171 71 157 64 Q129 51 104 70 Q94 79 82 93Z" fill="url(#avatarHair)"/>
-      {curl && <g fill="url(#avatarHair)">
-        <circle cx="88" cy="63" r="17"/><circle cx="105" cy="39" r="17"/><circle cx="128" cy="30" r="18"/><circle cx="151" cy="36" r="17"/><circle cx="172" cy="58" r="17"/><circle cx="79" cy="87" r="15"/><circle cx="180" cy="88" r="15"/>
-        <circle cx="95" cy="51" r="9" fill="rgba(255,255,255,.08)"/><circle cx="142" cy="27" r="8" fill="rgba(255,255,255,.08)"/>
-      </g>}
-      {isLongHair && <g fill="none" stroke="var(--hair)" strokeWidth={character.hair === 'Braids' ? 5 : 7} strokeLinecap="round">
-        <path d="M91 77 Q79 138 91 207 Q94 226 86 239"/><path d="M103 70 Q93 131 105 208 Q109 222 101 234"/>
-        <path d="M154 70 Q169 135 155 206 Q152 222 161 237"/><path d="M166 78 Q183 133 170 205 Q168 222 179 232"/>
-      </g>}
-      {character.hair === 'Afro' && <path d="M78 85 Q70 38 111 23 Q148 5 182 37 Q202 62 182 106 Q172 71 147 67 Q113 57 89 97Z" fill="url(#avatarHair)"/>}
-      {mood === 'sad' ? <path d="M103 94 Q112 84 122 93 M139 93 Q149 84 159 94" stroke="#402b2c" strokeWidth="3.5" fill="none" strokeLinecap="round"/> : mood === 'overwhelmed' ? <path d="M103 88 Q112 78 122 88 M139 88 Q149 78 159 88" stroke="#402b2c" strokeWidth="3.5" fill="none" strokeLinecap="round"/> : <path d="M103 91 Q112 85 121 91 M140 91 Q150 85 159 91" stroke="#402b2c" strokeWidth="3.5" fill="none" strokeLinecap="round"/>}
-      {mood === 'tired' ? <g stroke="#38272c" strokeWidth="2.8" fill="none" strokeLinecap="round"><path d="M104 103 Q113 109 122 103 M139 103 Q149 109 158 103"/></g> : <g><path d="M105 100 Q112 94 120 101 M140 101 Q148 94 156 100" stroke="#38272c" strokeWidth="2.5" fill="none" strokeLinecap="round"/><ellipse cx="114" cy="103" rx={mood === 'overwhelmed' ? 4.1 : 3.5} ry={mood === 'overwhelmed' ? 6 : 5} fill="#241c25"/><ellipse cx="147" cy="103" rx={mood === 'overwhelmed' ? 4.1 : 3.5} ry={mood === 'overwhelmed' ? 6 : 5} fill="#241c25"/><circle cx="115" cy="101" r="1.2" fill="white"/><circle cx="148" cy="101" r="1.2" fill="white"/></g>}
-      <path d="M130 105 L126 118 L132 120" stroke="#a66d61" strokeWidth="2" fill="none" strokeLinecap="round"/>
-      {mood === 'sad' ? <path d="M119 138 Q130 126 143 138" stroke="#8e4d59" strokeWidth="2.8" fill="none" strokeLinecap="round"/> : mood === 'overwhelmed' ? <ellipse cx="131" cy="135" rx="5.5" ry="7" fill="#754752" stroke="#8e4d59" strokeWidth="1.5"/> : mood === 'tired' ? <path d="M121 135 Q130 134 140 135" stroke="#8e4d59" strokeWidth="2.5" fill="none" strokeLinecap="round"/> : <><path d="M119 130 Q130 138 143 129" stroke="#8e4d59" strokeWidth="2.8" fill="none" strokeLinecap="round"/><path d="M121 130 Q130 133 140 130" stroke="#fff" strokeWidth="1.5" fill="none"/></>}
-      <ellipse cx="101" cy="119" rx="8" ry="4.5" fill="#d97f83" opacity=".24"/><ellipse cx="159" cy="119" rx="8" ry="4.5" fill="#d97f83" opacity=".24"/>
-      <path d="M88 101 Q77 121 92 137 M172 100 Q183 122 168 137" fill="none" stroke="rgba(49,35,51,.17)" strokeWidth="3"/>
-      {accessory === 'Gold hoops' && <g fill="none" stroke="#d7ad59" strokeWidth="3.5"><circle cx="88" cy="130" r="8"/><circle cx="172" cy="130" r="8"/></g>}
-      {accessory === 'Silver studs' && <g fill="#e5e8ed" stroke="#aab0bb"><circle cx="89" cy="130" r="3.5"/><circle cx="171" cy="130" r="3.5"/></g>}
-      {accessory === 'Glasses' && <g fill="rgba(255,255,255,.13)" stroke="#544655" strokeWidth="2.5"><rect x="98" y="92" width="29" height="20" rx="7"/><rect x="133" y="92" width="29" height="20" rx="7"/><path d="M127 101 H133"/></g>}
-      {accessory === 'Necklace' && <path d="M109 157 Q130 184 151 157" fill="none" stroke="#d5b36e" strokeWidth="2.5"/ >}
-      {accessory === 'Watch' && <rect x="181" y="282" width="10" height="18" rx="3" fill="#d4b46d"/>}
-      <path d="M107 156 Q130 166 153 156" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="2"/>
-      <path d="M93 171 L84 205 M167 171 L177 205" stroke="rgba(255,255,255,.16)" strokeWidth="3"/>
+      <ellipse cx="135" cy="487" rx="66" ry="11" fill="#403449" opacity=".13" filter="url(#simSoftShadow)"/>
+      <path d="M92 296 Q111 307 133 302 L128 374 L112 454 Q107 464 91 462 L84 453 L101 367Z" fill="url(#simJeans)"/>
+      <path d="M134 302 Q156 306 178 296 L175 367 L191 451 Q185 465 169 463 L153 456 L145 375Z" fill="url(#simJeans)"/>
+      <path d="M99 322 L126 333 M148 333 L171 320" stroke="rgba(255,255,255,.18)" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M91 446 Q88 460 70 469 Q61 475 72 482 L124 482 Q133 476 122 465 L115 447Z" fill="#f8f6f7"/>
+      <path d="M166 447 Q162 461 166 469 Q179 481 224 477 Q233 469 216 461 L189 446Z" fill="#f8f6f7"/>
+      <path d="M70 477 Q97 488 128 478 M166 475 Q194 486 227 473" stroke="#a8a1ad" strokeWidth="3" fill="none" strokeLinecap="round"/>
+      <path d="M65 282 Q58 294 68 305 Q79 312 86 297 L82 287Z M198 286 Q193 299 203 307 Q215 309 218 296 L208 282Z" fill="url(#simSkin)"/>
+      <path d="M91 180 Q77 190 72 222 L62 277 Q58 292 72 298 Q85 302 91 286 L106 238 L116 199Z" fill="url(#simSkin)"/>
+      <path d="M179 180 Q193 189 198 222 L209 277 Q213 292 199 298 Q186 302 180 286 L165 238 L154 199Z" fill="url(#simSkin)"/>
+      <path d="M113 141 L113 171 Q135 190 157 171 L157 141Z" fill="url(#simSkin)"/>
+      <path d="M91 178 Q111 162 135 165 Q159 162 180 178 L187 293 Q135 312 83 293Z" fill="url(#simTop)"/>
+      <path d="M99 179 L135 207 L171 179 L179 197 L161 221 L165 286 Q135 296 105 286 L109 221 L91 197Z" fill="rgba(255,255,255,.14)"/>
+      <path d="M119 168 L135 194 L151 168" fill="#f4ecec" opacity=".9"/>
+      <path d="M135 195 L135 292" stroke="rgba(255,255,255,.24)" strokeWidth="2"/>
+      <path d="M105 228 L111 252 M165 228 L159 252" stroke="rgba(255,255,255,.25)" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M91 290 Q135 305 179 290 L176 309 Q135 326 94 309Z" fill="#34465b"/>
+      <circle cx="135" cy="272" r="3" fill="#f2d9b9"/>
+      <path d="M118 145 L118 160 Q135 175 152 160 L152 143Z" fill="url(#simSkin)"/>
+      <path d={hairBack} fill="url(#simHair)"/>
+      {character.hair === 'Bun' && <><circle cx="175" cy="38" r="27" fill="url(#simHair)"/><path d="M160 28 Q179 18 190 39" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="4"/></>}
+      <path d="M88 79 Q91 40 134 39 Q180 39 183 82 L179 123 Q175 158 146 169 Q135 174 124 169 Q94 158 90 123Z" fill="url(#simSkin)"/>
+      <path d="M88 98 Q79 87 83 116 Q85 132 96 134 M181 98 Q191 88 187 117 Q185 132 175 134" fill="url(#simSkin)" stroke="rgba(68,43,42,.14)" strokeWidth="2"/>
+      <path d="M100 68 Q116 46 145 49 Q169 50 180 77" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="7" strokeLinecap="round"/>
+      <path d={character.hair === 'Short'
+        ? 'M82 105 Q76 48 126 28 Q174 21 198 72 Q205 91 187 117 L179 89 Q155 65 125 70 Q104 74 91 105Z'
+        : character.hair === 'Afro'
+          ? 'M73 106 Q62 38 116 19 Q169 5 204 49 Q222 82 193 120 Q188 79 160 67 Q123 53 93 112Z'
+          : character.hair === 'Bun'
+            ? 'M84 106 Q76 44 125 27 Q174 23 198 71 Q203 88 188 111 Q175 71 143 69 Q108 67 91 108Z'
+            : 'M78 107 Q72 43 124 26 Q177 18 203 70 Q212 93 189 119 Q179 81 154 69 Q119 54 91 108Z'} fill="url(#simHair)"/>
+      {curl && <g fill="url(#simHair)"><circle cx="86" cy="67" r="18"/><circle cx="106" cy="40" r="19"/><circle cx="132" cy="27" r="20"/><circle cx="158" cy="34" r="19"/><circle cx="184" cy="59" r="18"/><circle cx="77" cy="91" r="16"/><circle cx="195" cy="91" r="15"/><circle cx="106" cy="35" r="7" fill="rgba(255,255,255,.09)"/><circle cx="151" cy="29" r="7" fill="rgba(255,255,255,.08)"/></g>}
+      {longHair && <g fill="none" stroke="var(--hair)" strokeWidth={character.hair === 'Braids' ? 5 : 8} strokeLinecap="round"><path d="M91 84 Q80 154 96 220 Q100 242 91 258"/><path d="M105 77 Q96 151 110 224 Q115 241 106 256"/><path d="M165 77 Q180 151 165 220 Q160 241 171 258"/><path d="M180 85 Q195 154 181 220 Q176 241 187 255"/></g>}
+      {mood === 'sad' ? <path d="M105 103 Q116 91 127 102 M145 102 Q157 91 168 103" fill="none" stroke="#4c3032" strokeWidth="3.5" strokeLinecap="round"/> : mood === 'overwhelmed' ? <path d="M105 93 Q116 83 128 93 M144 93 Q157 83 169 93" fill="none" stroke="#4c3032" strokeWidth="3.5" strokeLinecap="round"/> : <path d="M105 98 Q116 92 127 98 M145 98 Q157 92 169 98" fill="none" stroke="#4c3032" strokeWidth="3.5" strokeLinecap="round"/>}
+      {mood === 'tired' ? <g stroke="#39262a" strokeWidth="3" fill="none" strokeLinecap="round"><path d="M106 112 Q116 119 127 112 M145 112 Q157 119 168 112"/></g> : <g><ellipse cx="117" cy="111" rx="5" ry={mood === 'overwhelmed' ? 7 : 6} fill="#241c25"/><ellipse cx="157" cy="111" rx="5" ry={mood === 'overwhelmed' ? 7 : 6} fill="#241c25"/><circle cx="118" cy="109" r="1.5" fill="#fff"/><circle cx="158" cy="109" r="1.5" fill="#fff"/></g>}
+      <path d="M136 111 L131 128 L138 130" fill="none" stroke="#9a665b" strokeWidth="2" strokeLinecap="round"/>
+      {mood === 'sad' ? <path d="M121 146 Q135 134 149 146" fill="none" stroke="#8e4d59" strokeWidth="3" strokeLinecap="round"/> : mood === 'overwhelmed' ? <ellipse cx="135" cy="143" rx="6" ry="7" fill="#754752" stroke="#8e4d59" strokeWidth="1.5"/> : mood === 'tired' ? <path d="M125 145 Q135 143 145 145" fill="none" stroke="#8e4d59" strokeWidth="2.8" strokeLinecap="round"/> : <path d="M119 139 Q135 154 151 139" fill="none" stroke="#8e4d59" strokeWidth="3" strokeLinecap="round"/>}
+      {mood === 'sad' && <path d="M165 117 Q171 128 166 135 Q159 128 165 117Z" fill="#8dc8df"/>}
+      <ellipse cx="106" cy="130" rx="8" ry="4" fill="#e78d91" opacity=".20"/><ellipse cx="164" cy="130" rx="8" ry="4" fill="#e78d91" opacity=".20"/>
+      {character.accessory === 'Gold hoops' && <g fill="none" stroke="#d7ad59" strokeWidth="3.5"><circle cx="91" cy="135" r="8"/><circle cx="179" cy="135" r="8"/></g>}
+      {character.accessory === 'Silver studs' && <g fill="#e4e8ed" stroke="#aab0bb"><circle cx="91" cy="135" r="3.5"/><circle cx="179" cy="135" r="3.5"/></g>}
+      {character.accessory === 'Glasses' && <g fill="rgba(255,255,255,.12)" stroke="#514354" strokeWidth="2.5"><rect x="98" y="99" width="33" height="22" rx="8"/><rect x="139" y="99" width="33" height="22" rx="8"/><path d="M131 108 H139"/></g>}
+      {character.accessory === 'Necklace' && <path d="M112 173 Q135 202 158 173" fill="none" stroke="#d5b36e" strokeWidth="2.5"/>}
+      {character.accessory === 'Watch' && <rect x="199" y="283" width="11" height="19" rx="4" fill="#d4b46d"/>}
     </svg>
   </div>;
 }
+function PetArtwork({ pet, small = false }: { pet: PetProfile; small?: boolean }) {
+  return <div className={'pet-art ' + (small ? 'pet-art-small' : '')} aria-label={pet.name + ', a ' + pet.mood.toLowerCase() + ' ' + pet.type.toLowerCase()}>
+    <svg viewBox="0 0 110 88" role="img" aria-hidden="true">
+      {pet.type === 'Dog' && <g>
+        <path className="pet-tail" d="M18 49 Q4 41 9 29" fill="none" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
+        <ellipse cx="45" cy="53" rx="29" ry="18" fill={pet.fur}/><ellipse cx="61" cy="54" rx="13" ry="16" fill={pet.fur}/>
+        <path d="M27 61 L26 76 M48 64 L48 77 M66 61 L68 76" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
+        <circle cx="75" cy="34" r="19" fill={pet.fur}/><ellipse cx="61" cy="30" rx="7" ry="14" transform="rotate(-24 61 30)" fill={pet.fur}/><ellipse cx="89" cy="30" rx="7" ry="14" transform="rotate(25 89 30)" fill={pet.fur}/>
+        <ellipse cx="82" cy="43" rx="12" ry="8" fill="#f6e8d9"/><circle cx="70" cy="34" r="2.4" fill="#302735"/><circle cx="83" cy="34" r="2.4" fill="#302735"/><ellipse cx="78" cy="41" rx="3.5" ry="2.5" fill="#4a3438"/>
+      </g>}
+      {pet.type === 'Cat' && <g>
+        <path className="pet-tail" d="M20 56 Q4 52 14 36 Q23 27 27 41" fill="none" stroke={pet.fur} strokeWidth="8" strokeLinecap="round"/><ellipse cx="48" cy="56" rx="28" ry="17" fill={pet.fur}/>
+        <path d="M29 62 L28 77 M50 64 L50 77 M66 61 L68 77" stroke={pet.fur} strokeWidth="8" strokeLinecap="round"/>
+        <path d="M56 34 L58 9 L75 25 Q86 19 99 12 L97 39 Q94 56 77 58 Q58 55 56 34Z" fill={pet.fur}/>
+        <path d="M64 25 L63 16 L72 26 M85 25 L95 17 L92 29" fill="#f0b6bd"/><circle cx="70" cy="36" r="2.6" fill="#302735"/><circle cx="86" cy="36" r="2.6" fill="#302735"/><path d="M75 43 Q78 46 81 43" fill="none" stroke="#64434a" strokeWidth="2" strokeLinecap="round"/>
+      </g>}
+      {pet.type === 'Rabbit' && <g>
+        <ellipse cx="46" cy="58" rx="26" ry="18" fill={pet.fur}/><path d="M30 61 L28 77 M52 66 L54 78" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
+        <ellipse cx="75" cy="38" rx="18" ry="17" fill={pet.fur}/><ellipse cx="67" cy="12" rx="7" ry="20" transform="rotate(-10 67 12)" fill={pet.fur}/><ellipse cx="84" cy="12" rx="7" ry="20" transform="rotate(12 84 12)" fill={pet.fur}/>
+        <ellipse cx="67" cy="12" rx="3" ry="13" transform="rotate(-10 67 12)" fill="#efb5bd"/><ellipse cx="84" cy="12" rx="3" ry="13" transform="rotate(12 84 12)" fill="#efb5bd"/>
+        <circle cx="69" cy="37" r="2.4" fill="#302735"/><circle cx="82" cy="37" r="2.4" fill="#302735"/><ellipse cx="75" cy="45" rx="3" ry="2" fill="#b77c88"/><circle cx="22" cy="61" r="8" fill="#fff3ee"/>
+      </g>}
+      <ellipse cx="77" cy="81" rx="23" ry="3.5" fill="rgba(67,52,76,.12)"/>
+    </svg>
+  </div>;
+}
+
 type CakeColours = { body: string; icing: string; base: string; candle: string };
 
 function AchievementCake({ candles }: { candles: number }) {
@@ -352,6 +391,7 @@ export default function App() {
   const [calendarMonth, setCalendarMonth] = useState(monthKey(todayJamaica()));
   const [selectedLocation, setSelectedLocation] = useState('home');
   const [openLocation, setOpenLocation] = useState(false);
+  const [cityResident, setCityResident] = useState<string | null>(null);
   const [apartmentOpen, setApartmentOpen] = useState(false);
   const [calendarView, setCalendarView] = useState<'Month' | 'Week' | 'Day'>('Month');
   const [noteText, setNoteText] = useState('');
@@ -406,6 +446,7 @@ export default function App() {
   const todayTasks = data.tasks.filter(t => t.date === today);
   const completionRate = data.tasks.length ? Math.round((completed / data.tasks.length) * 100) : 0;
   const currentLocation = locations.find(l => l.id === selectedLocation) ?? locations[0];
+  const completedAcademicTasks = data.tasks.filter(task => task.category === 'Academic' && task.done).length;
   const activeCalling = [...pending].sort((a, b) => a.date.localeCompare(b.date))[0];
   const pageTitle = navGroups.flatMap(g => g.items).find(i => i.id === page)?.label ?? 'Home';
 
@@ -430,7 +471,7 @@ export default function App() {
   const saveCharacter = () => { setData(d => ({ ...d, character: characterDraft })); notify('Your look has been saved.'); };
   const addGoal = (title: string, area: string) => { if (data.goals.some(g => g.title === title)) return; setData(d => ({ ...d, goals: [...d.goals, { id: uid(), title, area }] })); notify('Suggested goal saved. You can edit it any time.'); };
   const exportData = () => { const blob = new Blob([JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'home-central-backup.json'; a.click(); URL.revokeObjectURL(url); notify('Your backup has been downloaded.'); };
-  const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed, books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory: Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []])), lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character } }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
+  const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed, books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory: Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []])), lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [], reflections: Array.isArray(parsed.bible?.reflections) ? parsed.bible.reflections : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, pet: { ...initialData.pet, ...parsed.pet } }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
   const downloadReminderCalendar = (items: Task[]) => {
     if (!items.length) { notify('There are no reminders to add to your calendar yet.'); return; }
     const escapeText = (value: string) => value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
@@ -524,7 +565,7 @@ export default function App() {
     else if (currentLocation.id === 'campus') navigate('school');
     else if (currentLocation.id === 'library') navigate('library');
     else if (currentLocation.id === 'quest') navigate('goals');
-    else if (currentLocation.id === 'wellness') navigate('habits');
+    else if (currentLocation.id === 'wellness' || currentLocation.id === 'park' || currentLocation.id === 'hospital') navigate('habits');
     else if (currentLocation.id === 'spiritual') navigate('bible');
     else if (currentLocation.id === 'shopping') navigate('character');
     else if (currentLocation.id === 'career') navigate('school');
@@ -533,34 +574,53 @@ export default function App() {
     else navigate('goals');
   };
 
+
   const renderCity = () => <>
     <section className="page-intro city-page-intro">
-      <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to your city.</h1><p>Choose a place to step inside. Your city connects the different parts of your real life.</p></div>
-      <Pill tone="active">{locations.length} places to explore</Pill>
-    </section>
-    <section className="city-banner">
-      <div className="city-sky"><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-walker" aria-label="Your character walking through the city"><Avatar character={data.character} large/></div><div className="city-road"/></div>
-      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · DISTRICT MAP</span><h2>A city built around your life.</h2><p>One world. Every part of your next chapter.</p></div>
-      <div className="city-world-orbit" role="img" aria-label="A softly rotating illustrated world with orbital rings">
-        <div className="orbit-ring orbit-ring-back"/>
-        <div className="orbit-planet"><i className="planet-continent continent-one"/><i className="planet-continent continent-two"/><i className="planet-continent continent-three"/><span className="planet-latitude"/><span className="planet-longitude"/><i className="planet-shine"/></div>
-        <div className="orbit-ring orbit-ring-front"/>
-        <span className="orbit-spark orbit-spark-one">✦</span><span className="orbit-spark orbit-spark-two">✧</span>
+      <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to your city.</h1><p>Choose a street, visit a landmark and meet the people who make this little world feel lived in.</p></div>
+      <div className="city-intro-side">
+        <div className="city-world-orbit" role="img" aria-label="A softly revolving globe beside the city welcome">
+          <div className="orbit-ring orbit-ring-back"/><div className="orbit-planet"><i className="planet-continent continent-one"/><i className="planet-continent continent-two"/><i className="planet-continent continent-three"/><span className="planet-latitude"/><span className="planet-longitude"/><i className="planet-shine"/></div><div className="orbit-ring orbit-ring-front"/><span className="orbit-spark orbit-spark-one">✦</span><span className="orbit-spark orbit-spark-two">✧</span>
+        </div>
+        <Pill tone="active">{locations.length} places to explore</Pill>
       </div>
     </section>
-    <div className="city-section-heading"><div><span className="eyebrow">YOUR DISTRICTS</span><h2>Where would you like to go?</h2></div><span>Tap any place to open it ↗</span></div>
-    <div className="location-grid">{locations.map(loc => <button type="button" key={loc.id} className={'location-card ' + (selectedLocation === loc.id ? 'selected' : '')} aria-label={'Open ' + loc.name} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); }}><div className={'location-illustration ' + loc.color}><span>{loc.icon}</span><i className="building-window w1"/><i className="building-window w2"/><i className="building-window w3"/><i className="location-illustration-ground"/></div><div className="location-card-copy"><span className="eyebrow">{loc.type}</span><h3>{loc.name}</h3><p>{loc.desc}</p><span className="location-enter">Open this place <b>↗</b></span></div></button>)}</div>
+    <section className="city-banner">
+      <div className="city-sky"><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-lamp city-lamp-one"><i/></div><div className="city-lamp city-lamp-two"><i/></div><div className="city-walker" aria-label="Your character walking steadily through the city"><Avatar character={data.character} large/></div><div className="city-road"/></div>
+      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · A LIVING NEIGHBOURHOOD</span><h2>Your city, in daylight.</h2><p>Warm streets, little lights and familiar faces.</p></div>
+    </section>
+    <section className="city-map-section panel">
+      <div className="city-map-heading"><div><span className="eyebrow">THE NEIGHBOURHOOD MAP</span><h2>Explore the city</h2><p>Tap a building or green space to visit. This is your city view.</p></div><span className="city-map-key"><i/> Open location</span></div>
+      <div className="city-map-canvas">
+        <div className="city-map-road city-map-road-horizontal city-map-road-one"/><div className="city-map-road city-map-road-horizontal city-map-road-two"/><div className="city-map-road city-map-road-vertical city-map-road-three"/><div className="city-map-road city-map-road-vertical city-map-road-four"/><div className="city-map-road city-map-road-vertical city-map-road-five"/>
+        <div className="city-map-parkland"><span className="park-tree tree-a"/><span className="park-tree tree-b"/><span className="park-tree tree-c"/><span className="park-tree tree-d"/><span className="park-fountain">⛲</span></div><div className="city-map-water"/>
+        <div className="city-map-crosswalk crosswalk-a"/><div className="city-map-crosswalk crosswalk-b"/>
+        <div className="city-map-street-lamp map-lamp-a"><i/></div><div className="city-map-street-lamp map-lamp-b"><i/></div><div className="city-map-street-lamp map-lamp-c"><i/></div><div className="city-map-street-lamp map-lamp-d"><i/></div><div className="city-map-street-lamp map-lamp-e"><i/></div>
+        {locations.map(loc => <button type="button" key={loc.id} className={'city-map-spot map-' + loc.id} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }} aria-label={'Visit ' + loc.name}>
+          <span className="city-map-building"><span>{loc.icon}</span><i/><b/><em/></span><strong>{loc.name}</strong><small>Explore ↗</small>
+        </button>)}
+        <button type="button" className="city-map-pet" onClick={() => navigate('character')} aria-label={'Visit ' + data.pet.name + ' the ' + data.pet.type}><PetArtwork pet={data.pet} small/><small>{data.pet.name}</small></button>
+        <div className="city-map-player"><Avatar character={data.character}/></div>
+      </div>
+      <div className="city-neighbours">
+        <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE CITY</span><h3>Meet your neighbours</h3></div><span>Little conversations make a city feel alive.</span></div>
+        <div className="city-resident-list">{CITY_RESIDENTS.map(resident => <button type="button" key={resident.id} className={cityResident === resident.id ? 'active' : ''} onClick={() => setCityResident(cityResident === resident.id ? null : resident.id)}><span>{resident.icon}</span><strong>{resident.name}</strong><small>{resident.role}</small></button>)}</div>
+        {cityResident && <div className="city-resident-dialogue"><span className="city-dialogue-avatar">{CITY_RESIDENTS.find(resident => resident.id === cityResident)?.icon}</span><div><strong>{CITY_RESIDENTS.find(resident => resident.id === cityResident)?.name}</strong><p>“{CITY_RESIDENTS.find(resident => resident.id === cityResident)?.line}”</p></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close conversation">×</button></div>}
+        <div className="campus-social-unlock">
+          {completedAcademicTasks > 0
+            ? <><div><span className="eyebrow">CAMPUS LIFE UNLOCKED</span><h3>Your classmates are around.</h3><p>You completed {completedAcademicTasks} academic {completedAcademicTasks === 1 ? 'task' : 'tasks'}—your campus community is ready to meet you.</p></div><div className="campus-classmate-list">{CAMPUS_CLASSMATES.map(friend => <article key={friend.id}><span>{friend.icon}</span><strong>{friend.name}</strong><small>{friend.role}</small><p>“{friend.line}”</p></article>)}</div></>
+            : <div><span className="eyebrow">A LITTLE CAMPUS MILESTONE</span><h3>Meet your classmates.</h3><p>Complete your first academic task and the Campus Commons will open with classmates, study partners and familiar faces.</p><button type="button" className="button button-soft" onClick={() => navigate('school')}>Go to campus life ↗</button></div>}
+        </div>
+      </div>
+    </section>
+    <div className="city-section-heading"><div><span className="eyebrow">YOUR DISTRICTS</span><h2>Choose a place to step inside</h2></div><span>Every pin opens a destination ↗</span></div>
+    <div className="location-grid">{locations.map(loc => <button type="button" key={loc.id} className={'location-card ' + (selectedLocation === loc.id ? 'selected' : '')} aria-label={'Open ' + loc.name} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }}><div className={'location-illustration ' + loc.color}><span>{loc.icon}</span><i className="building-window w1"/><i className="building-window w2"/><i className="building-window w3"/><i className="location-illustration-ground"/></div><div className="location-card-copy"><span className="eyebrow">{loc.type}</span><h3>{loc.name}</h3><p>{loc.desc}</p><span className="location-enter">Open this place <b>↗</b></span></div></button>)}</div>
     <section className="location-detail panel"><div className={'location-detail-icon ' + currentLocation.color}>{currentLocation.icon}</div><div className="location-detail-copy"><span className="eyebrow">READY WHEN YOU ARE · {currentLocation.type}</span><h2>{currentLocation.name}</h2><p>{currentLocation.activity}</p></div><button className="button button-plum" onClick={() => setOpenLocation(true)}>Open location <span>↗</span></button></section>
     {openLocation && <div className="city-location-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpenLocation(false); }}>
       <section className="city-location-modal" role="dialog" aria-modal="true" aria-labelledby="city-location-title">
         <header className="city-location-heading"><div><span className="eyebrow">{currentLocation.type} · YOUR CITY</span><h2 id="city-location-title">{currentLocation.name}</h2><p>{currentLocation.desc}</p></div><button type="button" className="city-location-close" aria-label="Close location" onClick={() => setOpenLocation(false)}>×</button></header>
         <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' apartment-scene-entry' : '')} role="button" tabIndex={0} aria-label={'Enter ' + currentLocation.name} onClick={() => { if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); } }}>
-          <div className="scene-window"><span/></div><div className="scene-shelves"/>
-          <div className="scene-feature"><span>{currentLocation.icon}</span></div>
-          <div className="scene-plant scene-plant-left"/><div className="scene-plant scene-plant-right"/>
-          <div className="scene-table"/><div className="scene-floor"/>
-          <div className="scene-light-wash"/><span className="scene-stamp">{currentLocation.type}</span>
-          <span className="scene-enter-apartment">{currentLocation.id === 'home' ? 'Enter your apartment' : 'Enter ' + currentLocation.name} <b>↗</b></span>
+          <div className="scene-window"><span/></div><div className="scene-shelves"/><div className="scene-feature"><span>{currentLocation.icon}</span></div><div className="scene-plant scene-plant-left"/><div className="scene-plant scene-plant-right"/><div className="scene-table"/><div className="scene-floor"/><div className="scene-light-wash"/><span className="scene-stamp">{currentLocation.type}</span><span className="scene-enter-apartment">Enter {currentLocation.name} <b>↗</b></span>
         </div>
         <div className="city-location-footer"><div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={enterApartment}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Enter {currentLocation.name} <span>↗</span></button>}</div></div>
       </section>
@@ -580,6 +640,15 @@ export default function App() {
         <div className="customizer-actions"><button className="button button-soft" onClick={() => setCharacterDraft(initialData.character)}>Reset preview</button><button className="button button-plum" onClick={saveCharacter}>Save character <span>✓</span></button></div>
         <p className="helper-text">This starter studio saves your character preferences. Your character has a new illustrated look. Change the hair, outfit, colours and accessories to make the explorer your own.</p>
       </section></div>
+    <section className="pet-studio panel">
+      <div className="pet-studio-copy"><span className="eyebrow">YOUR LITTLE SIDEKICK</span><h2>Meet your pet.</h2><p>Your pet lives in your city and appears beside your neighbourhood map. Give them a name and a personality.</p>
+        <div className="pet-studio-preview"><div className="pet-studio-art"><PetArtwork pet={data.pet}/></div><div><strong>{data.pet.name}</strong><small>{data.pet.mood} little companion</small></div></div>
+      </div>
+      <div className="pet-studio-controls">
+        <label className="field-label">Pet name<input value={data.pet.name} maxLength={20} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, name: event.target.value } }))}/></label>
+        <div className="field-row"><label className="field-label">Pet type<select value={data.pet.type} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, type: event.target.value as PetType } }))}><option>Dog</option><option>Cat</option><option>Rabbit</option></select></label><label className="field-label">Personality<select value={data.pet.mood} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, mood: event.target.value as PetProfile['mood'] } }))}><option>Playful</option><option>Curious</option><option>Sleepy</option></select></label></div>
+      </div>
+    </section>
   </>;
 
   const renderCalendar = () => {
@@ -827,7 +896,7 @@ export default function App() {
       <div className="sidebar-bottom"><div className="sidebar-quote"><span>✧ A NOTE TO SELF</span><p>Small steps still move you forward.</p></div><button className="sidebar-help" onClick={() => navigate('settings')}>⚙ <span>Preferences</span></button></div>
     </aside>
     {mobileMenu && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileMenu(false)}/>}
-    <main className="main-area"><header className="topbar"><button className="mobile-menu-button" onClick={() => setMobileMenu(true)}>☰</button><div className="breadcrumb"><span>HOME CENTRAL</span><i>/</i><strong>{pageTitle}</strong></div><div className="topbar-actions"><div className="top-date">{formatDate(today, { weekday: 'short', day: 'numeric', month: 'short' })}</div><button className="top-icon-button" onClick={() => setShowNotifications(v => !v)} aria-label="Notifications">♧{pending.length > 0 && <i/>}</button><button className="top-add-button" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ <span>Quick add</span></button></div>{showNotifications && <div className="notification-popover"><div className="panel-heading"><div><span className="eyebrow">YOUR INBOX</span><h3>Little reminders</h3></div><button className="icon-button" onClick={() => setShowNotifications(false)}>×</button></div>{upcoming.slice(0, 3).map(t => <div className="popover-reminder" key={t.id}><span className={`category-dot ${categoryClass(t.category)}`}/><div><strong>{t.title}</strong><small>{formatDate(t.date)}</small></div></div>)}<button className="text-link" onClick={() => navigate('reminders')}>Open reminders ↗</button></div>}</header>
+    <main className="main-area"><header className="topbar"><button className="mobile-menu-button" onClick={() => setMobileMenu(true)} aria-label="Open menu"><span aria-hidden="true">⋮</span></button><div className="breadcrumb"><span>HOME CENTRAL</span><i>/</i><strong>{pageTitle}</strong></div><div className="topbar-actions"><div className="top-date">{formatDate(today, { weekday: 'short', day: 'numeric', month: 'short' })}</div><button className="top-icon-button" onClick={() => setShowNotifications(v => !v)} aria-label="Notifications"><span className="top-icon-glyph" aria-hidden="true">☘</span>{pending.length > 0 && <i/>}</button><button className="top-add-button" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ <span>Quick add</span></button></div>{showNotifications && <div className="notification-popover"><div className="panel-heading"><div><span className="eyebrow">YOUR INBOX</span><h3>Little reminders</h3></div><button className="icon-button" onClick={() => setShowNotifications(false)}>×</button></div>{upcoming.slice(0, 3).map(t => <div className="popover-reminder" key={t.id}><span className={`category-dot ${categoryClass(t.category)}`}/><div><strong>{t.title}</strong><small>{formatDate(t.date)}</small></div></div>)}<button className="text-link" onClick={() => navigate('reminders')}>Open reminders ↗</button></div>}</header>
       <div className="page-content">{renderPage()}</div><footer className="app-footer"><span>HOME CENTRAL</span><span>Your life. Your city. Your next quest. <i>✦</i></span><span>MADE FOR YOUR NEXT CHAPTER</span></footer>
     </main>
     {showAdd && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setShowAdd(false); }}><form className="task-modal" onSubmit={addTask}><div className="modal-heading"><div><span className="eyebrow">ADD TO YOUR STORY</span><h2>{editingTaskId ? 'Edit your task' : 'Create a task or quest'}</h2></div><button type="button" className="icon-button" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>×</button></div><label className="field-label">What needs to get done?<input autoFocus value={taskForm.title} onChange={e => setTaskForm(f => ({ ...f, title: e.target.value }))} placeholder="Give your next quest a name..." required/></label><div className="field-row"><label className="field-label">Date<input type="date" value={taskForm.date} onChange={e => setTaskForm(f => ({ ...f, date: e.target.value }))} required/></label><label className="field-label">Time (optional)<input type="time" value={taskForm.time} onChange={e => setTaskForm(f => ({ ...f, time: e.target.value }))}/></label></div><div className="field-row"><label className="field-label">Category<select value={taskForm.category} onChange={e => setTaskForm(f => ({ ...f, category: e.target.value as Category }))}>{categoryList.map(c => <option key={c}>{c}</option>)}</select></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e => setTaskForm(f => ({ ...f, priority: e.target.value as Task['priority'] }))}><option>Low</option><option>Medium</option><option>High</option></select></label></div><div className="field-row"><label className="field-label">Notes (optional)<input value={taskForm.notes} onChange={e => setTaskForm(f => ({ ...f, notes: e.target.value }))} placeholder="A little more detail..."/></label></div><div className="modal-actions"><button type="button" className="button button-soft" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>Cancel</button><button type="submit" className="button button-plum">{editingTaskId ? 'Save changes' : 'Save to my calendar'} <span>✦</span></button></div></form></div>}
