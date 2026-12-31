@@ -2201,3 +2201,20 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 @keyframes hc-character-talk{from{transform:scaleY(.72)}to{transform:scaleY(1.12)}}
 @keyframes hc-character-giggle{from{transform:rotate(-1.4deg) translateY(0)}to{transform:rotate(1.4deg) translateY(-2px)}}
 @keyframes hc-character-celebrate{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-3px) rotate(1.5deg)}}
+
+
+
+/* Player character presence in the city and apartment scenes. */
+.city-map-player{position:absolute;z-index:9;left:50%;top:78%;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:0;border:0;background:transparent;transform:translate(-50%,-50%)}
+.city-map-player .avatar-art.avatar-large{width:42px!important;height:66px!important;max-width:none!important;filter:drop-shadow(0 4px 4px rgba(48,42,50,.2))}
+.city-map-player small{padding:3px 7px;border:1px solid rgba(255,255,255,.9);border-radius:20px;background:rgba(255,255,255,.9);color:#66556d;font-size:7px;font-weight:800;white-space:nowrap;box-shadow:0 3px 8px rgba(55,43,58,.1)}
+.city-map-player:hover .avatar-art{transform:translateY(-3px)}
+.apt-player-character{position:absolute;z-index:6;right:4%;bottom:15%;display:flex;width:76px;height:154px;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(54,42,57,.16))}
+.apt-player-character .hc-character-rig{width:72px;height:139px}
+.apt-player-character>span{max-width:100%;overflow:hidden;padding:3px 7px;border:1px solid rgba(255,255,255,.85);border-radius:20px;background:rgba(255,255,255,.82);color:#6e5e74;font-size:7px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:650px){
+ .city-map-player{left:50%;top:78%}
+ .city-map-player .avatar-art.avatar-large{width:35px!important;height:57px!important}
+ .apt-player-character{right:2%;bottom:14%;width:61px;height:130px}
+ .apt-player-character .hc-character-rig{width:59px;height:116px}
+}
