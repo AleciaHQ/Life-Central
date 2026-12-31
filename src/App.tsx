@@ -389,6 +389,64 @@ export default function App() {
   const addGoal = (title: string, area: string) => { if (data.goals.some(g => g.title === title)) return; setData(d => ({ ...d, goals: [...d.goals, { id: uid(), title, area }] })); notify('Suggested goal saved. You can edit it any time.'); };
   const exportData = () => { const blob = new Blob([JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'home-central-backup.json'; a.click(); URL.revokeObjectURL(url); notify('Your backup has been downloaded.'); };
   const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed, books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory: Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []])), lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character } }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
+  const downloadReminderCalendar = (items: Task[]) => {
+    if (!items.length) { notify('There are no reminders to add to your calendar yet.'); return; }
+    const escapeText = (value: string) => value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    const dateOnly = (value: string) => value.replace(/-/g, '');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const events = items.map(task => {
+      const startDate = dateOnly(task.date);
+      const details = escapeText([task.category + ' reminder', task.notes || ''].filter(Boolean).join('\n'));
+      const uidValue = escapeText(task.id) + '@life-central';
+      if (!task.dueTime) {
+        const [year, month, day] = task.date.split('-').map(Number);
+        const tomorrow = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+        return [
+          'BEGIN:VEVENT',
+          'UID:' + uidValue,
+          'DTSTAMP:' + stamp,
+          'DTSTART;VALUE=DATE:' + startDate,
+          'DTEND;VALUE=DATE:' + dateOnly(tomorrow),
+          'SUMMARY:' + escapeText(task.title),
+          'DESCRIPTION:' + details,
+          'END:VEVENT',
+        ].join('\r\n');
+      }
+      const [year, month, day] = task.date.split('-').map(Number);
+      const [hour, minute] = task.dueTime.split(':').map(Number);
+      const startTotal = (hour || 0) * 60 + (minute || 0);
+      const endTotal = startTotal + 30;
+      const endDate = new Date(Date.UTC(year, month - 1, day + Math.floor(endTotal / 1440))).toISOString().slice(0, 10);
+      const endTime = String(Math.floor((endTotal % 1440) / 60)).padStart(2, '0') + String(endTotal % 60).padStart(2, '0') + '00';
+      const startTime = String(hour || 0).padStart(2, '0') + String(minute || 0).padStart(2, '0') + '00';
+      return [
+        'BEGIN:VEVENT',
+        'UID:' + uidValue,
+        'DTSTAMP:' + stamp,
+        'DTSTART;TZID=America/Jamaica:' + startDate + 'T' + startTime,
+        'DTEND;TZID=America/Jamaica:' + dateOnly(endDate) + 'T' + endTime,
+        'SUMMARY:' + escapeText(task.title),
+        'DESCRIPTION:' + details,
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'TRIGGER:-PT15M',
+        'DESCRIPTION:' + escapeText('Reminder: ' + task.title),
+        'END:VALARM',
+        'END:VEVENT',
+      ].join('\r\n');
+    });
+    const calendar = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life Central//Phone Calendar Export//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...events,'END:VCALENDAR'].join('\r\n');
+    const url = URL.createObjectURL(new Blob([calendar], { type: 'text/calendar;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = items.length === 1 ? 'life-central-reminder.ics' : 'life-central-reminders.ics';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    notify('Calendar file downloaded. Open the .ics file on your phone and choose Calendar to add the reminder.');
+  };
+
   const askNotificationPermission = async () => { if (!('Notification' in window)) { notify('Browser notifications are not supported in this browser.'); return; } const permission = await Notification.requestPermission(); if (permission === 'granted') { localStorage.setItem('life-central-habit-alerts', 'enabled'); new Notification('Life Central', { body: 'Habit reminders are enabled while the app is open.' }); notify('Habit reminders enabled on this device.'); } else { localStorage.removeItem('life-central-habit-alerts'); notify('Notification permission was not granted.'); } };
 
   const renderTask = (task: Task, compact = false) => <div className={`task-row ${task.done ? 'is-done' : ''} ${compact ? 'task-compact' : ''}`} key={task.id}>
@@ -662,7 +720,19 @@ export default function App() {
 
   const renderReset = () => { const prompts = ['What did I accomplish?', 'What did I not complete?', 'What did I learn?', 'What challenged me?', 'What needs to be prioritised next week?', 'What should I stop doing?', 'What am I grateful for?', 'What is one thing I want to improve?']; const checks = ['Review calendar', 'Review finances', 'Organise tasks', 'Check academic deadlines', 'Review habits', 'Organise living space', 'Review personal goals', 'Prepare for the upcoming week']; return <><section className="page-intro"><div><span className="eyebrow">CLOSE ONE CHAPTER, OPEN ANOTHER</span><h1>Your weekly reset.</h1><p>A gentle weekly check-in to notice what worked and choose what matters next.</p></div><Pill tone="active">Reflection space</Pill></section><div className="reset-layout"><section className="panel"><div className="panel-heading"><div><span className="eyebrow">WEEKLY REFLECTION</span><h2>Pause and reflect</h2></div><span className="round-soft-icon">↻</span></div><div className="reflection-list">{prompts.map((p, i) => <label className="reflection-field" key={p}><span>{String(i + 1).padStart(2, '0')}</span><div><strong>{p}</strong><textarea rows={2} value={data.reflections[i] ?? ''} onChange={e => setData(d => ({ ...d, reflections: d.reflections.map((v, idx) => idx === i ? e.target.value : v) }))} placeholder="Write a few words..."/></div></label>)}</div></section><section className="panel reset-check-panel"><span className="eyebrow">RESET CHECKLIST</span><h2>Set yourself up well.</h2><p>Tick off the small things that make next week feel lighter.</p><div className="reset-checks">{checks.map((c, i) => <label key={c} className={data.resetChecks[i] ? 'checked' : ''}><input type="checkbox" checked={!!data.resetChecks[i]} onChange={e => setData(d => ({ ...d, resetChecks: d.resetChecks.map((v, idx) => idx === i ? e.target.checked : v) }))}/><span>{c}</span></label>)}</div><div className="reset-summary"><strong>{data.resetChecks.filter(Boolean).length} of 8 complete</strong><ProgressBar value={data.resetChecks.filter(Boolean).length / 8 * 100} tone="sage-fill"/></div><button className="button button-plum full-button" onClick={() => { notify('Your weekly reset progress is saved.'); }}>Save this reset <span>✓</span></button></section></div></>; };
 
-  const renderReminders = () => { const reminders = data.tasks.filter(t => !t.done).sort((a,b) => a.date.localeCompare(b.date)); return <><section className="page-intro"><div><span className="eyebrow">KEEP THE IMPORTANT THINGS CLOSE</span><h1>Your reminders.</h1><p>Deadlines and plans you have added to Home Central, all in one place.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ New reminder</button></section><section className="notification-banner"><div className="notification-symbol">♧</div><div><strong>Stay in the loop</strong><p>Allow browser notifications on this device for an extra nudge while Home Central is open.</p></div><button className="button button-soft" onClick={askNotificationPermission}>Enable browser alerts</button></section><section className="panel"><div className="panel-heading"><div><span className="eyebrow">UPCOMING & OVERDUE</span><h2>Your open reminders</h2></div><Pill>{reminders.length} open</Pill></div>{reminders.length ? <div className="task-list">{reminders.map(t => renderTask(t))}</div> : <div className="empty-state"><span>✓</span><strong>You're all caught up.</strong><p>New reminders will appear here when you create them.</p></div>}</section><p className="helper-text">Browser alerts are permission-based and this version does not send push notifications while the app is closed. Reliable background push requires a configured service worker and secure push backend.</p></>; };
+  const renderReminders = () => {
+    const reminders = data.tasks.filter(task => !task.done).sort((a, b) => a.date.localeCompare(b.date) || (a.dueTime || '99:99').localeCompare(b.dueTime || '99:99'));
+    const dated = reminders.filter(task => task.date >= today);
+    const overdue = reminders.filter(task => task.date < today);
+    return <>
+      <section className="page-intro"><div><span className="eyebrow">KEEP THE IMPORTANT THINGS CLOSE</span><h1>Your reminders.</h1><p>See what's coming up, what's overdue, and send reminders to your phone calendar.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ New reminder</button></section>
+      <section className="notification-banner"><div className="notification-symbol">♧</div><div><strong>Stay in the loop</strong><p>Allow browser notifications on this device for an extra nudge while Life Central is open.</p></div><button className="button button-soft" onClick={askNotificationPermission}>Enable browser alerts</button></section>
+      <section className="panel phone-calendar-panel"><div><span className="eyebrow">YOUR PHONE CALENDAR</span><h2>Take your plans with you.</h2><p className="panel-subtitle">Download an .ics calendar file, then open it on your phone and add the events to Apple Calendar or your Android calendar app. Timed reminders include a 15-minute alert.</p></div><button className="button button-plum" onClick={() => downloadReminderCalendar(dated)}>↓ Add upcoming reminders to phone calendar</button></section>
+      {overdue.length > 0 && <section className="panel"><div className="panel-heading"><div><span className="eyebrow">NEEDS ATTENTION</span><h2>Overdue reminders</h2></div><Pill>{overdue.length} overdue</Pill></div><div className="reminder-calendar-list">{overdue.map(task => <article key={task.id}><div className="reminder-date-icon missed"><strong>{formatDate(task.date, { day: 'numeric' })}</strong><small>{formatDate(task.date, { month: 'short' })}</small></div><div className="reminder-calendar-copy"><strong>{task.title}</strong><small>{task.category} · {task.dueTime || 'All day'}</small></div><button className="button button-soft" onClick={() => downloadReminderCalendar([task])}>Add to calendar</button></article>)}</div></section>}
+      <section className="panel"><div className="panel-heading"><div><span className="eyebrow">UPCOMING</span><h2>Your open reminders</h2></div><Pill>{dated.length} coming up</Pill></div>{dated.length ? <div className="reminder-calendar-list">{dated.map(task => <article key={task.id}><div className="reminder-date-icon"><strong>{formatDate(task.date, { day: 'numeric' })}</strong><small>{formatDate(task.date, { month: 'short' })}</small></div><div className="reminder-calendar-copy"><strong>{task.title}</strong><small>{task.category} · {task.dueTime || 'All day'} · {task.priority} priority</small></div><div className="reminder-calendar-actions"><button className="button button-soft" onClick={() => downloadReminderCalendar([task])}>＋ Calendar</button><button className="button button-soft" onClick={() => { setTaskForm({ title: task.title, date: task.date, time: task.dueTime || '', category: task.category, priority: task.priority, notes: task.notes || '' }); setEditingTaskId(task.id); setShowAdd(true); }}>Edit</button></div></article>)}</div> : <div className="empty-state"><span>✓</span><strong>You're all caught up.</strong><p>New reminders will appear here when you create them.</p></div>}</section>
+      <p className="helper-text">The .ics export is the hand-off to your phone calendar; it does not silently sync calendars. Browser alerts need permission and only run while Life Central is open.</p>
+    </>;
+  };
 
   const renderAchievements = () => {
     const awards = [
