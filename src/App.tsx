@@ -1,52 +1,337 @@
-import { useEffect, useState } from 'react';
-import { BrainDump } from './components/BrainDump';
-import { Home } from './pages/Home';
-import { Academics } from './pages/Academics';
-import { Calendar } from './pages/Calendar';
-import { Reminders } from './pages/Reminders';
-import { Settings } from './pages/Settings';
-import { Books } from './pages/Books';
-import { DayPage } from './pages/DayPage';
-import { Achieve } from './pages/Achieve';
-import * as P from './pages/Personal';
-import { Wheel } from './components/Wheel';
-import { Celebration } from './components/Avatar';
-import { Side } from './components/Dash';
-import { NAV } from './lib/nav';
+import { useEffect, useState, type ChangeEvent, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import './home-central.css';
+import { BrainDump as OriginalBrainDump } from './components/BrainDump';
+import { Dashboard as OriginalDashboard } from './pages/Dashboard';
+import { Settings as OriginalSettings } from './pages/Settings';
 
-const route = () => window.location.hash.slice(1) || 'today';
-const PAGES: Record<string, () => JSX.Element> = {
-  today: () => <Home />, calendar: () => <Calendar />, academics: () => <Academics />, habits: () => <P.Habits />,
-  page: () => <DayPage />, books: () => <Books />, health: () => <P.Health />, home: () => <P.Home />,
-  braindump: () => <><h1>Brain Dump</h1><BrainDump {...{}} /></>, reminders: () => <Reminders />, reset: () => <P.Reset />,
-  achievements: () => <><Achieve /><P.Achievements /></>, settings: () => <Settings />,
+type Category = 'Personal' | 'Academic' | 'Financial' | 'Career' | 'Spiritual' | 'Travel' | 'Wellness' | 'Review';
+type PageId = 'today' | 'city' | 'character' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'settings' | 'legacy';
+type Task = { id: string; title: string; date: string; category: Category; done: boolean; type: 'task' | 'event' | 'calling'; priority: 'Low' | 'Medium' | 'High'; notes?: string; endDate?: string };
+type Habit = { id: string; name: string; frequency: string; done: boolean };
+type Note = { id: string; text: string; created: string };
+type Book = { id: string; title: string; author: string; progress: number; status: 'Reading' | 'Want to read' | 'Completed' };
+type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string };
+type Goal = { id: string; title: string; area: string };
+type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; notes: Note[]; books: Book[]; character: Character; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
+
+const STORAGE_KEY = 'home-central-v1';
+const todayJamaica = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+const categoryList: Category[] = ['Personal', 'Academic', 'Financial', 'Career', 'Spiritual', 'Travel', 'Wellness', 'Review'];
+const categoryClass = (value: string) => value.toLowerCase().replace(/[^a-z]+/g, '-');
+const formatDate = (iso: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) => {
+  if (!iso) return 'No date';
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-JM', { ...options, timeZone: 'America/Jamaica' }).format(new Date(y, m - 1, d, 12));
 };
-const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+const monthKey = (iso: string) => iso.slice(0, 7);
+const pageFromHash = (value: string): PageId => value === 'academics' ? 'school' : navGroups.flatMap(g => g.items).some(i => i.id === value) ? value as PageId : 'today';
+
+const initialTasks: Task[] = [
+  ['2026-12-31', 'Sort out JN account', 'Financial', 'High'],
+  ['2027-01-04', 'Follow up with lecturer if no reply', 'Academic', 'High'],
+  ['2027-01-04', 'Church setup starts', 'Spiritual', 'Medium'],
+  ['2027-01-08', 'Confirm modules and summer classes', 'Academic', 'High'],
+  ['2027-01-08', 'JP stamp', 'Personal', 'Medium'],
+  ['2027-01-10', 'Church setup done', 'Spiritual', 'Medium'],
+  ['2027-01-11', 'School starts', 'Academic', 'High'],
+  ['2027-01-15', 'Renew permit', 'Personal', 'High'],
+  ['2027-01-15', 'Check visa requirements', 'Travel', 'High'],
+  ['2027-01-16', 'Choose faith practice', 'Spiritual', 'Medium'],
+  ['2027-01-16', 'Set weight goal', 'Wellness', 'Medium'],
+  ['2027-01-29', 'Start emergency fund', 'Financial', 'High'],
+  ['2027-01-29', 'Contact JMMB', 'Financial', 'High'],
+  ['2027-01-31', 'Monthly review', 'Review', 'Medium'],
+  ['2027-02-06', 'Book driving classes', 'Personal', 'Medium'],
+  ['2027-02-12', 'Apply for visa', 'Travel', 'High'],
+  ['2027-02-26', 'Ask NHT', 'Financial', 'Medium'],
+  ['2027-02-26', 'Choose travel destination and travel budget', 'Travel', 'Medium'],
+  ['2027-02-27', 'Closet and room budget', 'Personal', 'Low'],
+  ['2027-02-28', 'Monthly review', 'Review', 'Medium'],
+  ['2027-03-05', 'Check savings', 'Financial', 'Medium'],
+  ['2027-03-28', 'Quarterly review', 'Review', 'High'],
+  ['2027-04-16', 'Decide on summer or December travel', 'Travel', 'Medium'],
+  ['2027-04-25', 'Monthly review', 'Review', 'Medium'],
+  ['2027-04-30', "List sister's passport documents", 'Personal', 'Medium'],
+  ['2027-05-30', 'Monthly review', 'Review', 'Medium'],
+  ['2027-05-31', 'Submit NHT documents', 'Financial', 'High'],
+  ['2027-06-18', "Start sister's passport", 'Personal', 'Medium'],
+  ['2027-06-27', 'Quarterly review', 'Review', 'High'],
+  ['2027-07-01', 'Summer travel window opens', 'Travel', 'High'],
+  ['2027-07-23', 'Birthday celebration', 'Personal', 'High'],
+  ['2027-07-25', 'Monthly review', 'Review', 'Medium'],
+  ['2027-07-30', 'Driving test', 'Personal', 'High'],
+  ['2027-08-29', 'Monthly review', 'Review', 'Medium'],
+  ['2027-08-31', 'Data Project 1', 'Academic', 'High'],
+  ['2027-09-10', 'List what other business needs', 'Career', 'Medium'],
+  ['2027-09-26', 'Quarterly review', 'Review', 'High'],
+  ['2027-09-30', 'Update CV and apply for jobs', 'Career', 'High'],
+  ['2027-10-08', 'Choose business growth target', 'Career', 'Medium'],
+  ['2027-10-15', 'Data Project 2', 'Academic', 'High'],
+  ['2027-10-31', 'Monthly review', 'Review', 'Medium'],
+  ['2027-11-28', 'Monthly review', 'Review', 'Medium'],
+  ['2027-11-30', 'Degree requirements done', 'Academic', 'High'],
+  ['2027-11-30', 'Weight check-in', 'Wellness', 'Medium'],
+  ['2027-12-15', 'Decide on current job', 'Career', 'High'],
+  ['2027-12-16', 'Backup travel window opens', 'Travel', 'Medium'],
+  ['2027-12-26', 'Year-end review', 'Review', 'High'],
+].map((t, i) => ({ id: `seed-${i}`, date: t[0] as string, title: t[1] as string, category: t[2] as Category, priority: t[3] as Task['priority'], done: false, type: t[2] === 'Review' ? 'event' : 'task', ...(t[1] === 'Summer travel window opens' ? { endDate: '2027-08-31' } : {}) }));
+
+const initialData: AppData = {
+  tasks: initialTasks,
+  habits: [
+    { id: 'h1', name: 'Read a little', frequency: 'Daily', done: false },
+    { id: 'h2', name: 'Drink enough water', frequency: 'Daily', done: false },
+    { id: 'h3', name: 'Prayer or quiet reflection', frequency: 'Daily', done: false },
+    { id: 'h4', name: 'Move my body', frequency: '3 times a week', done: false },
+  ],
+  habitDate: todayJamaica(),
+  notes: [],
+  books: [
+    { id: 'b1', title: 'Atomic Habits', author: 'James Clear', progress: 24, status: 'Reading' },
+    { id: 'b2', title: 'The Mountain Is You', author: 'Brianna Wiest', progress: 0, status: 'Want to read' },
+  ],
+  character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops' },
+  goals: [],
+  resetChecks: [false, false, false, false, false, false, false, false],
+  reflections: ['', '', '', '', '', '', '', ''],
+  currency: 'JMD',
+};
+
+function loadData(): AppData {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return initialData;
+    const parsed = JSON.parse(raw) as Partial<AppData>;
+    const savedHabitDate = parsed.habitDate ?? todayJamaica();
+    const savedHabits = Array.isArray(parsed.habits) ? parsed.habits : initialData.habits;
+    const habits = savedHabitDate === todayJamaica() ? savedHabits : savedHabits.map(h => ({ ...h, done: false }));
+    return { ...initialData, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initialTasks, habits, habitDate: todayJamaica(), notes: Array.isArray(parsed.notes) ? parsed.notes : [], books: Array.isArray(parsed.books) ? parsed.books : initialData.books, character: { ...initialData.character, ...parsed.character }, goals: Array.isArray(parsed.goals) ? parsed.goals : [], resetChecks: Array.isArray(parsed.resetChecks) ? parsed.resetChecks : initialData.resetChecks, reflections: Array.isArray(parsed.reflections) ? parsed.reflections : initialData.reflections };
+  } catch { return initialData; }
+}
+
+const navGroups: { label: string; items: { id: PageId; label: string; icon: string }[] }[] = [
+  { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '⌂' }, { id: 'city', label: 'Explore city', icon: '⌖' }, { id: 'character', label: 'My character', icon: '♙' }] },
+  { label: 'LIFE MANAGEMENT', items: [{ id: 'calendar', label: 'Calendar', icon: '▦' }, { id: 'goals', label: 'Goals & quests', icon: '✧' }, { id: 'habits', label: 'Habits', icon: '◷' }, { id: 'school', label: 'Academics', icon: '▤' }, { id: 'library', label: 'Reading room', icon: '▥' }, { id: 'braindump', label: 'Brain dump', icon: '✎' }, { id: 'reset', label: 'Weekly reset', icon: '↻' }, { id: 'reminders', label: 'Reminders', icon: '♧' }] },
+  { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '✦' }, { id: 'settings', label: 'Settings', icon: '⚙' }, { id: 'legacy', label: 'Original Life Central', icon: '↩' }] },
+];
+const locations = [
+  { id: 'home', name: 'Your apartment', type: 'HOME BASE', icon: '⌂', desc: 'Your personal headquarters. Rest, plan, get dressed and celebrate your wins.', activity: 'Reset your space, check your calendar and prepare for the day.', color: 'lilac' },
+  { id: 'campus', name: 'University campus', type: 'LEARNING', icon: '▤', desc: 'A place to study, attend classes and work towards your degree.', activity: 'Review modules, organise assignments and start a focused study session.', color: 'blue' },
+  { id: 'library', name: 'City library', type: 'KNOWLEDGE', icon: '▥', desc: 'A quiet corner of the city for reading, reflection and new ideas.', activity: 'Choose a book, start a reading session or update your reading list.', color: 'sage' },
+  { id: 'finance', name: 'Financial district', type: 'MONEY & PLANNING', icon: '＄', desc: 'Build a stronger financial foundation one thoughtful decision at a time.', activity: 'Review your savings goal, plan a budget or learn about saving options.', color: 'peach' },
+  { id: 'career', name: 'Career district', type: 'WORK & BUSINESS', icon: '↗', desc: 'Grow your professional life and make room for new opportunities.', activity: 'Work on your CV, career skills, job applications or business plans.', color: 'blue' },
+  { id: 'wellness', name: 'Wellness centre', type: 'WELLBEING', icon: '☼', desc: 'A gentle space for movement, rest and looking after yourself.', activity: 'Plan movement, hydration, sleep and personal care routines.', color: 'sage' },
+  { id: 'spiritual', name: 'Quiet sanctuary', type: 'SPIRITUAL LIFE', icon: '✧', desc: 'Slow down and make space for faith, gratitude and reflection.', activity: 'Choose a scripture, set a prayer intention or write a reflection.', color: 'lilac' },
+  { id: 'shopping', name: 'Shopping avenue', type: 'STYLE & HOME', icon: '◇', desc: 'Explore fashion, beauty and home items using your virtual rewards.', activity: 'Browse outfits, accessories and apartment decorations.', color: 'peach' },
+  { id: 'cafe', name: 'The city café', type: 'SOCIAL & REST', icon: '☕', desc: 'A cosy place to pause, recharge and meet the city characters.', activity: 'Take a break, make a note or collect a side quest.', color: 'sage' },
+  { id: 'travel', name: 'Travel terminal', type: 'YOUR NEXT ADVENTURE', icon: '✈', desc: 'Turn future travel ideas into clear plans and achievable steps.', activity: 'Explore destinations, budgets, documents and travel dates.', color: 'blue' },
+  { id: 'quest', name: 'Calling board', type: 'SPECIAL QUESTS', icon: '✦', desc: 'See the next meaningful challenge connected to your real-life goals.', activity: 'Review your active calling and choose your next step.', color: 'lilac' },
+];
+const presetCharacters: Record<string, Partial<Character>> = {
+  Maya: { gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops' },
+  Amara: { gender: 'Female', skin: '#d99b72', hair: 'Braids', hairColor: '#4b2c22', outfit: 'Church', accessory: 'Necklace' },
+  Zuri: { gender: 'Female', skin: '#704532', hair: 'Afro', hairColor: '#171717', outfit: 'Campus', accessory: 'Silver studs' },
+  Noah: { gender: 'Male', skin: '#b87958', hair: 'Short', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Watch' },
+  Kai: { gender: 'Male', skin: '#f1c6a5', hair: 'Wavy', hairColor: '#733f2d', outfit: 'Work', accessory: 'Glasses' },
+  Jordan: { gender: 'Male', skin: '#704532', hair: 'Locs', hairColor: '#171717', outfit: 'Weekend', accessory: 'Necklace' },
+};
+const suggestedGoals = [
+  { area: 'Financial growth', items: ['Create a monthly budget', 'Set an emergency fund target', 'Track income and expenses', 'Build a travel savings plan', 'Complete a monthly money review'] },
+  { area: 'Education', items: ['Schedule weekly study sessions', 'Build a portfolio of completed projects', 'Strengthen Excel and data analysis skills', 'Review academic performance monthly'] },
+  { area: 'Career', items: ['Refresh professional profiles', 'Build a professional portfolio', 'Practise networking', 'Learn one professional skill each quarter'] },
+  { area: 'Business', items: ['Identify business opportunities', 'Create a business needs checklist', 'Draft a simple business plan', 'Set a business growth target'] },
+  { area: 'Personal development', items: ['Read consistently', 'Practise public speaking', 'Create morning and evening routines', 'Complete a weekly reset'] },
+  { area: 'Spiritual development', items: ['Build a scripture reading routine', 'Keep a gratitude journal', 'Complete a monthly spiritual reflection'] },
+  { area: 'Health & lifestyle', items: ['Create a personalised fitness routine', 'Track hydration', 'Build consistent sleep habits', 'Declutter your space regularly'] },
+];
+
+function Avatar({ character, large = false }: { character: Character; large?: boolean }) {
+  return <div className={`avatar-art ${large ? 'avatar-large' : ''} hair-${categoryClass(character.hair)} gender-${categoryClass(character.gender)}`} style={{ '--skin': character.skin, '--hair': character.hairColor } as CSSProperties} aria-label={`${character.name}'s character illustration`}>
+    <div className="avatar-aura" /><div className="avatar-hair-back" /><div className="avatar-neck" /><div className="avatar-body"><span className="avatar-collar" /></div><div className="avatar-face"><i className="eye eye-left" /><i className="eye eye-right" /><i className="nose" /><i className="smile" /></div><div className="avatar-hair-top" /><div className="avatar-ear ear-left" /><div className="avatar-ear ear-right" /><div className="avatar-earring" /><div className="avatar-shadow" />
+  </div>;
+}
+function Icon({ children }: { children: ReactNode }) { return <span className="icon-glyph" aria-hidden="true">{children}</span>; }
+function ProgressBar({ value, tone = 'plum' }: { value: number; tone?: string }) { return <div className="progress-track"><span className={`progress-fill ${tone}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></div>; }
+function Pill({ children, tone = '' }: { children: ReactNode; tone?: string }) { return <span className={`pill ${tone}`}>{children}</span>; }
 
 export default function App() {
-  const [page, setPage] = useState(route);
-  useEffect(() => {
-    const onChange = () => { setPage(route()); window.scrollTo(0, 0); };
-    window.addEventListener('hashchange', onChange);
-    return () => window.removeEventListener('hashchange', onChange);
-  }, []);
-  const id = PAGES[page] ? page : 'today';
-  // Keeps the open tab in view on narrow screens.
-  useEffect(() => { document.querySelector('.topnav [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [id]);
-  const clean = id === 'today';
-  const railed = !clean && id !== 'calendar' && id !== 'reminders';
-  useEffect(() => { document.body.classList.toggle('clean', clean); }, [clean]);
-  const link = (n: (typeof NAV)[number]) => <a key={n.id} href={`#${n.id}`} aria-label={n.label} aria-current={n.id === id ? 'page' : undefined}><Icon d={n.icon} /><span>{n.label}</span></a>;
-  return (
-    <>
-      <header className="topnav"><nav aria-label="Sections">{NAV.map(link)}</nav></header>
-      <div className={railed ? 'shell' : 'shell norail'}>
-        <aside className="menu"><a className="brand" href="#today"><b>LC</b><span>Life Central</span></a><nav>{NAV.map(link)}</nav></aside>
-        <main className={id === 'today' ? 'pane' : 'pane cards'} key={id}>{PAGES[id]()}</main>
-        {railed && <div className="rail"><Side /></div>}
-      </div>
-      {!clean && <Wheel page={id} />}
-      <Celebration />
-    </>
-  );
+  const [data, setData] = useState<AppData>(loadData);
+  const [page, setPage] = useState<PageId>(() => pageFromHash(window.location.hash.slice(1)));
+  const [showAdd, setShowAdd] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(todayJamaica());
+  const [calendarMonth, setCalendarMonth] = useState(monthKey(todayJamaica()));
+  const [selectedLocation, setSelectedLocation] = useState('home');
+  const [noteText, setNoteText] = useState('');
+  const [newHabit, setNewHabit] = useState('');
+  const [newBook, setNewBook] = useState('');
+  const [taskForm, setTaskForm] = useState({ title: '', date: todayJamaica(), category: 'Personal' as Category, priority: 'Medium' as Task['priority'], notes: '' });
+  const [toast, setToast] = useState('');
+  const [characterDraft, setCharacterDraft] = useState<Character>(data.character);
+  const [goalFilter, setGoalFilter] = useState('All');
+
+  useEffect(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* storage may be disabled by the browser */ } }, [data]);
+  useEffect(() => { const onHash = () => { setPage(pageFromHash(window.location.hash.slice(1))); }; window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash); }, []);
+  useEffect(() => { if (toast) { const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); } return undefined; }, [toast]);
+  useEffect(() => { setCharacterDraft(data.character); }, [data.character]);
+
+  const today = todayJamaica();
+  const completed = data.tasks.filter(t => t.done).length;
+  const xp = completed * 25 + data.habits.filter(h => h.done).length * 10;
+  const level = Math.floor(xp / 250) + 1;
+  const levelXp = xp % 250;
+  const coins = completed * 8 + data.habits.filter(h => h.done).length * 3;
+  const pending = data.tasks.filter(t => !t.done);
+  const upcoming = [...pending].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+  const todayTasks = data.tasks.filter(t => t.date === today);
+  const completionRate = data.tasks.length ? Math.round((completed / data.tasks.length) * 100) : 0;
+  const currentLocation = locations.find(l => l.id === selectedLocation) ?? locations[0];
+  const activeCalling = [...pending].sort((a, b) => a.date.localeCompare(b.date))[0];
+  const pageTitle = navGroups.flatMap(g => g.items).find(i => i.id === page)?.label ?? 'Home';
+
+  const navigate = (id: PageId) => { setPage(id); window.location.hash = id; setMobileMenu(false); setShowNotifications(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const notify = (message: string) => setToast(message);
+  const addTask = (event?: FormEvent) => {
+    event?.preventDefault();
+    if (!taskForm.title.trim()) return;
+    if (editingTaskId) {
+      setData(d => ({ ...d, tasks: d.tasks.map(t => t.id === editingTaskId ? { ...t, title: taskForm.title.trim(), date: taskForm.date, category: taskForm.category, priority: taskForm.priority, notes: taskForm.notes } : t) }));
+      notify('Your task details have been updated.');
+    } else {
+      setData(d => ({ ...d, tasks: [...d.tasks, { id: uid(), title: taskForm.title.trim(), date: taskForm.date, category: taskForm.category, priority: taskForm.priority, notes: taskForm.notes, done: false, type: 'task' }] }));
+      notify('Quest added to your life calendar.');
+    }
+    setTaskForm({ title: '', date: today, category: 'Personal', priority: 'Medium', notes: '' }); setEditingTaskId(null); setShowAdd(false);
+  };
+  const completeTask = (id: string) => setData(d => ({ ...d, tasks: d.tasks.map(t => t.id === id ? { ...t, done: !t.done } : t) }));
+  const deleteTask = (id: string) => setData(d => ({ ...d, tasks: d.tasks.filter(t => t.id !== id) }));
+  const addQuickTask = (title: string, category: Category = 'Personal', date = today) => setData(d => ({ ...d, tasks: [...d.tasks, { id: uid(), title, category, date, done: false, type: 'task', priority: 'Medium' }] }));
+  const saveCharacter = () => { setData(d => ({ ...d, character: characterDraft })); notify('Your look has been saved.'); };
+  const addGoal = (title: string, area: string) => { if (data.goals.some(g => g.title === title)) return; setData(d => ({ ...d, goals: [...d.goals, { id: uid(), title, area }] })); notify('Suggested goal saved. You can edit it any time.'); };
+  const exportData = () => { const blob = new Blob([JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'home-central-backup.json'; a.click(); URL.revokeObjectURL(url); notify('Your backup has been downloaded.'); };
+  const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
+  const askNotificationPermission = async () => { if (!('Notification' in window)) { notify('Browser notifications are not supported here.'); return; } const permission = await Notification.requestPermission(); if (permission === 'granted') { new Notification('Home Central', { body: 'Notifications are enabled on this device.' }); notify('Browser notification permission enabled.'); } else notify('Notification permission was not granted.'); };
+
+  const renderTask = (task: Task, compact = false) => <div className={`task-row ${task.done ? 'is-done' : ''} ${compact ? 'task-compact' : ''}`} key={task.id}>
+    <button className={`task-check ${task.done ? 'checked' : ''}`} onClick={() => completeTask(task.id)} aria-label={task.done ? 'Mark incomplete' : 'Mark complete'}>{task.done ? '✓' : ''}</button>
+    <div className="task-main"><div className="task-title">{task.title}</div><div className="task-meta"><span className={`category-dot ${categoryClass(task.category)}`} />{task.category}<span className="meta-divider">·</span>{formatDate(task.date, { day: 'numeric', month: 'short' })}{task.endDate && <span className="meta-divider">· through {formatDate(task.endDate, { day: 'numeric', month: 'short' })}</span>}</div></div>
+    {!compact && <div className="task-actions"><Pill tone={task.priority.toLowerCase()}>{task.priority}</Pill><button className="icon-button subtle" title="Edit task" onClick={() => { setTaskForm({ title: task.title, date: task.date, category: task.category, priority: task.priority, notes: task.notes ?? '' }); setEditingTaskId(task.id); setShowAdd(true); }}>✎</button><button className="icon-button subtle" title="Delete task" onClick={() => deleteTask(task.id)}>×</button></div>}
+  </div>;
+
+  const renderHome = () => <>
+    <section className="welcome-strip"><div><div className="eyebrow light-eyebrow">THURSDAY, {formatDate(today, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</div><h1>Your world is waiting, {data.character.name}.</h1><p>One thoughtful step at a time. Your next chapter starts right here.</p><button className="button button-cream" onClick={() => navigate('city')}>Explore your city <span>↗</span></button></div><div className="welcome-art"><div className="sun-disc"/><div className="welcome-plant plant-one">✿</div><div className="welcome-plant plant-two">✧</div><Avatar character={data.character} large /></div><div className="welcome-bottom-note"><span className="sparkle">✦</span> Make today a little more yours.</div></section>
+    <div className="stat-grid">
+      <div className="stat-card"><span className="stat-icon plum-icon">✦</span><div><span className="stat-label">PLAYER LEVEL</span><strong>Level {level}</strong><small>{levelXp} / 250 XP to next level</small><ProgressBar value={(levelXp / 250) * 100}/></div></div>
+      <div className="stat-card"><span className="stat-icon gold-icon">◈</span><div><span className="stat-label">VIRTUAL COINS</span><strong>{coins.toLocaleString()}</strong><small>Earned through real progress</small></div></div>
+      <div className="stat-card"><span className="stat-icon sage-icon">✓</span><div><span className="stat-label">QUESTS COMPLETED</span><strong>{completed}</strong><small>{pending.length} still in your story</small></div></div>
+      <div className="stat-card"><span className="stat-icon pink-icon">♡</span><div><span className="stat-label">HABITS TODAY</span><strong>{data.habits.filter(h => h.done).length}<span className="stat-muted"> / {data.habits.length}</span></strong><small>Consistency over perfection</small></div></div>
+    </div>
+    <div className="content-grid home-grid">
+      <section className="panel today-panel"><div className="panel-heading"><div><span className="eyebrow">YOUR DAILY STORY</span><h2>Today's focus</h2></div><button className="text-link" onClick={() => navigate('calendar')}>Open calendar ↗</button></div>
+        {todayTasks.length ? <div className="task-list">{todayTasks.map(t => renderTask(t, true))}</div> : <div className="empty-state slim"><span>☼</span><strong>A little breathing room.</strong><p>No tasks are scheduled for today. Enjoy the space or plan your next step.</p></div>}
+        <button className="button button-soft full-button" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add a task</button>
+      </section>
+      <section className="panel calling-panel"><div className="calling-top"><Pill tone="calling">✧ THE NEXT CALLING</Pill><span className="tiny-muted">A gentle nudge</span></div><div className="calling-symbol">✦</div><h2>{activeCalling ? activeCalling.title : 'Make room for something new.'}</h2><p>{activeCalling ? `Your next step is waiting in your ${activeCalling.category.toLowerCase()} journey. Complete the real-life task to move your story forward.` : 'You have completed every task currently on your list. Choose a fresh goal when you are ready.'}</p>{activeCalling ? <><div className="calling-detail"><span>YOUR NEXT STEP</span><strong>{formatDate(activeCalling.date)}</strong></div><button className="button button-plum full-button" onClick={() => completeTask(activeCalling.id)}>{activeCalling.done ? 'Completed' : 'Mark quest complete'} <span>✦</span></button></> : <button className="button button-plum full-button" onClick={() => navigate('goals')}>Explore goals</button>}</section>
+    </div>
+    <div className="content-grid lower-grid">
+      <section className="panel"><div className="panel-heading"><div><span className="eyebrow">COMING UP</span><h2>On your horizon</h2></div><button className="text-link" onClick={() => navigate('goals')}>View all ↗</button></div><div className="upcoming-list">{upcoming.map(t => <div className="upcoming-item" key={t.id}><div className="date-tile"><strong>{formatDate(t.date, { day: 'numeric' })}</strong><span>{formatDate(t.date, { month: 'short' }).toUpperCase()}</span></div><div className="upcoming-copy"><strong>{t.title}</strong><small>{t.category}</small></div><span className={`category-dot ${categoryClass(t.category)}`} /></div>)}</div></section>
+      <section className="panel progress-panel"><div className="panel-heading"><div><span className="eyebrow">YOUR MOMENTUM</span><h2>Little wins add up</h2></div><span className="round-soft-icon">↗</span></div><div className="progress-big"><strong>{completionRate}%</strong><span>of your life tasks completed</span></div><ProgressBar value={completionRate}/><div className="progress-foot"><span>{completed} completed</span><span>{pending.length} to go</span></div><div className="mini-habit-row"><span>Today's habits</span><strong>{data.habits.filter(h => h.done).length} / {data.habits.length}</strong><button onClick={() => navigate('habits')}>Review →</button></div></section>
+    </div>
+  </>;
+
+  const renderCity = () => <>
+    <section className="page-intro"><div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to your city.</h1><p>Every place has a purpose. Choose where your next chapter takes you.</p></div><Pill tone="active">{locations.length} places to explore</Pill></section>
+    <section className="city-banner"><div className="city-sky"><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-road"/></div><div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · DISTRICT MAP</span><h2>A city built around your life.</h2><p>Explore, learn, grow and come home to celebrate.</p></div></section>
+    <div className="location-grid">{locations.map(loc => <button key={loc.id} className={`location-card ${selectedLocation === loc.id ? 'selected' : ''}`} onClick={() => setSelectedLocation(loc.id)}><div className={`location-illustration ${loc.color}`}><span>{loc.icon}</span><i className="building-window w1"/><i className="building-window w2"/><i className="building-window w3"/></div><div className="location-card-copy"><span className="eyebrow">{loc.type}</span><h3>{loc.name}</h3><p>{loc.desc}</p><span className="location-enter">Explore location <b>↗</b></span></div></button>)}</div>
+    <section className="location-detail panel"><div className={`location-detail-icon ${currentLocation.color}`}>{currentLocation.icon}</div><div className="location-detail-copy"><span className="eyebrow">NOW SELECTED · {currentLocation.type}</span><h2>{currentLocation.name}</h2><p>{currentLocation.activity}</p></div><button className="button button-plum" onClick={() => { if (currentLocation.id === 'home') navigate('today'); else if (currentLocation.id === 'campus') navigate('school'); else if (currentLocation.id === 'library') navigate('library'); else if (currentLocation.id === 'quest') navigate('goals'); else if (currentLocation.id === 'wellness') navigate('habits'); else if (currentLocation.id === 'travel' || currentLocation.id === 'finance' || currentLocation.id === 'career') navigate('goals'); else if (currentLocation.id === 'spiritual') navigate('habits'); else navigate('character'); }}>Enter location <span>→</span></button></section>
+  </>;
+
+  const renderCharacter = () => <>
+    <section className="page-intro"><div><span className="eyebrow">YOUR AVATAR, YOUR STYLE</span><h1>Character studio.</h1><p>Make this little world feel like yours. Your changes are saved on this device.</p></div><Pill tone="active">Level {level} · {xp} XP</Pill></section>
+    <div className="character-layout"><section className="character-preview panel"><div className="preview-top"><span className="eyebrow">LIVE PREVIEW</span><span className="preview-status"><i/> YOUR CHARACTER</span></div><div className="avatar-stage"><div className="avatar-stage-orb"/><Avatar character={characterDraft} large/></div><div className="character-nameplate"><strong>{characterDraft.name || 'Your character'}</strong><span>{characterDraft.preset} · {characterDraft.outfit} look</span></div><div className="character-stats"><div><span>LEVEL</span><strong>{level}</strong></div><div><span>XP EARNED</span><strong>{xp}</strong></div><div><span>COINS</span><strong>{coins}</strong></div></div></section>
+      <section className="panel customizer"><div className="panel-heading"><div><span className="eyebrow">CHARACTER CUSTOMISATION</span><h2>Make it yours</h2></div><span className="round-soft-icon">✎</span></div>
+        <label className="field-label">Character name<input value={characterDraft.name} onChange={e => setCharacterDraft(c => ({ ...c, name: e.target.value }))} placeholder="Name your character"/></label>
+        <div className="field-row"><label className="field-label">Character style<select value={characterDraft.gender} onChange={e => { const firstPreset = e.target.value === 'Female' ? 'Maya' : 'Noah'; setCharacterDraft(c => ({ ...c, ...presetCharacters[firstPreset], name: c.name, preset: firstPreset })); }}><option>Female</option><option>Male</option></select></label><label className="field-label">Preset<select value={characterDraft.preset} onChange={e => { const preset = e.target.value; setCharacterDraft(c => ({ ...c, ...presetCharacters[preset], name: c.name, preset })); }}>{(characterDraft.gender === 'Female' ? ['Maya', 'Amara', 'Zuri'] : ['Noah', 'Kai', 'Jordan']).map(v => <option key={v}>{v}</option>)}</select></label></div>
+        <div className="field-row"><label className="field-label">Skin tone<select value={characterDraft.skin} onChange={e => setCharacterDraft(c => ({ ...c, skin: e.target.value }))}><option value="#f1c6a5">Light</option><option value="#d99b72">Warm tan</option><option value="#b87958">Medium</option><option value="#9b654d">Deep warm</option><option value="#704532">Deep</option></select></label><label className="field-label">Hair style<select value={characterDraft.hair} onChange={e => setCharacterDraft(c => ({ ...c, hair: e.target.value }))}>{['Curly', 'Afro', 'Locs', 'Braids', 'Straight', 'Wavy', 'Bun', 'Short'].map(v => <option key={v}>{v}</option>)}</select></label></div>
+        <div className="field-row"><label className="field-label">Hair colour<select value={characterDraft.hairColor} onChange={e => setCharacterDraft(c => ({ ...c, hairColor: e.target.value }))}><option value="#241a26">Espresso</option><option value="#4b2c22">Dark brown</option><option value="#733f2d">Chestnut</option><option value="#171717">Soft black</option><option value="#714c85">Plum</option></select></label><label className="field-label">Outfit<select value={characterDraft.outfit} onChange={e => setCharacterDraft(c => ({ ...c, outfit: e.target.value }))}>{['Everyday', 'Campus', 'Work', 'Church', 'Gym', 'Sleepwear', 'Weekend'].map(v => <option key={v}>{v}</option>)}</select></label></div>
+        <label className="field-label">Accessories<select value={characterDraft.accessory} onChange={e => setCharacterDraft(c => ({ ...c, accessory: e.target.value }))}>{['Gold hoops', 'Silver studs', 'Glasses', 'Necklace', 'Watch', 'No accessory'].map(v => <option key={v}>{v}</option>)}</select></label>
+        <div className="customizer-actions"><button className="button button-soft" onClick={() => setCharacterDraft(initialData.character)}>Reset preview</button><button className="button button-plum" onClick={saveCharacter}>Save character <span>✓</span></button></div>
+        <p className="helper-text">This starter studio saves your character preferences. Detailed 3D body meshes, facial sliders and a full clothing asset catalogue are a later art-production phase.</p>
+      </section></div>
+  </>;
+
+  const renderCalendar = () => {
+    const [year, month] = calendarMonth.split('-').map(Number);
+    const firstDay = new Date(year, month - 1, 1).getDay();
+    const days = new Date(year, month, 0).getDate();
+    const cells: (number | null)[] = [...Array(firstDay).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+    while (cells.length % 7) cells.push(null);
+    const selectedTasks = data.tasks.filter(t => t.date === selectedDate || (t.endDate && selectedDate >= t.date && selectedDate <= t.endDate)).sort((a, b) => a.title.localeCompare(b.title));
+    const changeMonth = (offset: number) => { const next = new Date(year, month - 1 + offset, 1); setCalendarMonth(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`); };
+    return <>
+      <section className="page-intro"><div><span className="eyebrow">PLAN WITH CLARITY</span><h1>Your calendar.</h1><p>Real plans, meaningful quests and important dates in one place.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: selectedDate, category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add event</button></section>
+      <div className="calendar-layout"><section className="panel calendar-panel"><div className="calendar-title"><div><span className="eyebrow">MONTHLY VIEW</span><h2>{new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1))}</h2></div><div className="month-controls"><button onClick={() => changeMonth(-1)}>‹</button><button onClick={() => { setCalendarMonth(monthKey(today)); setSelectedDate(today); }}>Today</button><button onClick={() => changeMonth(1)}>›</button></div></div><div className="calendar-grid">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <div className="calendar-weekday" key={d}>{d}</div>)}{cells.map((day, i) => { const date = day ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : ''; const dayTasks = data.tasks.filter(t => t.date === date || (t.endDate && date >= t.date && date <= t.endDate)); return <button key={`${i}-${day}`} disabled={!day} onClick={() => setSelectedDate(date)} className={`calendar-day ${selectedDate === date ? 'selected' : ''} ${today === date ? 'is-today' : ''}`}><span>{day ?? ''}</span><div className="day-dots">{dayTasks.slice(0, 4).map(t => <i key={t.id} className={categoryClass(t.category)}/>)}</div></button>; })}</div><div className="calendar-legend">{categoryList.slice(0, 6).map(c => <span key={c}><i className={`category-dot ${categoryClass(c)}`}/>{c}</span>)}</div></section>
+        <section className="panel selected-day-panel"><div className="panel-heading"><div><span className="eyebrow">YOUR SELECTED DAY</span><h2>{formatDate(selectedDate, { weekday: 'long', day: 'numeric', month: 'long' })}</h2></div><span className="round-soft-icon">▦</span></div>{selectedTasks.length ? <div className="task-list">{selectedTasks.map(t => renderTask(t))}</div> : <div className="empty-state"><span>☼</span><strong>Nothing planned here yet.</strong><p>Leave a little space, or add something meaningful to this day.</p></div>}<button className="button button-soft full-button" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: selectedDate, category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add to this day</button></section></div>
+      <section className="panel calendar-list-panel"><div className="panel-heading"><div><span className="eyebrow">THIS MONTH</span><h2>Everything on the horizon</h2></div><Pill>{data.tasks.filter(t => monthKey(t.date) === calendarMonth).length} items</Pill></div>{data.tasks.filter(t => monthKey(t.date) === calendarMonth).sort((a, b) => a.date.localeCompare(b.date)).map(t => renderTask(t, true))}</section>
+    </>;
+  };
+
+  const renderGoals = () => {
+    const filtered = data.tasks.filter(t => goalFilter === 'All' || t.category === goalFilter);
+    return <><section className="page-intro"><div><span className="eyebrow">TURN INTENTION INTO ACTION</span><h1>Goals & quests.</h1><p>Your real-life goals are the story. The game gives each step a little sparkle.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Create a quest</button></section>
+      <div className="quest-summary-row"><div className="quest-summary-card"><span>ACTIVE QUESTS</span><strong>{pending.length}</strong><small>Small steps still count.</small></div><div className="quest-summary-card"><span>COMPLETED</span><strong>{completed}</strong><small>Look how far you've come.</small></div><div className="quest-summary-card"><span>XP EARNED</span><strong>{xp}</strong><small>25 XP per completed task.</small></div></div>
+      <section className="panel"><div className="panel-heading"><div><span className="eyebrow">YOUR REAL-LIFE QUEST LOG</span><h2>Current objectives</h2></div><select className="compact-select" value={goalFilter} onChange={e => setGoalFilter(e.target.value)}><option>All</option>{categoryList.map(c => <option key={c}>{c}</option>)}</select></div>{filtered.length ? <div className="task-list">{filtered.sort((a, b) => a.date.localeCompare(b.date)).map(t => renderTask(t))}</div> : <div className="empty-state"><span>✧</span><strong>No quests in this category.</strong><p>Try another category or create a new quest.</p></div>}</section>
+      <section className="panel suggested-panel"><div className="panel-heading"><div><span className="eyebrow">IDEAS FOR YOUR NEXT CHAPTER</span><h2>Optional goal inspiration</h2><p className="panel-subtitle">Nothing is added until you choose it.</p></div><Pill tone="suggested">Your choice</Pill></div><div className="suggested-grid">{suggestedGoals.map(group => <div className="suggested-group" key={group.area}><h3>{group.area}</h3>{group.items.map(item => <div className="suggested-item" key={item}><span>{item}</span><button disabled={data.goals.some(g => g.title === item)} onClick={() => addGoal(item, group.area)}>{data.goals.some(g => g.title === item) ? '✓ Added' : '+ Add'}</button></div>)}</div>)}</div>{data.goals.length > 0 && <div className="accepted-goals"><span className="eyebrow">GOALS YOU CHOSE</span>{data.goals.map(g => <div className="accepted-goal" key={g.id}><span>{g.title}<small>{g.area}</small></span><button onClick={() => setData(d => ({ ...d, goals: d.goals.filter(x => x.id !== g.id) }))}>Remove</button></div>)}</div>}</section>
+    </>;
+  };
+
+  const renderHabits = () => <><section className="page-intro"><div><span className="eyebrow">SHOW UP FOR YOURSELF</span><h1>Small habits, big shifts.</h1><p>Build routines that support the life you want. Rest days are part of progress too.</p></div><Pill tone="active">{data.habits.filter(h => h.done).length} / {data.habits.length} today</Pill></section><section className="habit-hero"><div><span className="eyebrow light-eyebrow">TODAY'S ROUTINE</span><h2>Consistency, not perfection.</h2><p>Every little check-in is a reminder that you are investing in yourself.</p></div><div className="habit-ring"><strong>{data.habits.length ? Math.round(data.habits.filter(h => h.done).length / data.habits.length * 100) : 0}%</strong><span>complete</span></div></section><section className="panel"><div className="panel-heading"><div><span className="eyebrow">YOUR DAILY RHYTHM</span><h2>Habit tracker</h2></div><span className="round-soft-icon">◷</span></div><div className="habit-list">{data.habits.map(h => <div className={`habit-item ${h.done ? 'habit-done' : ''}`} key={h.id}><button className={`habit-check ${h.done ? 'checked' : ''}`} onClick={() => setData(d => ({ ...d, habitDate: today, habits: d.habits.map(x => x.id === h.id ? { ...x, done: !x.done } : x) }))}>{h.done ? '✓' : ''}</button><div><strong>{h.name}</strong><small>{h.frequency}</small></div><Pill tone={h.done ? 'success' : ''}>{h.done ? 'Done today' : 'In progress'}</Pill><button className="icon-button subtle" onClick={() => setData(d => ({ ...d, habits: d.habits.filter(x => x.id !== h.id) }))}>×</button></div>)}</div><form className="add-inline" onSubmit={e => { e.preventDefault(); if (newHabit.trim()) { setData(d => ({ ...d, habitDate: today, habits: [...d.habits, { id: uid(), name: newHabit.trim(), frequency: 'Daily', done: false }] })); setNewHabit(''); } }}><input value={newHabit} onChange={e => setNewHabit(e.target.value)} placeholder="Add a habit you want to build..."/><button className="button button-plum">＋ Add habit</button></form></section><section className="panel note-panel"><span className="eyebrow">A KIND REMINDER</span><h2>You don't have to do everything every day.</h2><p>Habits are here to support you, not measure your worth. Adjust the pace when life changes.</p></section></>;
+
+  const renderSchool = () => { const schoolTasks = data.tasks.filter(t => t.category === 'Academic'); return <><section className="page-intro"><div><span className="eyebrow">YOUR EDUCATION JOURNEY</span><h1>Campus life.</h1><p>Keep your modules, deadlines and degree milestones moving in one place.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, category: 'Academic', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ Add academic task</button></section><div className="school-banner"><div className="school-cap">▤</div><div><span className="eyebrow light-eyebrow">THE NEXT MILESTONE</span><h2>Your degree, one milestone at a time.</h2><p>Keep your assignments visible and protect time for focused study.</p></div></div><div className="quest-summary-row"><div className="quest-summary-card"><span>ACADEMIC TASKS</span><strong>{schoolTasks.length}</strong><small>Across your study journey</small></div><div className="quest-summary-card"><span>COMPLETED</span><strong>{schoolTasks.filter(t => t.done).length}</strong><small>Progress worth celebrating</small></div><div className="quest-summary-card"><span>UP NEXT</span><strong>{schoolTasks.filter(t => !t.done).length}</strong><small>Open academic milestones</small></div></div><section className="panel"><div className="panel-heading"><div><span className="eyebrow">ACADEMIC PLANNER</span><h2>Modules & deadlines</h2></div><Pill>2027 planner</Pill></div>{schoolTasks.length ? <div className="task-list">{schoolTasks.sort((a,b) => a.date.localeCompare(b.date)).map(t => renderTask(t))}</div> : <div className="empty-state"><span>▤</span><strong>Your academic space is ready.</strong><p>Add your modules, study sessions and deadlines as you receive them.</p></div>}</section></>; };
+
+  const renderLibrary = () => <><section className="page-intro"><div><span className="eyebrow">A QUIET PLACE TO GROW</span><h1>The reading room.</h1><p>Collect ideas, build your bookshelf and make time for a few pages.</p></div><Pill tone="active">{data.books.length} books saved</Pill></section><div className="library-hero"><div className="book-stack"><span/><span/><span/><span/></div><div><span className="eyebrow light-eyebrow">YOUR PERSONAL LIBRARY</span><h2>Turn the next page.</h2><p>A reading life is built one small session at a time.</p></div></div><section className="panel"><div className="panel-heading"><div><span className="eyebrow">YOUR BOOKSHELF</span><h2>Books in your world</h2></div><span className="round-soft-icon">▥</span></div><div className="book-grid">{data.books.map((book, i) => <div className="book-card" key={book.id}><div className={`book-cover cover-${i % 4}`}><span>{book.title.split(' ').slice(0, 2).join(' ')}</span><small>{book.author}</small></div><div className="book-info"><Pill tone={book.status === 'Completed' ? 'success' : ''}>{book.status}</Pill><strong>{book.title}</strong><small>{book.author}</small><ProgressBar value={book.progress} tone="sage-fill"/><div className="book-progress"><span>{book.progress}% read</span><div><button onClick={() => setData(d => ({ ...d, books: d.books.map(b => b.id === book.id ? { ...b, progress: Math.min(100, b.progress + 10), status: b.progress + 10 >= 100 ? 'Completed' : 'Reading' } : b) }))}>+10%</button><button onClick={() => setData(d => ({ ...d, books: d.books.filter(b => b.id !== book.id) }))}>Remove</button></div></div></div></div>)}</div><form className="add-inline" onSubmit={e => { e.preventDefault(); if (newBook.trim()) { setData(d => ({ ...d, books: [...d.books, { id: uid(), title: newBook.trim(), author: 'Add author details', progress: 0, status: 'Want to read' }] })); setNewBook(''); } }}><input value={newBook} onChange={e => setNewBook(e.target.value)} placeholder="Add a book to your shelf..."/><button className="button button-plum">＋ Add book</button></form></section></>;
+
+  const renderBrainDump = () => <><section className="page-intro"><div><span className="eyebrow">CLEAR YOUR MIND</span><h1>Let it all out.</h1><p>A soft landing place for ideas, reminders, plans and everything in between.</p></div><Pill>{data.notes.length} saved notes</Pill></section><section className="brain-layout"><div className="panel brain-compose"><div className="brain-paper"><span className="eyebrow">A SPACE JUST FOR YOU</span><h2>What's on your mind?</h2><textarea value={noteText} onChange={e => setNoteText(e.target.value)} placeholder="Start anywhere. It doesn't have to be organised..." rows={8}/><div className="brain-compose-foot"><span>Your thoughts are saved on this device.</span><button className="button button-plum" disabled={!noteText.trim()} onClick={() => { setData(d => ({ ...d, notes: [{ id: uid(), text: noteText.trim(), created: today }, ...d.notes] })); setNoteText(''); notify('Thought saved to your brain dump.'); }}>Save note <span>✦</span></button></div></div></div><div className="panel"><div className="panel-heading"><div><span className="eyebrow">YOUR THOUGHTS</span><h2>Saved notes</h2></div></div>{data.notes.length ? <div className="notes-list">{data.notes.map(note => <div className="saved-note" key={note.id}><span className="eyebrow">{formatDate(note.created)}</span><p>{note.text}</p><div><button onClick={() => { if (window.confirm('Turn this note into a task for today?')) { addQuickTask(note.text.slice(0, 90)); notify('Task created. Your note is still saved.'); } }}>Convert to task</button><button onClick={() => setData(d => ({ ...d, notes: d.notes.filter(n => n.id !== note.id) }))}>Delete</button></div></div>)}</div> : <div className="empty-state"><span>✎</span><strong>Your notes will find a home here.</strong><p>Write freely. You can organise the next step afterwards.</p></div>}</div></section></>;
+
+  const renderReset = () => { const prompts = ['What did I accomplish?', 'What did I not complete?', 'What did I learn?', 'What challenged me?', 'What needs to be prioritised next week?', 'What should I stop doing?', 'What am I grateful for?', 'What is one thing I want to improve?']; const checks = ['Review calendar', 'Review finances', 'Organise tasks', 'Check academic deadlines', 'Review habits', 'Organise living space', 'Review personal goals', 'Prepare for the upcoming week']; return <><section className="page-intro"><div><span className="eyebrow">CLOSE ONE CHAPTER, OPEN ANOTHER</span><h1>Your weekly reset.</h1><p>A gentle weekly check-in to notice what worked and choose what matters next.</p></div><Pill tone="active">Reflection space</Pill></section><div className="reset-layout"><section className="panel"><div className="panel-heading"><div><span className="eyebrow">WEEKLY REFLECTION</span><h2>Pause and reflect</h2></div><span className="round-soft-icon">↻</span></div><div className="reflection-list">{prompts.map((p, i) => <label className="reflection-field" key={p}><span>{String(i + 1).padStart(2, '0')}</span><div><strong>{p}</strong><textarea rows={2} value={data.reflections[i] ?? ''} onChange={e => setData(d => ({ ...d, reflections: d.reflections.map((v, idx) => idx === i ? e.target.value : v) }))} placeholder="Write a few words..."/></div></label>)}</div></section><section className="panel reset-check-panel"><span className="eyebrow">RESET CHECKLIST</span><h2>Set yourself up well.</h2><p>Tick off the small things that make next week feel lighter.</p><div className="reset-checks">{checks.map((c, i) => <label key={c} className={data.resetChecks[i] ? 'checked' : ''}><input type="checkbox" checked={!!data.resetChecks[i]} onChange={e => setData(d => ({ ...d, resetChecks: d.resetChecks.map((v, idx) => idx === i ? e.target.checked : v) }))}/><span>{c}</span></label>)}</div><div className="reset-summary"><strong>{data.resetChecks.filter(Boolean).length} of 8 complete</strong><ProgressBar value={data.resetChecks.filter(Boolean).length / 8 * 100} tone="sage-fill"/></div><button className="button button-plum full-button" onClick={() => { notify('Your weekly reset progress is saved.'); }}>Save this reset <span>✓</span></button></section></div></>; };
+
+  const renderReminders = () => { const reminders = data.tasks.filter(t => !t.done).sort((a,b) => a.date.localeCompare(b.date)); return <><section className="page-intro"><div><span className="eyebrow">KEEP THE IMPORTANT THINGS CLOSE</span><h1>Your reminders.</h1><p>Deadlines and plans you have added to Home Central, all in one place.</p></div><button className="button button-plum" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ New reminder</button></section><section className="notification-banner"><div className="notification-symbol">♧</div><div><strong>Stay in the loop</strong><p>Allow browser notifications on this device for an extra nudge while Home Central is open.</p></div><button className="button button-soft" onClick={askNotificationPermission}>Enable browser alerts</button></section><section className="panel"><div className="panel-heading"><div><span className="eyebrow">UPCOMING & OVERDUE</span><h2>Your open reminders</h2></div><Pill>{reminders.length} open</Pill></div>{reminders.length ? <div className="task-list">{reminders.map(t => renderTask(t))}</div> : <div className="empty-state"><span>✓</span><strong>You're all caught up.</strong><p>New reminders will appear here when you create them.</p></div>}</section><p className="helper-text">Browser alerts are permission-based and this version does not send push notifications while the app is closed. Reliable background push requires a configured service worker and secure push backend.</p></>; };
+
+  const renderAchievements = () => { const awards = [{ title: 'First Step', desc: 'Complete your first life quest.', earned: completed >= 1, icon: '✦' }, { title: 'A Week in Motion', desc: 'Complete 7 tasks.', earned: completed >= 7, icon: '◷' }, { title: 'Habit Builder', desc: 'Check in on a habit.', earned: data.habits.some(h => h.done), icon: '♡' }, { title: 'Bookish Energy', desc: 'Add a book to your library.', earned: data.books.length > 0, icon: '▥' }, { title: 'Thought Collector', desc: 'Save a brain dump note.', earned: data.notes.length > 0, icon: '✎' }, { title: 'Level Up', desc: 'Reach level 2.', earned: level >= 2, icon: '♛' }, { title: 'Quarterly Thinker', desc: 'Complete a quarterly review task.', earned: data.tasks.some(t => t.title.toLowerCase().includes('quarterly review') && t.done), icon: '↻' }, { title: 'The Long Game', desc: 'Complete 25 life quests.', earned: completed >= 25, icon: '◇' }]; return <><section className="page-intro"><div><span className="eyebrow">CELEBRATE THE PROGRESS</span><h1>Your achievements.</h1><p>Every real-world action can become a little reminder of how far you've come.</p></div><Pill tone="active">{awards.filter(a => a.earned).length} / {awards.length} unlocked</Pill></section><div className="achievement-hero"><div className="achievement-medal">✦</div><div><span className="eyebrow light-eyebrow">YOUR PLAYER PROFILE</span><h2>Level {level} · {data.character.name}</h2><p>{xp} experience points earned across your journey.</p></div><div className="achievement-xp"><strong>{xp}</strong><span>TOTAL XP</span></div></div><section className="achievement-grid">{awards.map(a => <div className={`achievement-card ${a.earned ? 'earned' : 'locked'}`} key={a.title}><span className="achievement-icon">{a.earned ? a.icon : '◇'}</span><div><strong>{a.title}</strong><p>{a.desc}</p><span className="achievement-state">{a.earned ? '✦ UNLOCKED' : 'NOT YET UNLOCKED'}</span></div></div>)}</section></>; };
+
+  const renderSettings = () => <><section className="page-intro"><div><span className="eyebrow">MAKE HOME CENTRAL YOURS</span><h1>Settings & privacy.</h1><p>Your preferences and your data stay in your hands.</p></div><Pill tone="active">Saved on this device</Pill></section><div className="settings-layout"><section className="panel"><span className="eyebrow">YOUR PROFILE</span><h2>Personal details</h2><label className="field-label">Display name<input value={data.character.name} onChange={e => setData(d => ({ ...d, character: { ...d.character, name: e.target.value } }))}/></label><label className="field-label">Primary currency<select value={data.currency} onChange={e => setData(d => ({ ...d, currency: e.target.value }))}><option>JMD</option><option>USD</option><option>GBP</option><option>CAD</option></select></label><div className="setting-readonly"><span>Default location</span><strong>Jamaica</strong></div><div className="setting-readonly"><span>Time zone</span><strong>America/Jamaica</strong></div></section><section className="panel"><span className="eyebrow">YOUR DATA</span><h2>Backup & restore</h2><p className="panel-subtitle">Your current version saves to this browser's local storage. Export a backup before clearing browser data or moving devices.</p><button className="button button-plum full-button" onClick={exportData}>↓ Export my data</button><label className="button button-soft full-button import-label">↑ Restore from backup<input type="file" accept="application/json" onChange={importData}/></label><div className="privacy-note"><span>♧</span><p>No bank connection or external AI service is enabled. Your data is not sent to a server by this starter build.</p></div></section></div></>;
+
+  const renderLegacy = () => <>
+    <section className="page-intro"><div><span className="eyebrow">YOUR ORIGINAL WORKSPACE</span><h1>Life Central tools.</h1><p>Your existing Dashboard, Brain Dump and Settings components are still available below while Home Central grows around them.</p></div><Pill tone="active">Legacy tools preserved</Pill></section>
+    <section className="legacy-disclosure-list">
+      <details className="panel legacy-disclosure"><summary><span><span className="eyebrow">ORIGINAL HOME</span><strong>Life Central dashboard</strong></span><b>＋</b></summary><div className="legacy-content"><OriginalDashboard /></div></details>
+      <details className="panel legacy-disclosure"><summary><span><span className="eyebrow">ORIGINAL NOTES</span><strong>Life Central brain dump</strong></span><b>＋</b></summary><div className="legacy-content"><OriginalBrainDump /></div></details>
+      <details className="panel legacy-disclosure"><summary><span><span className="eyebrow">ORIGINAL PREFERENCES</span><strong>Life Central settings</strong></span><b>＋</b></summary><div className="legacy-content"><OriginalSettings /></div></details>
+    </section>
+  </>;
+
+  const renderPage = () => {
+    switch (page) {
+      case 'today': return renderHome(); case 'city': return renderCity(); case 'character': return renderCharacter(); case 'calendar': return renderCalendar(); case 'goals': return renderGoals(); case 'habits': return renderHabits(); case 'school': return renderSchool(); case 'library': return renderLibrary(); case 'braindump': return renderBrainDump(); case 'reset': return renderReset(); case 'reminders': return renderReminders(); case 'achievements': return renderAchievements(); case 'settings': return renderSettings(); case 'legacy': return renderLegacy(); default: return renderHome();
+    }
+  };
+
+  return <div className="hc-shell">
+    <aside className={`sidebar ${mobileMenu ? 'mobile-open' : ''}`}>
+      <div className="brand-lockup"><div className="brand-mark"><span>h</span><i>✦</i></div><div><strong>home central</strong><small>YOUR LIFE, IN MOTION</small></div><button className="mobile-close" onClick={() => setMobileMenu(false)}>×</button></div>
+      <div className="sidebar-profile"><div className="sidebar-avatar"><Avatar character={data.character}/></div><div><strong>{data.character.name}</strong><span>Level {level} explorer</span></div><span className="online-dot"/></div>
+      <nav className="side-nav">{navGroups.map(group => <div className="nav-group" key={group.label}><span className="nav-label">{group.label}</span>{group.items.map(item => <button key={item.id} className={`nav-item ${page === item.id ? 'active' : ''}`} onClick={() => navigate(item.id)}><Icon>{item.icon}</Icon><span>{item.label}</span>{item.id === 'reminders' && pending.length > 0 && <i className="nav-count">{pending.length}</i>}</button>)}</div>)}</nav>
+      <div className="sidebar-bottom"><div className="sidebar-quote"><span>✧ A NOTE TO SELF</span><p>Small steps still move you forward.</p></div><button className="sidebar-help" onClick={() => navigate('settings')}>⚙ <span>Preferences</span></button></div>
+    </aside>
+    {mobileMenu && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileMenu(false)}/>}
+    <main className="main-area"><header className="topbar"><button className="mobile-menu-button" onClick={() => setMobileMenu(true)}>☰</button><div className="breadcrumb"><span>HOME CENTRAL</span><i>/</i><strong>{pageTitle}</strong></div><div className="topbar-actions"><div className="top-date">{formatDate(today, { weekday: 'short', day: 'numeric', month: 'short' })}</div><button className="top-icon-button" onClick={() => setShowNotifications(v => !v)} aria-label="Notifications">♧{pending.length > 0 && <i/>}</button><button className="top-add-button" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ <span>Quick add</span></button></div>{showNotifications && <div className="notification-popover"><div className="panel-heading"><div><span className="eyebrow">YOUR INBOX</span><h3>Little reminders</h3></div><button className="icon-button" onClick={() => setShowNotifications(false)}>×</button></div>{upcoming.slice(0, 3).map(t => <div className="popover-reminder" key={t.id}><span className={`category-dot ${categoryClass(t.category)}`}/><div><strong>{t.title}</strong><small>{formatDate(t.date)}</small></div></div>)}<button className="text-link" onClick={() => navigate('reminders')}>Open reminders ↗</button></div>}</header>
+      <div className="page-content">{renderPage()}</div><footer className="app-footer"><span>HOME CENTRAL</span><span>Your life. Your city. Your next quest. <i>✦</i></span><span>MADE FOR YOUR NEXT CHAPTER</span></footer>
+    </main>
+    {showAdd && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setShowAdd(false); }}><form className="task-modal" onSubmit={addTask}><div className="modal-heading"><div><span className="eyebrow">ADD TO YOUR STORY</span><h2>{editingTaskId ? 'Edit your task' : 'Create a task or quest'}</h2></div><button type="button" className="icon-button" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>×</button></div><label className="field-label">What needs to get done?<input autoFocus value={taskForm.title} onChange={e => setTaskForm(f => ({ ...f, title: e.target.value }))} placeholder="Give your next quest a name..." required/></label><div className="field-row"><label className="field-label">Date<input type="date" value={taskForm.date} onChange={e => setTaskForm(f => ({ ...f, date: e.target.value }))} required/></label><label className="field-label">Category<select value={taskForm.category} onChange={e => setTaskForm(f => ({ ...f, category: e.target.value as Category }))}>{categoryList.map(c => <option key={c}>{c}</option>)}</select></label></div><div className="field-row"><label className="field-label">Priority<select value={taskForm.priority} onChange={e => setTaskForm(f => ({ ...f, priority: e.target.value as Task['priority'] }))}><option>Low</option><option>Medium</option><option>High</option></select></label><label className="field-label">Notes (optional)<input value={taskForm.notes} onChange={e => setTaskForm(f => ({ ...f, notes: e.target.value }))} placeholder="A little more detail..."/></label></div><div className="modal-actions"><button type="button" className="button button-soft" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>Cancel</button><button type="submit" className="button button-plum">{editingTaskId ? 'Save changes' : 'Save to my calendar'} <span>✦</span></button></div></form></div>}
+    {toast && <div className="toast-message"><span>✦</span>{toast}</div>}
+    <nav className="mobile-bottom-nav">{[{ id: 'today' as PageId, icon: '⌂', label: 'Home' }, { id: 'city' as PageId, icon: '⌖', label: 'City' }, { id: 'calendar' as PageId, icon: '▦', label: 'Calendar' }, { id: 'goals' as PageId, icon: '✧', label: 'Quests' }, { id: 'character' as PageId, icon: '♙', label: 'Me' }].map(i => <button key={i.id} className={page === i.id ? 'active' : ''} onClick={() => navigate(i.id)}><span>{i.icon}</span><small>{i.label}</small></button>)}</nav>
+  </div>;
 }
