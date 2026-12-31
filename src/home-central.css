@@ -1630,3 +1630,144 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 .city-walker .avatar-art{width:90px!important;height:170px!important}
 .welcome-art .avatar-art.avatar-large{width:90px!important;height:170px!important}
 .city-map-player .avatar-art{width:25px!important;height:47px!important}
+
+
+
+/* Life Central refinements: fitted panels, centered headings and darker brand/navigation text. */
+.hc-shell,.main-area,.page-content{min-width:0;max-width:100%}
+.page-content{overflow-x:clip}
+.page-content>*{min-width:0;max-width:100%}
+.page-content img,.page-content svg,.page-content canvas{max-width:100%}
+.page-content input,.page-content select,.page-content textarea{box-sizing:border-box;max-width:100%;min-width:0}
+.page-content h1,.page-content h2,.page-content h3,.page-content p,.page-content strong,.page-content small{overflow-wrap:anywhere}
+.breadcrumb>span{color:#171717!important;font-weight:800!important}
+.city-map-heading,.city-section-heading,.campus-commons-heading{text-align:center}
+.city-map-heading>div,.city-section-heading>div,.campus-commons-heading>div{margin-inline:auto}
+.city-section-heading{justify-content:center}
+.city-map-heading{justify-content:center;flex-wrap:wrap}
+.city-map-heading p,.campus-commons-heading p{margin-left:auto;margin-right:auto}
+.city-map-key{margin-inline:auto}
+
+/* The neighbourhood now uses individual landmark illustrations instead of generic building tiles. */
+.city-map-canvas{min-height:700px}
+.city-map-spot{width:132px;gap:1px}
+.city-map-building{display:grid!important;place-items:center;width:120px!important;height:94px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:0!important}
+.city-map-building:before{display:none!important}
+.city-map-building>svg,.location-illustration>svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 6px rgba(50,72,47,.18))}
+.city-map-spot>strong{max-width:132px;padding:2px 5px;border:0;border-radius:4px;background:rgba(255,255,255,.78);font-size:9px;line-height:1.2;color:#374b3e;box-shadow:none;text-align:center}
+.city-map-spot>small{font-size:7px;color:#59715c}
+.city-map-spot:hover .city-map-building>svg{filter:drop-shadow(0 10px 8px rgba(50,72,47,.27))}
+.location-illustration{display:grid;place-items:center;min-height:130px;overflow:visible;background:radial-gradient(ellipse at 50% 80%,rgba(199,220,190,.55),transparent 61%)!important;border:0!important}
+.location-illustration>svg{width:min(100%,190px);height:130px}
+.location-card{overflow:hidden}
+.city-scene-illustration{display:grid;place-items:center;cursor:pointer;background:radial-gradient(ellipse at 50% 82%,#c8dfbd,#e1ebda 54%,#eef2e8)!important}
+.city-scene-illustration>.city-landmark-svg{display:block;width:min(70%,370px);height:88%;max-height:300px;filter:drop-shadow(0 15px 15px rgba(45,70,50,.2))}
+.city-scene-illustration .scene-stamp{left:18px;top:17px;right:auto;bottom:auto}
+.city-scene-illustration .scene-enter-apartment{bottom:16px;right:17px;left:auto}
+
+/* Campus Commons gives classmates simple, local conversations and activity plans. */
+.campus-commons{margin-top:16px;padding:20px!important;overflow:hidden}
+.campus-commons-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;margin-bottom:14px}
+.campus-commons-heading>div{margin:0;max-width:650px}
+.campus-commons-heading h2{margin:4px 0;color:#51465a;font-size:21px}
+.campus-commons-heading p{margin:4px 0;color:#918797;font-size:10px;line-height:1.6}
+.campus-commons-mark{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#f5edf6;color:#80688b;font-size:22px}
+.campus-friend-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.campus-friend-card{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid #e9e0ed;border-radius:14px;background:linear-gradient(145deg,#fff,#f8f4f8);text-align:left;color:#554b5d;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.campus-friend-card:hover,.campus-friend-card.selected{transform:translateY(-2px);border-color:#bba3c4;box-shadow:0 7px 18px rgba(88,68,100,.09)}
+.campus-friend-avatar{display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:13px;background:#eee6f1;font-size:25px}
+.campus-friend-copy{display:flex;flex-direction:column;min-width:0;gap:3px}
+.campus-friend-copy strong{font-size:12px;color:#51465a}
+.campus-friend-copy small{font-size:9px;color:#96899b}
+.campus-friend-copy em{font-size:8px;font-style:normal;font-weight:700;color:#9a7ba6}
+.campus-chat-panel{margin-top:13px;padding:14px;border:1px solid #e8ddec;border-radius:15px;background:linear-gradient(125deg,#faf5fb,#f5f8f2)}
+.campus-chat-person{display:flex;align-items:center;gap:9px}
+.campus-chat-person>span{font-size:25px}
+.campus-chat-person strong,.campus-chat-person small{display:block}
+.campus-chat-person strong{font-size:11px;color:#55465f}
+.campus-chat-person small{margin-top:2px;font-size:8px;color:#97899c}
+.campus-chat-bubble{margin:10px 0;padding:12px 14px;border-radius:5px 14px 14px 14px;background:#fff;box-shadow:0 4px 12px rgba(68,54,75,.05)}
+.campus-chat-bubble strong{font-size:9px;color:#9478a1}
+.campus-chat-bubble p{margin:4px 0 0;font-size:10px;line-height:1.55;color:#5e5364}
+.campus-chat-actions{display:flex;flex-wrap:wrap;gap:7px}
+.campus-chat-actions .button{font-size:9px;padding:8px 11px}
+.campus-social-locked{padding:17px;border:1px dashed #d7c8dc;border-radius:14px;background:#faf7fb}
+.campus-social-locked strong{font-size:12px;color:#5c4d63}
+.campus-social-locked p{font-size:9px;color:#908494;line-height:1.5}
+.campus-meetup-note{flex:1;min-width:100%;padding:12px;border:1px solid #e5d9e9;border-radius:12px;background:#f8f3fa}
+.campus-meetup-note strong{font-size:10px;color:#5c4b63}
+.campus-meetup-note p{margin:4px 0 0;font-size:9px;color:#8d8293}
+
+/* The entire Life Wheel is a moving solar system; the labels counter-rotate to stay readable. */
+.life-wheel-chart-panel{overflow:hidden}
+.life-wheel-system-wrap{display:grid;place-items:center;width:100%;padding:3px 0}
+.life-wheel-system{display:block;width:min(100%,480px);height:auto;overflow:visible}
+.life-orbit-track{transform-box:view-box;transform-origin:185px 185px}
+.life-orbit-track.orbit-inner{animation:life-orbit-spin 19s linear infinite}
+.life-orbit-track.orbit-middle{animation:life-orbit-spin 29s linear infinite}
+.life-orbit-track.orbit-outer{animation:life-orbit-spin 39s linear infinite reverse}
+.life-planet-content{transform-box:fill-box;transform-origin:center}
+.life-planet-content.face-inner{animation:life-planet-face 19s linear infinite}
+.life-planet-content.face-middle{animation:life-planet-face 29s linear infinite}
+.life-planet-content.face-outer{animation:life-planet-face 39s linear infinite reverse}
+.life-planet-name{font-size:8px;font-weight:800;fill:#fff;letter-spacing:.1px}
+.life-planet-score{font-size:8px;font-weight:700;fill:#fff;opacity:.95}
+.life-sun-label{font-size:8px;font-weight:900;letter-spacing:1px;fill:#765638}
+@keyframes life-orbit-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes life-planet-face{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+
+/* Pet customisation: different builds, fur lengths, markings and unlockable accessories. */
+.pet-art{overflow:visible}
+.pet-body-fluffy svg{filter:drop-shadow(0 1px 1px rgba(100,70,70,.12))}
+.pet-coat-long svg{overflow:visible}
+.pet-studio-controls .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pet-studio-controls .field-label{min-width:0}
+.pet-save-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:3px}
+.pet-save-row small{max-width:260px;color:#948899;font-size:8px;line-height:1.45}
+.character-pet-buddy{display:flex;align-items:center;justify-content:center;gap:7px;margin:-5px auto 12px;padding:4px 10px;width:max-content;max-width:100%;border:1px solid #eee4ef;border-radius:30px;background:rgba(255,255,255,.8)}
+.character-pet-buddy .pet-art{width:48px;height:39px}
+.character-pet-buddy>span{display:flex;flex-direction:column;gap:2px}
+.character-pet-buddy strong{font-size:9px;color:#5b4c61}
+.character-pet-buddy small{font-size:7px;color:#9b8fa0}
+
+/* The mobile dock puts the Life Wheel in the centre and keeps its emoji icons below the labels. */
+.mobile-bottom-nav{height:69px!important;background:rgba(255,255,255,.98)!important}
+.mobile-bottom-nav button{color:#161616!important;gap:2px!important;min-width:58px}
+.mobile-bottom-nav button small{order:0;font-size:8px;font-weight:700;color:#171717!important}
+.mobile-bottom-nav button span{order:1;font-size:18px;line-height:1.1}
+.mobile-bottom-nav button.active{color:#000!important}
+.mobile-bottom-nav button.active small{color:#000!important}
+.mobile-bottom-nav button:nth-child(3){min-width:76px}
+.mobile-bottom-nav button:nth-child(3) span{font-size:21px}
+.mobile-bottom-nav button.active span{transform:translateY(0)!important}
+.brand-lockup strong{color:#171717!important}
+.brand-lockup>div:nth-child(2){padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.94)}
+.brand-lockup small{color:#5d4c62!important}
+
+@media(max-width:760px){
+  .city-map-canvas{min-height:700px}
+  .city-map-spot{width:92px}
+  .city-map-building{width:88px!important;height:70px!important}
+  .city-map-spot>strong{max-width:92px;font-size:7px}
+  .campus-friend-list{grid-template-columns:1fr}
+  .campus-commons-heading{align-items:flex-start}
+  .campus-chat-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .campus-chat-actions .button{min-width:0;white-space:normal}
+  .city-scene-illustration>.city-landmark-svg{width:min(85%,330px)}
+}
+@media(max-width:500px){
+  .mobile-bottom-nav{height:70px!important}
+  .mobile-bottom-nav button{min-width:52px}
+  .mobile-bottom-nav button small{font-size:7px}
+  .mobile-bottom-nav button span{font-size:17px}
+  .pet-studio-controls .field-row{grid-template-columns:1fr}
+  .city-map-canvas{min-height:720px}
+  .city-map-spot{width:80px}
+  .city-map-building{width:74px!important;height:65px!important}
+  .city-map-spot>strong{font-size:6.5px;max-width:80px}
+  .city-scene-illustration{height:260px}
+  .campus-chat-actions{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .life-orbit-track,.life-planet-content{animation:none!important}
+}
