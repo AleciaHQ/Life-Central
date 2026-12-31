@@ -52,7 +52,6 @@ export type CharacterLook = {
   glasses?: string;
   savedOutfits?: SavedCharacterOutfit[];
   pose?: string;
-  headOnly?: boolean;
 };
 
 type Props = {
@@ -61,6 +60,7 @@ type Props = {
   expressionOverride?: string;
   angle?: number;
   pose?: string;
+  headOnly?: boolean;
 };
 
 const OUTFIT_COLORS: Record<string, { top: string; bottom: string; shoe: string }> = {
