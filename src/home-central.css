@@ -2152,18 +2152,10 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 .hc-character-name{z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;margin:-2px 0 10px}
 .hc-character-name strong{color:#56475e;font-size:13px;font-weight:800}
 .hc-character-name span{color:#958999;font-size:8px;letter-spacing:.8px;text-transform:uppercase}
-.hc-character-dialogue{display:flex;align-items:flex-start;gap:9px;min-height:51px;padding:11px 13px;border:1px solid #e9e0ed;border-radius:13px;background:linear-gradient(120deg,#faf7fb,#f5f8f5)}
-.hc-character-dialogue>span{color:#a17eaf;font-size:14px}
-.hc-character-dialogue p{margin:0;color:#716378;font-size:10px;line-height:1.55}
 .hc-character-expression-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:12px}
 .hc-character-expression-row>span{margin-right:4px;color:#8e8294;font-size:9px;font-weight:700}
 .hc-character-expression-row button{padding:6px 8px;border:1px solid #eee8f0;border-radius:18px;background:#fff;color:#877b8b;font-size:8px}
 .hc-character-expression-row button.selected{border-color:#cbb6d3;background:#f1eaf4;color:#6e557a}
-.hc-character-interaction-row{display:flex;align-items:center;gap:8px;margin-top:12px}
-.hc-character-interaction-row .button{padding:9px 13px;font-size:9px}
-.hc-voice-toggle{padding:9px 12px;border:1px solid #e9e3eb;border-radius:10px;background:#fff;color:#817487;font-size:9px}
-.hc-voice-toggle.enabled{border-color:#c5dccb;background:#f1f8f2;color:#597c62}
-.hc-character-speech-note{display:block;margin-top:9px;color:#a098a4;font-size:8px;line-height:1.5}
 .hc-character-editor{display:flex;flex-direction:column;min-width:0;padding:17px!important}
 .hc-character-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #eee8f0;border-radius:13px;background:#faf8fb}
 .hc-character-tabs button{padding:10px 5px;border:0;border-radius:9px;background:transparent;color:#887c8d;font-size:9px;font-weight:700}
@@ -2194,11 +2186,9 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 @media(max-width:560px){.hc-character-studio-heading{align-items:flex-start;flex-direction:column}.hc-character-studio-heading h2{font-size:21px}.hc-character-workspace{gap:11px}.hc-character-preview,.hc-character-editor{padding:12px!important}.hc-character-stage{min-height:450px}.hc-character-stage .hc-character-rig{height:435px;width:min(100%,315px)}.hc-character-fields{gap:10px 8px}.hc-character-field{font-size:8px}.hc-character-tabs button{font-size:8px}.hc-character-expression-row{gap:4px}.hc-character-expression-row button{padding:6px}}
 
 
-.hc-expression-speaking [data-part="mouth"]{transform-box:fill-box;transform-origin:center;animation:hc-character-talk .2s ease-in-out infinite alternate}
 .hc-expression-giggling [data-part="face"]{transform-box:fill-box;transform-origin:center;animation:hc-character-giggle .7s ease-in-out infinite alternate}
 .hc-expression-excited [data-part="arms"]{transform-box:fill-box;transform-origin:center;animation:hc-character-celebrate .55s ease-in-out infinite alternate}
 .hc-expression-thinking [data-part="face"]{transform-box:fill-box;transform-origin:center;transform:rotate(-2deg)}
-@keyframes hc-character-talk{from{transform:scaleY(.72)}to{transform:scaleY(1.12)}}
 @keyframes hc-character-giggle{from{transform:rotate(-1.4deg) translateY(0)}to{transform:rotate(1.4deg) translateY(-2px)}}
 @keyframes hc-character-celebrate{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-3px) rotate(1.5deg)}}
 
