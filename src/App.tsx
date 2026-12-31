@@ -17,8 +17,8 @@ type Note = { id: string; text: string; created: string };
 type Book = ReadingBook;
 type CharacterMood = 'happy' | 'sad' | 'overwhelmed' | 'tired';
 type Character = { name: string; preset: string; gender: 'Female' | 'Male'; skin: string; hair: string; hairColor: string; outfit: string; accessory: string; mood?: CharacterMood };
-type PetType = 'Dog' | 'Cat' | 'Rabbit';
-type PetProfile = { type: PetType; name: string; fur: string; mood: 'Playful' | 'Curious' | 'Sleepy' };
+type PetType = 'Dog' | 'Cat' | 'Rabbit' | 'Hamster' | 'Guinea pig' | 'Bird' | 'Turtle' | 'Fish';
+type PetProfile = { type: PetType; name: string; fur: string; mood: 'Playful' | 'Curious' | 'Sleepy'; breed?: string; body?: 'Slim' | 'Standard' | 'Round' | 'Fluffy'; coat?: 'Short' | 'Medium' | 'Long'; pattern?: 'Solid' | 'Patches' | 'Spots' | 'Stripes'; eyeColor?: string; accessory?: string };
 type Goal = { id: string; title: string; area: string };
 type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; pet: PetProfile; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string };
 
@@ -120,7 +120,7 @@ const initialData: AppData = {
   bible: { bookmarks: [], planCompleted: [], prayers: [], reflections: [] },
   apartment: EMPTY_APARTMENT,
   character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Curly', hairColor: '#241a26', outfit: 'Everyday', accessory: 'Gold hoops', mood: 'happy' },
-  pet: { type: 'Dog', name: 'Milo', fur: '#c58a5b', mood: 'Playful' },
+  pet: { type: 'Dog', name: 'Milo', fur: '#c58a5b', mood: 'Playful', breed: 'Golden Retriever', body: 'Fluffy', coat: 'Medium', pattern: 'Solid', eyeColor: '#302735', accessory: 'None' },
   goals: [],
   resetChecks: [false, false, false, false, false, false, false, false],
   reflections: ['', '', '', '', '', '', '', ''],
@@ -185,7 +185,7 @@ function loadData(): AppData {
 const navGroups: { label: string; items: { id: PageId; label: string; icon: string }[] }[] = [
   { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '🏠' }, { id: 'city', label: 'Explore city', icon: '🏙️' }, { id: 'character', label: 'My character', icon: '🧍🏽‍♀️' }] },
   { label: 'LIFE MANAGEMENT', items: [{ id: 'calendar', label: 'Calendar', icon: '📅' }, { id: 'goals', label: 'Goals & quests', icon: '🏆' }, { id: 'habits', label: 'Habits', icon: '🌱' }, { id: 'school', label: 'Academics', icon: '🎓' }, { id: 'library', label: 'Reading room', icon: '📚' }, { id: 'bible', label: 'Bible & prayer', icon: '✝️' }, { id: 'braindump', label: 'Brain dump', icon: '🧠' }, { id: 'reset', label: 'Weekly reset', icon: '🔄' }, { id: 'reminders', label: 'Reminders', icon: '🔔' }] },
-  { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '🥇' }, { id: 'lifewheel', label: 'Life Wheel', icon: '🎯' }, { id: 'settings', label: 'Settings', icon: '⚙️' }, { id: 'legacy', label: 'Original Life Central', icon: '📜' }] },
+  { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '🥇' }, { id: 'lifewheel', label: 'Life Wheel', icon: '🎯' }, { id: 'settings', label: 'Settings', icon: '⚙️' }] },
 ];
 const locations = [
   { id: 'home', name: 'Your apartment', type: 'HOME BASE', icon: '⌂', desc: 'Your personal headquarters. Rest, plan, get dressed and celebrate your wins.', activity: 'Reset your space, check your calendar and prepare for the day.', color: 'lilac' },
@@ -197,7 +197,7 @@ const locations = [
   { id: 'park', name: 'City park', type: 'OUTDOORS & COMMUNITY', icon: '🌳', desc: 'A green neighbourhood park with walking paths, benches and room to meet the people who live here.', activity: 'Take a walk, check in with your wellbeing habits and meet neighbours around the park.', color: 'sage' },
   { id: 'hospital', name: 'Community hospital', type: 'HEALTH & WELLNESS', icon: '🏥', desc: 'A neighbourhood health landmark in the city map.', activity: 'Visit your wellness routines and keep health-related plans organised.', color: 'blue' },
   { id: 'spiritual', name: 'Quiet sanctuary', type: 'SPIRITUAL LIFE', icon: '✧', desc: 'Slow down and make space for faith, gratitude and reflection.', activity: 'Choose a scripture, set a prayer intention or write a reflection.', color: 'lilac' },
-  { id: 'shopping', name: 'Shopping avenue', type: 'STYLE & HOME', icon: '◇', desc: 'Explore fashion, beauty and home items using your virtual rewards.', activity: 'Browse outfits, accessories and apartment decorations.', color: 'peach' },
+  { id: 'shopping', name: 'Neighbourhood supermarket', type: 'SHOPPING & GROCERIES', icon: '🛒', desc: 'A friendly neighbourhood grocery store with bright windows, fresh produce and everyday essentials.', activity: 'Stop in for groceries, household essentials and little treats for your home.', color: 'peach' },
   { id: 'cafe', name: 'The city café', type: 'SOCIAL & REST', icon: '☕', desc: 'A cosy place to pause, recharge and meet the city characters.', activity: 'Take a break, make a note or collect a side quest.', color: 'sage' },
   { id: 'travel', name: 'Travel terminal', type: 'YOUR NEXT ADVENTURE', icon: '✈', desc: 'Turn future travel ideas into clear plans and achievable steps.', activity: 'Explore destinations, budgets, documents and travel dates.', color: 'blue' },
   { id: 'quest', name: 'Calling board', type: 'SPECIAL QUESTS', icon: '✦', desc: 'See the next meaningful challenge connected to your real-life goals.', activity: 'Review your active calling and choose your next step.', color: 'lilac' },
@@ -218,6 +218,33 @@ const CITY_RESIDENTS = [
 const CAMPUS_CLASSMATES = [
   { id: 'talia', name: 'Talia', role: 'Your study partner', icon: '👩🏻‍🎓', line: 'We should compare study notes before the next class.' },
   { id: 'jayden', name: 'Jayden', role: 'Your course mate', icon: '🧑🏽‍🎓', line: 'Are you coming to the library after the lecture?' },
+  { id: 'imani', name: 'Imani', role: 'Your campus friend', icon: '👩🏾‍🎓', line: 'I found a lovely little café near the library. We should go sometime.' },
+];
+const PET_BREEDS: Record<PetType, string[]> = {
+  Dog: ['Golden Retriever', 'Poodle', 'Dachshund', 'Beagle', 'Shih Tzu', 'German Shepherd', 'Chihuahua', 'Labrador'],
+  Cat: ['Persian', 'Maine Coon', 'Siamese', 'British Shorthair', 'Ragdoll', 'Tabby', 'Sphynx', 'Domestic Shorthair'],
+  Rabbit: ['Holland Lop', 'Lionhead', 'Mini Rex', 'Netherland Dwarf', 'Flemish Giant'],
+  Hamster: ['Syrian', 'Roborovski', 'Winter White Dwarf', 'Campbell Dwarf'],
+  'Guinea pig': ['Abyssinian', 'American', 'Peruvian', 'Teddy', 'Silkie'],
+  Bird: ['Budgie', 'Cockatiel', 'Lovebird', 'Canary'],
+  Turtle: ['Red-eared Slider', 'Box Turtle', 'Musk Turtle'],
+  Fish: ['Goldfish', 'Betta', 'Guppy', 'Molly'],
+};
+const CHARACTER_OUTFITS = [
+  { value: 'Everyday', unlockAt: 0 }, { value: 'Campus', unlockAt: 1 }, { value: 'Weekend', unlockAt: 2 },
+  { value: 'Work', unlockAt: 3 }, { value: 'Church', unlockAt: 4 }, { value: 'Gym', unlockAt: 5 },
+  { value: 'Sleepwear', unlockAt: 6 }, { value: 'Denim', unlockAt: 7 }, { value: 'Floral', unlockAt: 8 },
+  { value: 'Evening', unlockAt: 9 }, { value: 'Cozy', unlockAt: 10 }, { value: 'Royal', unlockAt: 11 },
+];
+const PET_ACCESSORIES = [
+  { value: 'None', unlockAt: 0 }, { value: 'Collar', unlockAt: 1 }, { value: 'Bow', unlockAt: 2 },
+  { value: 'Bandana', unlockAt: 3 }, { value: 'Cozy sweater', unlockAt: 4 }, { value: 'Star charm', unlockAt: 5 },
+  { value: 'Mini crown', unlockAt: 6 }, { value: 'Flower clip', unlockAt: 7 },
+];
+const QUEST_COSMETIC_REWARDS = [
+  'a pet collar', 'a new campus look', 'a pet bow', 'a weekend outfit', 'a pet bandana', 'a work outfit',
+  'a cozy pet sweater', 'a church outfit', 'a pet star charm', 'a gym outfit', 'a mini pet crown', 'a floral outfit',
+  'a flower clip for your pet', 'a denim outfit', 'an evening look', 'a royal outfit',
 ];
 
 const suggestedGoals = [
@@ -230,10 +257,28 @@ const suggestedGoals = [
   { area: 'Health & lifestyle', items: ['Create a personalised fitness routine', 'Track hydration', 'Build consistent sleep habits', 'Declutter your space regularly'] },
 ];
 
+function CityLandmark({ id }: { id: string }) {
+  return <svg className="city-landmark-svg" viewBox="0 0 120 96" role="img" aria-hidden="true">
+    <ellipse cx="60" cy="88" rx="49" ry="6" fill="#52634d" opacity=".16"/>
+    {id === 'home' && <g><path d="M15 43 L60 8 L105 43 L98 47 L60 18 L22 47Z" fill="#a85f55"/><path d="M24 42 L60 17 L96 42 V82 H24Z" fill="#f3d9b8" stroke="#fff" strokeWidth="3"/><path d="M50 82 V56 Q60 44 70 56 V82Z" fill="#8b624e"/><rect x="31" y="49" width="15" height="15" rx="2" fill="#92c6d8" stroke="#fff" strokeWidth="3"/><rect x="75" y="49" width="15" height="15" rx="2" fill="#92c6d8" stroke="#fff" strokeWidth="3"/><path d="M60 8 V0 H72 V17" fill="#b9a7a0"/><path d="M42 82 H78 L86 89 H34Z" fill="#d6c9b4"/></g>}
+    {id === 'park' && <g><path d="M8 78 Q16 38 41 40 Q63 19 84 44 Q109 42 112 78Z" fill="#9fc98e"/><path d="M19 88 Q43 73 60 65 Q78 75 100 88" fill="none" stroke="#eadbb8" strokeWidth="8" strokeLinecap="round"/><g fill="#4f9160"><circle cx="27" cy="30" r="17"/><circle cx="91" cy="25" r="19"/><circle cx="60" cy="18" r="14"/></g><g fill="#b7d89e"><circle cx="22" cy="24" r="8"/><circle cx="86" cy="19" r="9"/><circle cx="58" cy="13" r="7"/></g><g fill="#795944"><rect x="24" y="41" width="6" height="24" rx="2"/><rect x="88" y="40" width="6" height="25" rx="2"/></g><path d="M46 60 H73 M50 55 V66 M69 55 V66" stroke="#916b4c" strokeWidth="4" strokeLinecap="round"/><circle cx="60" cy="52" r="7" fill="#a8d7e5" stroke="#fff" strokeWidth="2"/></g>}
+    {id === 'campus' && <g><path d="M10 34 L60 10 L110 34Z" fill="#6c708d" stroke="#fff" strokeWidth="2"/><rect x="17" y="35" width="86" height="46" rx="3" fill="#e9dfd0" stroke="#fff" strokeWidth="3"/><rect x="47" y="51" width="26" height="30" rx="12" fill="#8e7461"/><path d="M33 39 V78 M48 39 V78 M72 39 V78 M87 39 V78" stroke="#fff" strokeWidth="7"/><path d="M12 82 H108 L114 89 H6Z" fill="#b9aa98"/><path d="M60 10 V0 M60 0 L73 5 L60 9" stroke="#ad6f79" strokeWidth="3" fill="none"/></g>}
+    {id === 'library' && <g><path d="M12 32 L60 11 L108 32Z" fill="#9b7656"/><rect x="16" y="32" width="88" height="50" rx="3" fill="#e9d4b5" stroke="#fff" strokeWidth="3"/><g fill="#8d695b"><rect x="24" y="42" width="14" height="26" rx="6"/><rect x="46" y="42" width="14" height="26" rx="6"/><rect x="68" y="42" width="14" height="26" rx="6"/></g><rect x="86" y="47" width="12" height="35" rx="5" fill="#a98265"/><path d="M8 83 H112 L116 90 H4Z" fill="#c5b095"/></g>}
+    {(id === 'hospital' || id === 'wellness') && <g><rect x="20" y="21" width="80" height="62" rx="7" fill="#edf3f4" stroke="#fff" strokeWidth="4"/><path d="M48 14 H72 V26 H84 V43 H72 V56 H48 V43 H36 V26 H48Z" fill={id === 'hospital' ? '#d96e77' : '#75a68f'}/><rect x="29" y="49" width="14" height="17" rx="2" fill="#9bcdd9"/><rect x="77" y="49" width="14" height="17" rx="2" fill="#9bcdd9"/><rect x="52" y="57" width="16" height="26" rx="7" fill="#b3a0a8"/><path d="M13 84 H107" stroke="#b0c2bf" strokeWidth="5" strokeLinecap="round"/></g>}
+    {id === 'shopping' && <g><path d="M12 32 Q60 18 108 32 V79 H12Z" fill="#f5e7ce" stroke="#fff" strokeWidth="3"/><rect x="17" y="23" width="86" height="18" rx="4" fill="#4d8c72"/><path d="M23 42 V53 H97 V42" fill="#fff"/><path d="M23 42 H97" stroke="#e8b56e" strokeWidth="7" strokeDasharray="12 5"/><rect x="25" y="56" width="39" height="21" rx="3" fill="#a4d4df"/><rect x="72" y="51" width="23" height="28" rx="3" fill="#b0a093"/><path d="M30 85 H91" stroke="#d0bfab" strokeWidth="5" strokeLinecap="round"/><circle cx="36" cy="68" r="4" fill="#e7a86b"/><circle cx="47" cy="68" r="4" fill="#79a779"/></g>}
+    {id === 'cafe' && <g><path d="M19 42 L60 18 L101 42 V82 H19Z" fill="#f5dfc9" stroke="#fff" strokeWidth="3"/><path d="M13 42 H107 V54 H13Z" fill="#bd7d82"/><path d="M23 43 V54 M39 43 V54 M55 43 V54 M71 43 V54 M87 43 V54" stroke="#fff3e4" strokeWidth="5"/><rect x="28" y="60" width="25" height="22" rx="3" fill="#9fd0da"/><rect x="67" y="60" width="24" height="22" rx="3" fill="#906e58"/><path d="M72 59 Q79 49 88 59" fill="none" stroke="#906e58" strokeWidth="3"/></g>}
+    {id === 'spiritual' && <g><path d="M22 42 L60 15 L98 42 V82 H22Z" fill="#e9dfed" stroke="#fff" strokeWidth="3"/><path d="M46 34 L60 6 L74 34Z" fill="#9b7caa"/><rect x="53" y="49" width="14" height="33" rx="7" fill="#907499"/><rect x="30" y="49" width="12" height="17" rx="5" fill="#add3df"/><rect x="78" y="49" width="12" height="17" rx="5" fill="#add3df"/><path d="M60 5 V-2 M55 1 H65" stroke="#dfbd70" strokeWidth="3"/></g>}
+    {(id === 'finance' || id === 'career') && <g><rect x="20" y="25" width="29" height="58" rx="3" fill="#8ca8b8" stroke="#fff" strokeWidth="3"/><rect x="54" y="10" width="39" height="73" rx="3" fill="#678c9c" stroke="#fff" strokeWidth="3"/><g fill="#d8edf0"><path d="M27 35 H39 V44 H27Z M27 52 H39 V61 H27Z M27 68 H39 V76 H27Z M63 21 H75 V30 H63Z M80 21 H88 V30 H80Z M63 39 H75 V48 H63Z M80 39 H88 V48 H80Z M63 57 H75 V66 H63Z M80 57 H88 V66 H80Z"/></g><path d="M10 84 H110" stroke="#9dafae" strokeWidth="5"/></g>}
+    {id === 'travel' && <g><path d="M10 42 Q60 12 110 42 V82 H10Z" fill="#e5edf0" stroke="#fff" strokeWidth="3"/><path d="M21 48 H99 V56 H21Z" fill="#9db9c8"/><rect x="26" y="60" width="15" height="22" rx="3" fill="#7a9aac"/><rect x="53" y="60" width="15" height="22" rx="3" fill="#7a9aac"/><rect x="80" y="60" width="15" height="22" rx="3" fill="#7a9aac"/><path d="M48 21 L63 5 L66 23 L91 34 L87 40 L64 33 L59 54 L54 55 L55 32 L32 39 L29 34Z" fill="#f2fbff" stroke="#9ab9c8" strokeWidth="2"/></g>}
+    {id === 'quest' && <g><path d="M20 82 V47 L60 12 L100 47 V82Z" fill="#d6c2e2" stroke="#fff" strokeWidth="3"/><path d="M33 82 V48 H87 V82" fill="#f4e9d8"/><path d="M46 47 V82 M60 47 V82 M74 47 V82" stroke="#9a7ea9" strokeWidth="5"/><path d="M9 84 H111" stroke="#b8a7bd" strokeWidth="5"/></g>}
+  </svg>;
+}
+
 function Avatar({ character, large = false }: { character: Character; large?: boolean }) {
   const outfitColours: Record<string, string> = {
     Everyday: '#3f8d80', Campus: '#7377a7', Work: '#435c78', Church: '#99769f',
-    Gym: '#398d7c', Sleepwear: '#8b80b5', Weekend: '#c17d86',
+    Gym: '#398d7c', Sleepwear: '#8b80b5', Weekend: '#c17d86', Denim: '#4e718b',
+    Floral: '#b87791', Evening: '#4c4768', Cozy: '#b78d74', Royal: '#8461a0',
   };
   const outfit = outfitColours[character.outfit] || outfitColours.Everyday;
   const curl = character.hair === 'Curly' || character.hair === 'Afro';
@@ -301,27 +346,51 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
   </div>;
 }
 function PetArtwork({ pet, small = false }: { pet: PetProfile; small?: boolean }) {
-  return <div className={'pet-art ' + (small ? 'pet-art-small' : '')} aria-label={pet.name + ', a ' + pet.mood.toLowerCase() + ' ' + pet.type.toLowerCase()}>
+  const bodyStyle = pet.body ?? 'Standard';
+  const coatStyle = pet.coat ?? 'Short';
+  const accessory = pet.accessory ?? 'None';
+  const eye = pet.eyeColor ?? '#302735';
+  const shape = bodyStyle === 'Slim' ? 'translate(4 1) scale(.9 1.02)' : bodyStyle === 'Round' ? 'translate(-2 -2) scale(1.08 1.04)' : bodyStyle === 'Fluffy' ? 'translate(-1 -3) scale(1.08 1.08)' : undefined;
+  return <div className={'pet-art ' + (small ? 'pet-art-small ' : '') + 'pet-body-' + bodyStyle.toLowerCase() + ' pet-coat-' + coatStyle.toLowerCase()} aria-label={pet.name + ', a ' + (pet.breed || pet.type) + ', ' + pet.mood.toLowerCase()}>
     <svg viewBox="0 0 110 88" role="img" aria-hidden="true">
-      {pet.type === 'Dog' && <g>
-        <path className="pet-tail" d="M18 49 Q4 41 9 29" fill="none" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
-        <ellipse cx="45" cy="53" rx="29" ry="18" fill={pet.fur}/><ellipse cx="61" cy="54" rx="13" ry="16" fill={pet.fur}/>
-        <path d="M27 61 L26 76 M48 64 L48 77 M66 61 L68 76" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
-        <circle cx="75" cy="34" r="19" fill={pet.fur}/><ellipse cx="61" cy="30" rx="7" ry="14" transform="rotate(-24 61 30)" fill={pet.fur}/><ellipse cx="89" cy="30" rx="7" ry="14" transform="rotate(25 89 30)" fill={pet.fur}/>
-        <ellipse cx="82" cy="43" rx="12" ry="8" fill="#f6e8d9"/><circle cx="70" cy="34" r="2.4" fill="#302735"/><circle cx="83" cy="34" r="2.4" fill="#302735"/><ellipse cx="78" cy="41" rx="3.5" ry="2.5" fill="#4a3438"/>
-      </g>}
-      {pet.type === 'Cat' && <g>
-        <path className="pet-tail" d="M20 56 Q4 52 14 36 Q23 27 27 41" fill="none" stroke={pet.fur} strokeWidth="8" strokeLinecap="round"/><ellipse cx="48" cy="56" rx="28" ry="17" fill={pet.fur}/>
-        <path d="M29 62 L28 77 M50 64 L50 77 M66 61 L68 77" stroke={pet.fur} strokeWidth="8" strokeLinecap="round"/>
-        <path d="M56 34 L58 9 L75 25 Q86 19 99 12 L97 39 Q94 56 77 58 Q58 55 56 34Z" fill={pet.fur}/>
-        <path d="M64 25 L63 16 L72 26 M85 25 L95 17 L92 29" fill="#f0b6bd"/><circle cx="70" cy="36" r="2.6" fill="#302735"/><circle cx="86" cy="36" r="2.6" fill="#302735"/><path d="M75 43 Q78 46 81 43" fill="none" stroke="#64434a" strokeWidth="2" strokeLinecap="round"/>
-      </g>}
-      {pet.type === 'Rabbit' && <g>
-        <ellipse cx="46" cy="58" rx="26" ry="18" fill={pet.fur}/><path d="M30 61 L28 77 M52 66 L54 78" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
-        <ellipse cx="75" cy="38" rx="18" ry="17" fill={pet.fur}/><ellipse cx="67" cy="12" rx="7" ry="20" transform="rotate(-10 67 12)" fill={pet.fur}/><ellipse cx="84" cy="12" rx="7" ry="20" transform="rotate(12 84 12)" fill={pet.fur}/>
-        <ellipse cx="67" cy="12" rx="3" ry="13" transform="rotate(-10 67 12)" fill="#efb5bd"/><ellipse cx="84" cy="12" rx="3" ry="13" transform="rotate(12 84 12)" fill="#efb5bd"/>
-        <circle cx="69" cy="37" r="2.4" fill="#302735"/><circle cx="82" cy="37" r="2.4" fill="#302735"/><ellipse cx="75" cy="45" rx="3" ry="2" fill="#b77c88"/><circle cx="22" cy="61" r="8" fill="#fff3ee"/>
-      </g>}
+      <g transform={shape}>
+        {pet.type === 'Dog' && <g>
+          <path className="pet-tail" d="M18 49 Q4 41 9 29" fill="none" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
+          <ellipse cx="45" cy="53" rx="29" ry="18" fill={pet.fur}/><ellipse cx="61" cy="54" rx="13" ry="16" fill={pet.fur}/>
+          <path d="M27 61 L26 76 M48 64 L48 77 M66 61 L68 76" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
+          <circle cx="75" cy="34" r="19" fill={pet.fur}/><ellipse cx="61" cy="30" rx="7" ry="14" transform="rotate(-24 61 30)" fill={pet.fur}/><ellipse cx="89" cy="30" rx="7" ry="14" transform="rotate(25 89 30)" fill={pet.fur}/>
+          <ellipse cx="82" cy="43" rx="12" ry="8" fill="#f6e8d9"/><circle cx="70" cy="34" r="2.4" fill={eye}/><circle cx="83" cy="34" r="2.4" fill={eye}/><ellipse cx="78" cy="41" rx="3.5" ry="2.5" fill="#4a3438"/>
+        </g>}
+        {pet.type === 'Cat' && <g>
+          <path className="pet-tail" d="M20 56 Q4 52 14 36 Q23 27 27 41" fill="none" stroke={pet.fur} strokeWidth="8" strokeLinecap="round"/><ellipse cx="48" cy="56" rx="28" ry="17" fill={pet.fur}/>
+          <path d="M29 62 L28 77 M50 64 L50 77 M66 61 L68 77" stroke={pet.fur} strokeWidth="8" strokeLinecap="round"/>
+          <path d="M56 34 L58 9 L75 25 Q86 19 99 12 L97 39 Q94 56 77 58 Q58 55 56 34Z" fill={pet.fur}/>
+          <path d="M64 25 L63 16 L72 26 M85 25 L95 17 L92 29" fill="#f0b6bd"/><circle cx="70" cy="36" r="2.6" fill={eye}/><circle cx="86" cy="36" r="2.6" fill={eye}/><path d="M75 43 Q78 46 81 43" fill="none" stroke="#64434a" strokeWidth="2" strokeLinecap="round"/>
+        </g>}
+        {pet.type === 'Rabbit' && <g>
+          <ellipse cx="46" cy="58" rx="26" ry="18" fill={pet.fur}/><path d="M30 61 L28 77 M52 66 L54 78" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
+          <ellipse cx="75" cy="38" rx="18" ry="17" fill={pet.fur}/><ellipse cx="67" cy="12" rx="7" ry="20" transform="rotate(-10 67 12)" fill={pet.fur}/><ellipse cx="84" cy="12" rx="7" ry="20" transform="rotate(12 84 12)" fill={pet.fur}/>
+          <ellipse cx="67" cy="12" rx="3" ry="13" transform="rotate(-10 67 12)" fill="#efb5bd"/><ellipse cx="84" cy="12" rx="3" ry="13" transform="rotate(12 84 12)" fill="#efb5bd"/>
+          <circle cx="69" cy="37" r="2.4" fill={eye}/><circle cx="82" cy="37" r="2.4" fill={eye}/><ellipse cx="75" cy="45" rx="3" ry="2" fill="#b77c88"/><circle cx="22" cy="61" r="8" fill="#fff3ee"/>
+        </g>}
+        {pet.type === 'Hamster' && <g><ellipse cx="48" cy="55" rx="30" ry="23" fill={pet.fur}/><circle cx="80" cy="42" r="20" fill={pet.fur}/><circle cx="68" cy="26" r="7" fill={pet.fur}/><circle cx="91" cy="26" r="7" fill={pet.fur}/><circle cx="68" cy="26" r="3.5" fill="#efb4ba"/><circle cx="91" cy="26" r="3.5" fill="#efb4ba"/><ellipse cx="84" cy="50" rx="11" ry="8" fill="#fae7dc"/><circle cx="73" cy="40" r="2.5" fill={eye}/><circle cx="87" cy="40" r="2.5" fill={eye}/><circle cx="81" cy="48" r="3" fill="#9d6d70"/><path d="M28 68 L25 77 M54 72 L55 79" stroke={pet.fur} strokeWidth="7" strokeLinecap="round"/></g>}
+        {pet.type === 'Guinea pig' && <g><ellipse cx="50" cy="56" rx="38" ry="22" fill={pet.fur}/><circle cx="82" cy="43" r="18" fill={pet.fur}/><circle cx="70" cy="28" r="7" fill={pet.fur}/><circle cx="70" cy="28" r="3" fill="#efb4ba"/><ellipse cx="88" cy="51" rx="10" ry="7" fill="#f8e6de"/><circle cx="76" cy="41" r="2.4" fill={eye}/><circle cx="88" cy="42" r="2.4" fill={eye}/><path d="M26 70 L24 78 M62 71 L64 78" stroke={pet.fur} strokeWidth="7" strokeLinecap="round"/></g>}
+        {pet.type === 'Bird' && <g><path d="M9 77 H102" stroke="#9b724d" strokeWidth="5" strokeLinecap="round"/><ellipse cx="51" cy="49" rx="24" ry="27" fill={pet.fur}/><circle cx="72" cy="27" r="17" fill={pet.fur}/><path d="M85 28 L104 34 L85 40Z" fill="#e7a64f"/><path d="M37 45 Q20 34 25 61 Q42 68 54 56Z" fill="#fff" opacity=".28"/><circle cx="77" cy="25" r="2.8" fill={eye}/><path d="M49 72 L47 78 M57 72 L60 78" stroke="#c28a50" strokeWidth="2.5"/></g>}
+        {pet.type === 'Turtle' && <g><ellipse cx="49" cy="56" rx="31" ry="22" fill="#6f9665" stroke="#456f50" strokeWidth="4"/><path d="M29 53 Q49 28 70 53 Q50 76 29 53Z" fill="#9ab67a" stroke="#456f50" strokeWidth="2"/><circle cx="87" cy="47" r="15" fill={pet.fur}/><circle cx="92" cy="43" r="2.5" fill={eye}/><path d="M20 49 L11 39 M26 72 L17 80 M68 72 L78 80" stroke="#6f9665" strokeWidth="9" strokeLinecap="round"/><path d="M86 55 Q91 59 96 55" stroke="#466348" strokeWidth="2" fill="none"/></g>}
+        {pet.type === 'Fish' && <g><path d="M20 45 L4 30 V60Z" fill={pet.fur}/><ellipse cx="55" cy="45" rx="34" ry="23" fill={pet.fur}/><path d="M54 24 Q69 8 83 27 M54 66 Q70 82 83 63" fill={pet.fur}/><circle cx="77" cy="39" r="3" fill={eye}/><path d="M77 51 Q83 54 88 50" fill="none" stroke="#7e5360" strokeWidth="2"/><circle cx="31" cy="37" r="3" fill="#fff" opacity=".5"/></g>}
+      </g>
+      {coatStyle === 'Fluffy' && <g fill={pet.fur} opacity=".9"><circle cx="30" cy="43" r="7"/><circle cx="39" cy="34" r="7"/><circle cx="50" cy="35" r="7"/><circle cx="90" cy="19" r="6"/></g>}
+      {pet.pattern === 'Spots' && <g fill="#6e5149" opacity=".55"><circle cx="35" cy="50" r="4"/><circle cx="48" cy="58" r="3"/><circle cx="58" cy="46" r="3.5"/></g>}
+      {pet.pattern === 'Patches' && <path d="M30 49 Q39 38 49 49 Q56 59 45 66 Q31 65 30 49Z" fill="#fff0df" opacity=".75"/>}
+      {pet.pattern === 'Stripes' && <g stroke="#fff0d9" strokeWidth="4" strokeLinecap="round" opacity=".68"><path d="M30 42 L35 55 M46 38 L51 54 M62 41 L67 54"/></g>}
+      {coatStyle === 'Long' && <g stroke={pet.fur} strokeWidth="3" strokeLinecap="round"><path d="M28 55 L22 70 M42 63 L40 77 M58 61 L61 76"/></g>}
+      {accessory === 'Collar' && <path d="M51 54 Q71 65 91 53" fill="none" stroke="#dcaf62" strokeWidth="4" strokeLinecap="round"/>}
+      {accessory === 'Bow' && <g fill="#d97991"><path d="M75 22 Q60 9 63 24 Q68 29 75 25 Q82 31 88 24 Q90 10 75 22Z"/><circle cx="75" cy="24" r="3" fill="#f6d8a0"/></g>}
+      {accessory === 'Bandana' && <path d="M58 50 Q74 57 91 49 L80 69Z" fill="#cf7784" stroke="#fff" strokeWidth="1.5"/>}
+      {accessory === 'Cozy sweater' && <path d="M22 52 Q44 43 65 51 L61 72 Q41 78 24 67Z" fill="#8d79a8" opacity=".9" stroke="#fff" strokeWidth="1.5"/>}
+      {accessory === 'Star charm' && <g fill="#e7c16e"><path d="M78 8 L81 16 L90 17 L83 23 L85 32 L78 27 L71 32 L73 23 L66 17 L75 16Z"/></g>}
+      {accessory === 'Mini crown' && <path d="M62 18 L65 6 L74 15 L83 5 L87 18Z" fill="#e5c06a" stroke="#fff" strokeWidth="1.5"/>}
+      {accessory === 'Flower clip' && <g fill="#e9a5bb"><circle cx="82" cy="16" r="5"/><circle cx="74" cy="16" r="5"/><circle cx="78" cy="9" r="5"/><circle cx="78" cy="23" r="5"/></g>}
       <ellipse cx="77" cy="81" rx="23" ry="3.5" fill="rgba(67,52,76,.12)"/>
     </svg>
   </div>;
@@ -392,6 +461,9 @@ export default function App() {
   const [selectedLocation, setSelectedLocation] = useState('home');
   const [openLocation, setOpenLocation] = useState(false);
   const [cityResident, setCityResident] = useState<string | null>(null);
+  const [campusFriend, setCampusFriend] = useState<string | null>(null);
+  const [campusTopic, setCampusTopic] = useState<'checkin' | 'study'>('checkin');
+  const [campusMeetup, setCampusMeetup] = useState<{ friendId: string; locationId: string } | null>(null);
   const [apartmentOpen, setApartmentOpen] = useState(false);
   const [calendarView, setCalendarView] = useState<'Month' | 'Week' | 'Day'>('Month');
   const [noteText, setNoteText] = useState('');
@@ -409,6 +481,11 @@ export default function App() {
   useEffect(() => { const onHash = () => { setPage(pageFromHash(window.location.hash.slice(1))); }; window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash); }, []);
   useEffect(() => { if (toast) { const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); } return undefined; }, [toast]);
   useEffect(() => { setCharacterDraft(data.character); }, [data.character]);
+  useEffect(() => {
+    if (page === 'character' && JSON.stringify(characterDraft) !== JSON.stringify(data.character)) {
+      setData(current => ({ ...current, character: characterDraft }));
+    }
+  }, [characterDraft, page]);
   useEffect(() => { const timer = window.setInterval(() => setHabitNow(Date.now()), 30000); return () => window.clearInterval(timer); }, []);
 
   const today = todayJamaica();
@@ -465,10 +542,20 @@ export default function App() {
     }
     setTaskForm({ title: '', date: today, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setEditingTaskId(null); setShowAdd(false);
   };
-  const completeTask = (id: string) => setData(d => ({ ...d, tasks: d.tasks.map(t => t.id === id ? { ...t, done: !t.done } : t) }));
+  const completeTask = (id: string) => {
+    const task = data.tasks.find(item => item.id === id);
+    if (!task) return;
+    const isCompleting = !task.done;
+    setData(d => ({ ...d, tasks: d.tasks.map(t => t.id === id ? { ...t, done: !t.done } : t) }));
+    if (isCompleting) {
+      const reward = QUEST_COSMETIC_REWARDS[completed];
+      notify(reward ? `Quest complete! You unlocked ${reward}.` : 'Quest complete! You earned 25 XP and 8 coins.');
+    }
+  };
   const deleteTask = (id: string) => setData(d => ({ ...d, tasks: d.tasks.filter(t => t.id !== id) }));
   const addQuickTask = (title: string, category: Category = 'Personal', date = today) => setData(d => ({ ...d, tasks: [...d.tasks, { id: uid(), title, category, date, done: false, type: 'task', priority: 'Medium' }] }));
-  const saveCharacter = () => { setData(d => ({ ...d, character: characterDraft })); notify('Your look has been saved.'); };
+  const saveCharacter = () => { const next = { ...data, character: characterDraft }; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* browser storage may be unavailable */ } setData(next); notify('Your character and outfit have been saved.'); };
+  const savePet = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* browser storage may be unavailable */ } notify(`${data.pet.name} has been saved to your city.`); };
   const addGoal = (title: string, area: string) => { if (data.goals.some(g => g.title === title)) return; setData(d => ({ ...d, goals: [...d.goals, { id: uid(), title, area }] })); notify('Suggested goal saved. You can edit it any time.'); };
   const exportData = () => { const blob = new Blob([JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'home-central-backup.json'; a.click(); URL.revokeObjectURL(url); notify('Your backup has been downloaded.'); };
   const importData = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as AppData; setData({ ...initialData, ...parsed, books: normalizeBooks(parsed.books), readingPreferences: { ...initialData.readingPreferences, ...parsed.readingPreferences }, readingSessions: Array.isArray(parsed.readingSessions) ? parsed.readingSessions : [], readingTimer: { ...initialData.readingTimer, ...parsed.readingTimer }, habitHistory: Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []])), lifeWheel: { ...DEFAULT_LIFE_WHEEL, ...parsed.lifeWheel }, modules: Array.isArray(parsed.modules) ? parsed.modules : [], bible: { ...initialData.bible, ...parsed.bible, bookmarks: Array.isArray(parsed.bible?.bookmarks) ? parsed.bible.bookmarks : [], planCompleted: Array.isArray(parsed.bible?.planCompleted) ? parsed.bible.planCompleted : [], prayers: Array.isArray(parsed.bible?.prayers) ? parsed.bible.prayers : [], reflections: Array.isArray(parsed.bible?.reflections) ? parsed.bible.reflections : [] }, apartment: normalizeApartment(parsed.apartment), character: { ...initialData.character, ...parsed.character }, pet: { ...initialData.pet, ...parsed.pet } }); notify('Backup restored successfully.'); } catch { notify('That file could not be read as a Home Central backup.'); } }; reader.readAsText(file); event.target.value = ''; };
@@ -559,6 +646,27 @@ export default function App() {
     </div>
   </>;
 
+  const startCampusMeetup = (locationId: string) => {
+    if (!campusFriend) return;
+    setCampusMeetup({ friendId: campusFriend, locationId });
+    setSelectedLocation(locationId);
+    setCampusFriend(null);
+    setOpenLocation(true);
+  };
+  const renderCampusCommons = () => {
+    const friend = CAMPUS_CLASSMATES.find(item => item.id === campusFriend);
+    const dialogue = !friend ? '' : campusTopic === 'study'
+      ? (friend.id === 'talia' ? 'Of course! Let’s compare our notes and work through the next assignment together. We can make a proper study plan.' : friend.id === 'jayden' ? 'I’m in! We can review the lecture notes, quiz each other and grab a snack afterwards.' : 'I would love that. Let’s choose a topic and help each other get ready for class.')
+      : (friend.id === 'talia' ? 'School is going well! I have been keeping up with my readings. How are you finding your classes this semester?' : friend.id === 'jayden' ? 'It has been busy, but I’m managing. How are your assignments coming along?' : 'I’m enjoying the semester so far. I’m trying to balance classes, friends and a little time to relax. How are you?');
+    return <section className="campus-commons panel">
+      <div className="campus-commons-heading"><div><span className="eyebrow">CAMPUS COMMONS</span><h2>People you can get to know</h2><p>Meet your classmates, have a little chat, study together or make plans after class.</p></div><span className="campus-commons-mark">☕</span></div>
+      {completedAcademicTasks > 0 ? <>
+        <div className="campus-friend-list">{CAMPUS_CLASSMATES.map(item => <button type="button" key={item.id} className={'campus-friend-card ' + (campusFriend === item.id ? 'selected' : '')} onClick={() => { setCampusFriend(item.id); setCampusTopic('checkin'); }}><span className="campus-friend-avatar">{item.icon}</span><span className="campus-friend-copy"><strong>{item.name}</strong><small>{item.role}</small><em>Tap to say hello ↗</em></span></button>)}</div>
+        {friend && <div className="campus-chat-panel"><div className="campus-chat-person"><span>{friend.icon}</span><div><strong>{friend.name}</strong><small>{friend.role} · online on campus</small></div></div><div className="campus-chat-bubble"><strong>{friend.name}</strong><p>{dialogue}</p></div><div className="campus-chat-actions"><button type="button" className="button button-soft" onClick={() => setCampusTopic('checkin')}>How’s school?</button><button type="button" className="button button-soft" onClick={() => setCampusTopic('study')}>Study together</button><button type="button" className="button button-plum" onClick={() => startCampusMeetup('cafe')}>Let’s get tea ☕</button><button type="button" className="button button-soft" onClick={() => startCampusMeetup('park')}>Go to the park 🌳</button></div></div>}
+      </> : <div className="campus-social-locked"><strong>Your campus circle is waiting.</strong><p>Complete your first academic task to meet Talia, Jayden and Imani in the Campus Commons.</p><button type="button" className="button button-soft" onClick={() => navigate('school')}>View academic tasks ↗</button></div>}
+    </section>;
+  };
+
   const continueToLocation = () => {
     setOpenLocation(false);
     if (currentLocation.id === 'home') navigate('today');
@@ -597,7 +705,7 @@ export default function App() {
         <div className="city-map-crosswalk crosswalk-a"/><div className="city-map-crosswalk crosswalk-b"/>
         <div className="city-map-street-lamp map-lamp-a"><i/></div><div className="city-map-street-lamp map-lamp-b"><i/></div><div className="city-map-street-lamp map-lamp-c"><i/></div><div className="city-map-street-lamp map-lamp-d"><i/></div><div className="city-map-street-lamp map-lamp-e"><i/></div>
         {locations.map(loc => <button type="button" key={loc.id} className={'city-map-spot map-' + loc.id} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }} aria-label={'Visit ' + loc.name}>
-          <span className="city-map-building"><span>{loc.icon}</span><i/><b/><em/></span><strong>{loc.name}</strong><small>Explore ↗</small>
+          <span className="city-map-building"><CityLandmark id={loc.id}/></span><strong>{loc.name}</strong><small>Explore ↗</small>
         </button>)}
         <button type="button" className="city-map-pet" onClick={() => navigate('character')} aria-label={'Visit ' + data.pet.name + ' the ' + data.pet.type}><PetArtwork pet={data.pet} small/><small>{data.pet.name}</small></button>
         <div className="city-map-player"><Avatar character={data.character}/></div>
@@ -606,11 +714,7 @@ export default function App() {
         <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE CITY</span><h3>Meet your neighbours</h3></div><span>Little conversations make a city feel alive.</span></div>
         <div className="city-resident-list">{CITY_RESIDENTS.map(resident => <button type="button" key={resident.id} className={cityResident === resident.id ? 'active' : ''} onClick={() => setCityResident(cityResident === resident.id ? null : resident.id)}><span>{resident.icon}</span><strong>{resident.name}</strong><small>{resident.role}</small></button>)}</div>
         {cityResident && <div className="city-resident-dialogue"><span className="city-dialogue-avatar">{CITY_RESIDENTS.find(resident => resident.id === cityResident)?.icon}</span><div><strong>{CITY_RESIDENTS.find(resident => resident.id === cityResident)?.name}</strong><p>“{CITY_RESIDENTS.find(resident => resident.id === cityResident)?.line}”</p></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close conversation">×</button></div>}
-        <div className="campus-social-unlock">
-          {completedAcademicTasks > 0
-            ? <><div><span className="eyebrow">CAMPUS LIFE UNLOCKED</span><h3>Your classmates are around.</h3><p>You completed {completedAcademicTasks} academic {completedAcademicTasks === 1 ? 'task' : 'tasks'}—your campus community is ready to meet you.</p></div><div className="campus-classmate-list">{CAMPUS_CLASSMATES.map(friend => <article key={friend.id}><span>{friend.icon}</span><strong>{friend.name}</strong><small>{friend.role}</small><p>“{friend.line}”</p></article>)}</div></>
-            : <div><span className="eyebrow">A LITTLE CAMPUS MILESTONE</span><h3>Meet your classmates.</h3><p>Complete your first academic task and the Campus Commons will open with classmates, study partners and familiar faces.</p><button type="button" className="button button-soft" onClick={() => navigate('school')}>Go to campus life ↗</button></div>}
-        </div>
+        {renderCampusCommons()}
       </div>
     </section>
     <div className="city-section-heading"><div><span className="eyebrow">YOUR DISTRICTS</span><h2>Choose a place to step inside</h2></div><span>Every pin opens a destination ↗</span></div>
@@ -622,7 +726,7 @@ export default function App() {
         <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' apartment-scene-entry' : '')} role="button" tabIndex={0} aria-label={'Enter ' + currentLocation.name} onClick={() => { if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); } }}>
           <div className="scene-window"><span/></div><div className="scene-shelves"/><div className="scene-feature"><span>{currentLocation.icon}</span></div><div className="scene-plant scene-plant-left"/><div className="scene-plant scene-plant-right"/><div className="scene-table"/><div className="scene-floor"/><div className="scene-light-wash"/><span className="scene-stamp">{currentLocation.type}</span><span className="scene-enter-apartment">Enter {currentLocation.name} <b>↗</b></span>
         </div>
-        <div className="city-location-footer"><div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={enterApartment}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Enter {currentLocation.name} <span>↗</span></button>}</div></div>
+        <div className="city-location-footer">{campusMeetup && campusMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CAMPUS_CLASSMATES.find(item => item.id === campusMeetup.friendId)?.name} is meeting you here.</strong><p>You have made plans to spend a little time together. Choose your next activity when you arrive.</p></div>}<div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={enterApartment}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Enter {currentLocation.name} <span>↗</span></button>}</div></div>
       </section>
     </div>}
     <Apartment open={apartmentOpen} onClose={() => setApartmentOpen(false)} data={data.apartment} update={change => setData(current => ({ ...current, apartment: change(current.apartment) }))} completedTasks={completed} />
@@ -634,20 +738,24 @@ export default function App() {
         <label className="field-label">Character name<input value={characterDraft.name} onChange={e => setCharacterDraft(c => ({ ...c, name: e.target.value }))} placeholder="Name your character"/></label>
         <div className="field-row"><label className="field-label">Character style<select value={characterDraft.gender} onChange={e => { const firstPreset = e.target.value === 'Female' ? 'Maya' : 'Noah'; setCharacterDraft(c => ({ ...c, ...presetCharacters[firstPreset], name: c.name, preset: firstPreset })); }}><option>Female</option><option>Male</option></select></label><label className="field-label">Preset<select value={characterDraft.preset} onChange={e => { const preset = e.target.value; setCharacterDraft(c => ({ ...c, ...presetCharacters[preset], name: c.name, preset })); }}>{(characterDraft.gender === 'Female' ? ['Maya', 'Amara', 'Zuri'] : ['Noah', 'Kai', 'Jordan']).map(v => <option key={v}>{v}</option>)}</select></label></div>
         <div className="field-row"><label className="field-label">Skin tone<select value={characterDraft.skin} onChange={e => setCharacterDraft(c => ({ ...c, skin: e.target.value }))}><option value="#f1c6a5">Light</option><option value="#d99b72">Warm tan</option><option value="#b87958">Medium</option><option value="#9b654d">Deep warm</option><option value="#704532">Deep</option></select></label><label className="field-label">Hair style<select value={characterDraft.hair} onChange={e => setCharacterDraft(c => ({ ...c, hair: e.target.value }))}>{['Curly', 'Afro', 'Locs', 'Braids', 'Straight', 'Wavy', 'Bun', 'Short'].map(v => <option key={v}>{v}</option>)}</select></label></div>
-        <div className="field-row"><label className="field-label">Hair colour<select value={characterDraft.hairColor} onChange={e => setCharacterDraft(c => ({ ...c, hairColor: e.target.value }))}><option value="#241a26">Espresso</option><option value="#4b2c22">Dark brown</option><option value="#733f2d">Chestnut</option><option value="#171717">Soft black</option><option value="#714c85">Plum</option></select></label><label className="field-label">Outfit<select value={characterDraft.outfit} onChange={e => setCharacterDraft(c => ({ ...c, outfit: e.target.value }))}>{['Everyday', 'Campus', 'Work', 'Church', 'Gym', 'Sleepwear', 'Weekend'].map(v => <option key={v}>{v}</option>)}</select></label></div>
+        <div className="field-row"><label className="field-label">Hair colour<select value={characterDraft.hairColor} onChange={e => setCharacterDraft(c => ({ ...c, hairColor: e.target.value }))}><option value="#241a26">Espresso</option><option value="#4b2c22">Dark brown</option><option value="#733f2d">Chestnut</option><option value="#171717">Soft black</option><option value="#714c85">Plum</option></select></label><label className="field-label">Outfit<select value={characterDraft.outfit} onChange={e => setCharacterDraft(c => ({ ...c, outfit: e.target.value }))}>{CHARACTER_OUTFITS.map(item => <option key={item.value} value={item.value} disabled={completed < item.unlockAt}>{item.value}{completed < item.unlockAt ? ` · unlock at ${item.unlockAt} quests` : ''}</option>)}</select></label></div>
         <label className="field-label">Accessories<select value={characterDraft.accessory} onChange={e => setCharacterDraft(c => ({ ...c, accessory: e.target.value }))}>{['Gold hoops', 'Silver studs', 'Glasses', 'Necklace', 'Watch', 'No accessory'].map(v => <option key={v}>{v}</option>)}</select></label>
         <div className="character-mood-picker"><span className="eyebrow">HOW IS SHE FEELING TODAY?</span><div>{([{ value: 'happy', label: '😊 Happy' }, { value: 'sad', label: '😔 Sad' }, { value: 'overwhelmed', label: '😵‍💫 Overwhelmed' }, { value: 'tired', label: '😴 Tired' }] as { value: CharacterMood; label: string }[]).map(item => <button type="button" key={item.value} aria-pressed={(characterDraft.mood ?? 'happy') === item.value} onClick={() => setCharacterDraft(c => ({ ...c, mood: item.value }))}>{item.label}</button>)}</div><small>Choose an expression. Your character’s face and city companion will change with it.</small></div>
-        <div className="customizer-actions"><button className="button button-soft" onClick={() => setCharacterDraft(initialData.character)}>Reset preview</button><button className="button button-plum" onClick={saveCharacter}>Save character <span>✓</span></button></div>
+        <div className="customizer-actions"><button type="button" className="button button-soft" onClick={() => setCharacterDraft(initialData.character)}>Reset preview</button><button type="button" className="button button-plum" onClick={saveCharacter}>Save outfit &amp; character <span>✓</span></button></div>
         <p className="helper-text">This starter studio saves your character preferences. Your character has a new illustrated look. Change the hair, outfit, colours and accessories to make the explorer your own.</p>
       </section></div>
     <section className="pet-studio panel">
       <div className="pet-studio-copy"><span className="eyebrow">YOUR LITTLE SIDEKICK</span><h2>Meet your pet.</h2><p>Your pet lives in your city and appears beside your neighbourhood map. Give them a name and a personality.</p>
-        <div className="pet-studio-preview"><div className="pet-studio-art"><PetArtwork pet={data.pet}/></div><div><strong>{data.pet.name}</strong><small>{data.pet.mood} little companion</small></div></div>
+        <div className="pet-studio-preview"><div className="pet-studio-art"><PetArtwork pet={data.pet}/></div><div><strong>{data.pet.name}</strong><small>{data.pet.breed || data.pet.type} · {data.pet.mood}</small></div></div>
       </div>
       <div className="pet-studio-controls">
         <label className="field-label">Pet name<input value={data.pet.name} maxLength={20} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, name: event.target.value } }))}/></label>
-        <div className="field-row"><label className="field-label">Pet type<select value={data.pet.type} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, type: event.target.value as PetType } }))}><option>Dog</option><option>Cat</option><option>Rabbit</option></select></label><label className="field-label">Personality<select value={data.pet.mood} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, mood: event.target.value as PetProfile['mood'] } }))}><option>Playful</option><option>Curious</option><option>Sleepy</option></select></label></div>
+        <div className="field-row"><label className="field-label">Pet type<select value={data.pet.type} onChange={event => setData(current => { const type = event.target.value as PetType; return { ...current, pet: { ...current.pet, type, breed: PET_BREEDS[type][0] } }; })}>{Object.keys(PET_BREEDS).map(type => <option key={type}>{type}</option>)}</select></label><label className="field-label">Breed / variety<select value={data.pet.breed || PET_BREEDS[data.pet.type][0]} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, breed: event.target.value } }))}>{PET_BREEDS[data.pet.type].map(breed => <option key={breed}>{breed}</option>)}</select></label></div>
+        <div className="field-row"><label className="field-label">Body shape<select value={data.pet.body || 'Standard'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, body: event.target.value as PetProfile['body'] } }))}><option>Slim</option><option>Standard</option><option>Round</option><option>Fluffy</option></select></label><label className="field-label">Coat length<select value={data.pet.coat || 'Short'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, coat: event.target.value as PetProfile['coat'] } }))}><option>Short</option><option>Medium</option><option>Long</option></select></label></div>
+        <div className="field-row"><label className="field-label">Coat pattern<select value={data.pet.pattern || 'Solid'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, pattern: event.target.value as PetProfile['pattern'] } }))}><option>Solid</option><option>Spots</option><option>Patches</option><option>Stripes</option></select></label><label className="field-label">Eye colour<select value={data.pet.eyeColor || '#302735'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, eyeColor: event.target.value } }))}><option value="#302735">Brown</option><option value="#4f8c9d">Blue</option><option value="#66885d">Green</option><option value="#171717">Black</option></select></label></div>
+        <div className="field-row"><label className="field-label">Personality<select value={data.pet.mood} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, mood: event.target.value as PetProfile['mood'] } }))}><option>Playful</option><option>Curious</option><option>Sleepy</option></select></label><label className="field-label">Pet accessory<select value={data.pet.accessory || 'None'} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, accessory: event.target.value } }))}>{PET_ACCESSORIES.map(item => <option key={item.value} value={item.value} disabled={completed < item.unlockAt}>{item.value}{completed < item.unlockAt ? ` · unlock at ${item.unlockAt} quests` : ''}</option>)}</select></label></div>
         <label className="field-label">Coat colour<input type="color" value={data.pet.fur} onChange={event => setData(current => ({ ...current, pet: { ...current.pet, fur: event.target.value } }))}/></label>
+        <div className="pet-save-row"><small>New styles and accessories unlock as you complete quests.</small><button type="button" className="button button-plum" onClick={savePet}>Save pet <span>✓</span></button></div>
       </div>
     </section>
   </>;
@@ -824,7 +932,7 @@ export default function App() {
     const schoolTasks = data.tasks.filter(task => task.category === 'Academic');
     const updateModules = (change: (current: AcademicModule[]) => AcademicModule[]) => setData(current => ({ ...current, modules: change(current.modules) }));
     const addAcademicTask = () => { setEditingTaskId(null); setTaskForm({ title: '', date: today, time: '', category: 'Academic', priority: 'Medium', notes: '' }); setShowAdd(true); };
-    return <AcademicsRoom modules={data.modules} updateModules={updateModules} tasks={schoolTasks} onAddTask={addAcademicTask} onToggleTask={completeTask} />;
+    return <><AcademicsRoom modules={data.modules} updateModules={updateModules} tasks={schoolTasks} onAddTask={addAcademicTask} onToggleTask={completeTask} />{renderCampusCommons()}</>;
   };
 
   const updateReadingData = (change: (current: ReadingRoomData) => ReadingRoomData) => setData(current => ({ ...current, ...change(current) }));
@@ -902,6 +1010,6 @@ export default function App() {
     </main>
     {showAdd && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setShowAdd(false); }}><form className="task-modal" onSubmit={addTask}><div className="modal-heading"><div><span className="eyebrow">ADD TO YOUR STORY</span><h2>{editingTaskId ? 'Edit your task' : 'Create a task or quest'}</h2></div><button type="button" className="icon-button" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>×</button></div><label className="field-label">What needs to get done?<input autoFocus value={taskForm.title} onChange={e => setTaskForm(f => ({ ...f, title: e.target.value }))} placeholder="Give your next quest a name..." required/></label><div className="field-row"><label className="field-label">Date<input type="date" value={taskForm.date} onChange={e => setTaskForm(f => ({ ...f, date: e.target.value }))} required/></label><label className="field-label">Time (optional)<input type="time" value={taskForm.time} onChange={e => setTaskForm(f => ({ ...f, time: e.target.value }))}/></label></div><div className="field-row"><label className="field-label">Category<select value={taskForm.category} onChange={e => setTaskForm(f => ({ ...f, category: e.target.value as Category }))}>{categoryList.map(c => <option key={c}>{c}</option>)}</select></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e => setTaskForm(f => ({ ...f, priority: e.target.value as Task['priority'] }))}><option>Low</option><option>Medium</option><option>High</option></select></label></div><div className="field-row"><label className="field-label">Notes (optional)<input value={taskForm.notes} onChange={e => setTaskForm(f => ({ ...f, notes: e.target.value }))} placeholder="A little more detail..."/></label></div><div className="modal-actions"><button type="button" className="button button-soft" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>Cancel</button><button type="submit" className="button button-plum">{editingTaskId ? 'Save changes' : 'Save to my calendar'} <span>✦</span></button></div></form></div>}
     {toast && <div className="toast-message"><span>✦</span>{toast}</div>}
-    <nav className="mobile-bottom-nav">{[{ id: 'today' as PageId, icon: '⌂', label: 'Home' }, { id: 'city' as PageId, icon: '⌖', label: 'City' }, { id: 'calendar' as PageId, icon: '▦', label: 'Calendar' }, { id: 'goals' as PageId, icon: '✧', label: 'Quests' }, { id: 'character' as PageId, icon: '♙', label: 'Me' }].map(i => <button key={i.id} className={page === i.id ? 'active' : ''} onClick={() => navigate(i.id)}><span>{i.icon}</span><small>{i.label}</small></button>)}</nav>
+    <nav className="mobile-bottom-nav">{[{ id: 'today' as PageId, icon: '🏠', label: 'Home' }, { id: 'city' as PageId, icon: '🏙️', label: 'City' }, { id: 'lifewheel' as PageId, icon: '🎯', label: 'Life Wheel' }, { id: 'goals' as PageId, icon: '🏆', label: 'Quests' }, { id: 'character' as PageId, icon: '👤', label: 'Me' }].map(i => <button key={i.id} className={page === i.id ? 'active' : ''} onClick={() => navigate(i.id)}><small>{i.label}</small><span>{i.icon}</span></button>)}</nav>
   </div>;
 }
