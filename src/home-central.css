@@ -1771,3 +1771,204 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 @media(prefers-reduced-motion:reduce){
   .life-orbit-track,.life-planet-content{animation:none!important}
 }
+
+
+
+/* A more lived-in, dimensional neighbourhood while the bespoke 3D character art is prepared. */
+.city-world-orbit .orbit-ring-back,.city-world-orbit .orbit-ring-front,.city-world-orbit .orbit-spark{display:none!important}
+.city-world-orbit .orbit-planet{animation:city-globe-spin 28s linear infinite!important;transform-origin:50% 50%}
+@keyframes city-globe-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.city-banner{background:linear-gradient(180deg,#b9d5e4 0%,#d9e8ed 45%,#d4d8d3 74%,#8d8d8d 100%)!important}
+.city-sky{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 45%,rgba(42,56,61,.12))}
+.city-skyline{height:116px!important;bottom:24px!important;align-items:flex-end!important;perspective:650px}
+.city-skyline span{border:1px solid rgba(255,255,255,.2);box-shadow:inset 8px 0 12px rgba(255,255,255,.12),inset -8px 0 12px rgba(45,45,58,.14),0 9px 14px rgba(49,54,58,.13);background:linear-gradient(90deg,#756f83,#b3a3b0 34%,#7d7189)!important}
+.city-skyline span:nth-child(2n){background:linear-gradient(90deg,#73888d,#b3c2bb 35%,#6f7b89)!important}
+.city-skyline span:nth-child(3n){background:linear-gradient(90deg,#8b7770,#d0b6a3 35%,#826d78)!important}
+.city-skyline span:before{content:'▪ ▪ ▪';color:#ffe9ad!important;text-shadow:0 0 7px rgba(255,226,146,.8);font-size:8px!important;letter-spacing:4px!important}
+.city-road{height:30px!important;background:linear-gradient(180deg,#666c70,#343a42)!important;opacity:1!important;box-shadow:0 -5px 12px rgba(35,43,48,.12)}
+.city-road:after{top:14px!important;border-top:2px dashed rgba(255,255,255,.75)!important}
+.city-banner-copy{z-index:7!important;max-width:62%}
+.city-banner-copy h2{color:#293f4c!important;text-shadow:0 2px 0 rgba(255,255,255,.45)}
+.city-banner-copy p{color:#526772!important}
+.sky-cloud{background:rgba(255,255,255,.88)!important;box-shadow:0 6px 10px rgba(73,100,114,.08)}
+.city-sun{background:radial-gradient(circle at 32% 28%,#fff9db,#f2d28f 66%,#e6aa77)!important;box-shadow:0 0 25px rgba(249,216,158,.38)}
+
+/* Your character and pet travel side by side in the city scene. */
+.city-walker{width:160px!important;height:146px!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:0!important;left:2%;bottom:23px!important;z-index:5!important;animation:city-walk-across 28s linear infinite alternate!important}
+.city-walker .avatar-art{width:86px!important;height:132px!important;flex:none!important;margin:0!important;filter:drop-shadow(0 7px 5px rgba(41,51,60,.24))!important}
+.city-walker .pet-art{width:74px!important;height:57px!important;flex:none!important;margin:0 0 1px -5px!important;filter:drop-shadow(0 5px 4px rgba(41,51,60,.20))}
+@keyframes city-walk-across{from{left:2%}to{left:min(78%,calc(100% - 172px))}}
+.city-map-player{display:flex!important;align-items:flex-end!important;width:66px!important;height:50px!important;left:23%!important;gap:0}
+.city-map-player .avatar-art{width:34px!important;height:49px!important}
+.city-map-player .pet-art{width:34px!important;height:30px!important;margin-left:-4px}
+.city-map-player .pet-art svg{width:100%}
+@media(max-width:650px){
+ .city-banner{height:190px!important}
+ .city-banner-copy{left:18px!important;top:20px!important;max-width:58%!important}
+ .city-banner-copy h2{font-size:20px!important;max-width:100%}
+ .city-banner-copy p{max-width:100%;font-size:9px!important}
+ .city-walker{left:auto!important;right:3%!important;bottom:14px!important;width:94px!important;height:90px!important;gap:0!important;animation:city-mobile-companion 13s ease-in-out infinite alternate!important}
+ .city-walker .avatar-art{width:54px!important;height:88px!important}
+ .city-walker .pet-art{width:46px!important;height:38px!important;margin-left:-8px!important}
+ @keyframes city-mobile-companion{from{transform:translateX(-7px)}to{transform:translateX(5px)}}
+}
+
+/* Moving road traffic: small cars and the bus animate through the city banner and map. */
+.city-traffic-lane{position:absolute;z-index:3;left:0;right:0;bottom:3px;height:42px;pointer-events:none;overflow:hidden}
+.city-car{position:absolute;left:-12%;top:13px;width:44px;height:17px;border-radius:7px 11px 4px 4px;background:linear-gradient(180deg,#e8b36d,#ae6c57);box-shadow:inset 0 3px 0 rgba(255,255,255,.42),0 4px 5px rgba(30,39,47,.22);animation:city-car-drive 17s linear infinite}
+.city-car:before{content:"";position:absolute;left:11px;top:-7px;width:22px;height:9px;border-radius:8px 8px 1px 1px;background:linear-gradient(135deg,#c8e1e8,#6f94a5);border:1px solid rgba(255,255,255,.65)}
+.city-car:after{content:"";position:absolute;left:7px;bottom:-4px;width:8px;height:8px;border-radius:50%;background:#343a40;box-shadow:24px 0 0 #343a40}
+.city-car.car-two{top:4px;animation-duration:23s;animation-delay:-8s;background:linear-gradient(180deg,#9ac0ad,#547f78)}
+.city-bus-vehicle{position:absolute;left:-25%;bottom:1px;width:72px;height:24px;border-radius:7px 8px 3px 3px;background:linear-gradient(180deg,#f1d17f,#b8864f);border:2px solid rgba(255,255,255,.65);color:#5c5140;font-size:7px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 6px rgba(30,39,47,.22);animation:city-bus-drive 28s linear infinite 2s}
+.city-bus-vehicle:before{content:"";position:absolute;left:5px;right:5px;top:4px;height:8px;border-radius:2px;background:repeating-linear-gradient(90deg,#96bbc7 0 12px,#e0ebdf 12px 15px)}
+.city-bus-vehicle:after{content:"";position:absolute;left:11px;bottom:-4px;width:8px;height:8px;border-radius:50%;background:#30383b;box-shadow:41px 0 0 #30383b}
+@keyframes city-car-drive{from{transform:translateX(0)}to{transform:translateX(120vw)}}
+@keyframes city-bus-drive{from{transform:translateX(0)}to{transform:translateX(125vw)}}
+
+/* Roadside traffic in the neighbourhood map. */
+.city-map-traffic{position:absolute;z-index:2;inset:0;pointer-events:none;overflow:hidden}
+.city-map-car{position:absolute;left:-8%;width:34px;height:15px;border-radius:5px 8px 4px 4px;background:linear-gradient(180deg,#e3b66e,#a96857);border:1px solid rgba(255,255,255,.75);box-shadow:0 3px 4px rgba(48,56,48,.25);animation:map-car-drive 24s linear infinite}
+.city-map-car:before{content:"";position:absolute;top:-6px;left:9px;width:16px;height:8px;border-radius:5px 5px 1px 1px;background:#9fc4cf;border:1px solid #fff}
+.city-map-car:after{content:"";position:absolute;bottom:-4px;left:5px;width:7px;height:7px;border-radius:50%;background:#30343a;box-shadow:18px 0 0 #30343a}
+.city-map-car-one{top:32%;animation-duration:21s}
+.city-map-car-two{top:66%;animation-duration:28s;animation-delay:-13s;background:#7e9f91}
+.city-map-car-three{top:32%;animation-duration:34s;animation-delay:-24s;background:#b88899}
+@keyframes map-car-drive{from{transform:translateX(0)}to{transform:translateX(120vw)}}
+
+/* Neighbourhood map uses a compact five-row district layout with deeper landmark shadows. */
+.city-map-canvas{min-height:930px!important;perspective:1200px;background:radial-gradient(ellipse at 15% 15%,#d8ebc9 0 11%,transparent 12%),radial-gradient(ellipse at 84% 82%,#d4e9c9 0 15%,transparent 16%),linear-gradient(135deg,#e4efdf,#cbdcc7 48%,#e8eedc)!important;box-shadow:inset 0 0 70px rgba(58,91,65,.15),0 13px 28px rgba(61,78,60,.08)!important}
+.city-map-canvas:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 45%,rgba(61,85,68,.08))}
+.city-map-road{background:linear-gradient(180deg,#e4e1d6,#b8b8ae 45%,#d7d5c9)!important;box-shadow:0 0 0 5px rgba(255,255,255,.8),inset 0 4px 7px rgba(255,255,255,.45),inset 0 -4px 7px rgba(78,82,72,.17)!important}
+.city-map-spot{width:110px!important;z-index:5!important}
+.city-map-building{width:88px!important;height:66px!important;transform:perspective(450px) rotateX(7deg);transform-origin:bottom center}
+.city-map-building>svg{filter:drop-shadow(0 10px 7px rgba(46,69,45,.23))!important}
+.city-map-spot>strong{max-width:112px!important;background:rgba(255,255,255,.86)!important;color:#3e5543!important;font-size:8px!important}
+.map-home{left:12%!important;top:10%!important}
+.map-campus{left:37%!important;top:10%!important}
+.map-library{left:62%!important;top:10%!important}
+.map-hospital{left:87%!important;top:10%!important}
+.map-park{left:12%!important;top:30%!important}
+.map-cafe{left:37%!important;top:30%!important}
+.map-bakery{left:62%!important;top:30%!important}
+.map-florist{left:87%!important;top:30%!important}
+.map-shopping{left:12%!important;top:50%!important}
+.map-mechanic{left:37%!important;top:50%!important}
+.map-vet{left:62%!important;top:50%!important}
+.map-police{left:87%!important;top:50%!important}
+.map-finance{left:12%!important;top:70%!important}
+.map-career{left:37%!important;top:70%!important}
+.map-wellness{left:62%!important;top:70%!important}
+.map-spiritual{left:87%!important;top:70%!important}
+.map-travel{left:25%!important;top:90%!important}
+.map-quest{left:75%!important;top:90%!important}
+.city-map-pet{z-index:8!important}
+.city-map-player{z-index:8!important}
+@media(max-width:760px){
+ .city-map-canvas{min-height:930px!important}
+ .city-map-spot{width:92px!important}
+ .city-map-building{width:78px!important;height:61px!important}
+ .city-map-spot>strong{max-width:94px!important;font-size:7px!important}
+ .city-map-player{left:22%!important}
+}
+@media(max-width:500px){
+ .city-map-canvas{min-height:880px!important}
+ .city-map-spot{width:78px!important}
+ .city-map-building{width:65px!important;height:55px!important}
+ .city-map-spot>strong{max-width:78px!important;font-size:6.3px!important}
+ .map-home,.map-park,.map-shopping,.map-finance{left:13%!important}
+ .map-campus,.map-cafe,.map-mechanic,.map-career{left:38%!important}
+ .map-library,.map-bakery,.map-vet,.map-wellness{left:63%!important}
+ .map-hospital,.map-florist,.map-police,.map-spiritual{left:87%!important}
+ .map-travel{left:26%!important}.map-quest{left:74%!important}
+}
+
+/* City interactions, people, workplace visits, and the bus route controls. */
+.city-life-tools{display:grid;grid-template-columns:1.05fr .95fr;gap:13px;margin:0 0 16px}
+.city-wellbeing-card,.city-transit-card{padding:17px!important;min-width:0}
+.city-wellbeing-card h2,.city-transit-card h2{margin:4px 0;color:#52455b;font-size:18px}
+.city-wellbeing-card p,.city-transit-card p{margin:4px 0 10px;color:#918596;font-size:9px;line-height:1.5}
+.wellbeing-feelings{display:flex;gap:7px;flex-wrap:wrap}
+.wellbeing-feelings button{min-width:55px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 7px;border:1px solid #eee6ef;border-radius:11px;background:#fff;color:#716377}
+.wellbeing-feelings button span{font-size:19px}
+.wellbeing-feelings button small{font-size:8px}
+.wellbeing-feelings button.active{border-color:#9b82a9;background:#f6f0f8;box-shadow:0 0 0 2px rgba(154,128,168,.1)}
+.city-health-note{display:flex;flex-direction:column;gap:5px;margin-top:9px;color:#887d8e;font-size:8px;font-weight:700}
+.city-health-note input{min-width:0;width:100%;height:34px;border:1px solid #eee6ef;border-radius:8px;padding:0 10px;font-size:9px}
+.city-transit-actions{display:flex;flex-wrap:wrap;gap:7px}
+.city-transit-actions .button{font-size:9px;padding:8px 11px}
+.city-resident-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.city-resident-list button{min-width:0!important;display:flex!important;align-items:center;gap:9px;text-align:left!important;padding:10px!important;border:1px solid #e9e2eb!important;border-radius:12px!important;background:linear-gradient(135deg,#fff,#faf7fb)!important}
+.city-resident-list button.active{border-color:#b69ac3!important;background:#f6f0f8!important}
+.city-resident-list button>span{font-size:24px}
+.city-resident-list button strong{font-size:10px!important;color:#5c4d63}
+.city-resident-list button small{font-size:8px!important;color:#978b9b}
+.city-resident-chat{align-items:flex-start!important}
+.city-resident-chat .city-dialogue-main{flex:1;min-width:0}
+.city-resident-chat .city-dialogue-main>strong{display:block;margin-bottom:4px;color:#584963;font-size:10px}
+.city-resident-chat .city-dialogue-main>p{margin:0 0 10px;color:#6e6275;font-size:10px;line-height:1.55}
+.city-chat-quick-actions{display:flex;gap:6px;flex-wrap:wrap}
+.city-chat-quick-actions button{padding:7px 9px;border:1px solid #e6dce9;border-radius:8px;background:#fff;color:#765f80;font-size:8px;font-weight:700}
+.city-chat-form,.campus-chat-form{display:flex;gap:7px;margin-top:10px}
+.city-chat-form input,.campus-chat-form input{flex:1;min-width:0;height:35px;padding:0 10px;border:1px solid #e8dfeb;border-radius:8px;background:#fff;font-size:9px;color:#584b61}
+.city-chat-form .button,.campus-chat-form .button{flex:none;font-size:9px;padding:8px 12px}
+.city-location-footer .campus-meetup-note{flex:1 1 100%}
+@media(max-width:760px){
+ .city-life-tools{grid-template-columns:1fr}
+ .city-resident-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:500px){
+ .city-resident-list{grid-template-columns:1fr!important}
+ .city-chat-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wellbeing-feelings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .wellbeing-feelings button{min-width:0;padding:7px 2px}
+}
+
+/* Clickable pie-style Life Wheel. */
+.life-pie-wrap{display:grid;place-items:center;width:100%;padding:3px 0}
+.life-pie-chart{display:block;width:min(100%,500px);height:auto;overflow:visible}
+.life-pie-slice{cursor:pointer;outline:none}
+.life-pie-slice path{transition:filter .18s,opacity .18s,transform .18s}
+.life-pie-slice:hover path,.life-pie-slice:focus path{filter:brightness(1.09) drop-shadow(0 5px 5px rgba(60,48,68,.18));stroke:#fff;stroke-width:5}
+.life-pie-slice:focus{outline:none}
+.life-pie-label{pointer-events:none;fill:#fff;font-size:9px;font-weight:800;paint-order:stroke;stroke:rgba(51,44,59,.15);stroke-width:1px}
+.life-pie-value{pointer-events:none;fill:rgba(255,255,255,.94);font-size:8px;font-weight:700}
+.life-pie-you{fill:#6a566e;font-size:9px;font-weight:900;letter-spacing:1px}
+.life-pie-average{fill:#88778e;font-size:8px;font-weight:700}
+.life-pie-go{margin-top:5px;padding:5px 0;border:0;background:transparent;color:#8a7194;font-size:8px;font-weight:800;cursor:pointer}
+.life-wheel-score-row{padding:10px 0}
+.life-wheel-score-row .life-wheel-score-heading{margin-bottom:5px}
+.life-wheel-chart-panel{overflow:visible!important}
+
+/* Daily water tracking and intuitive custom habit emoji controls. */
+.water-intake-panel{padding:18px!important;margin:14px 0;overflow:hidden}
+.water-intake-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.water-intake-heading h2{margin:4px 0;color:#514b60;font-size:18px}
+.water-intake-heading p{margin:3px 0;color:#938899;font-size:9px}
+.water-intake-total{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:63px;height:63px;border-radius:18px;background:linear-gradient(145deg,#e4f2f6,#c7e0e9);color:#557d8c}
+.water-intake-total strong{font-size:22px;line-height:1}
+.water-intake-total small{margin-top:4px;font-size:7px;font-weight:900;letter-spacing:.8px}
+.water-glass-row{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.water-glass{display:grid;place-items:center;flex:1;min-width:30px;max-width:50px;height:42px;border:1px solid #e6eef0;border-radius:9px;background:#f8fbfc;font-size:18px;filter:grayscale(1);opacity:.5}
+.water-glass.filled{filter:none;opacity:1;border-color:#b6d8e3;background:#eaf6f9;box-shadow:inset 0 -7px 10px rgba(117,183,203,.13)}
+.water-intake-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.water-intake-actions .button{font-size:9px;padding:8px 11px}
+.water-intake-actions label{display:flex;align-items:center;gap:7px;margin-left:auto;color:#8b8091;font-size:8px;font-weight:700}
+.water-intake-actions select{height:32px;border:1px solid #eee6ef;border-radius:8px;padding:0 8px;background:#fff;color:#665970;font-size:9px}
+.water-intake-foot{margin:9px 0 0;color:#8d9da3;font-size:8px}
+.habit-custom-emoji{display:inline-flex;align-items:center;gap:5px;margin-left:6px;color:#887c8f;font-size:8px;font-weight:700}
+.habit-custom-emoji input{width:44px;height:31px;border:1px solid #e7dce9;border-radius:8px;text-align:center;font-size:16px}
+.habit-preferences-row input[type="time"],.habit-new-options input[type="time"]{text-align:center!important;text-align-last:center!important;font-variant-numeric:tabular-nums}
+.habit-preferences-row input[type="time"]::-webkit-calendar-picker-indicator,.habit-new-options input[type="time"]::-webkit-calendar-picker-indicator{margin:0 auto}
+
+/* Expanded achievement cake studio with cake types, toppings and a personal message. */
+.cake-customizer{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+.cake-customizer label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#8f8296;font-size:8px;font-weight:700}
+.cake-customizer label select,.cake-customizer label input:not([type=color]){width:100%;min-width:0;height:32px;border:1px solid #eee5ed;border-radius:8px;padding:0 8px;background:#fff;color:#65576b;font-size:9px}
+.cake-customizer label input[type=color]{height:32px;width:100%;padding:2px;border:1px solid #eee5ed;border-radius:8px}
+@media(max-width:500px){.cake-customizer{grid-template-columns:1fr 1fr!important}}
+
+/* Friend conversations should remain usable on mobile as well as desktop. */
+.campus-friend-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.campus-chat-form{margin-top:10px}
+@media(max-width:760px){.campus-friend-list{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.orbit-planet,.city-car,.city-bus-vehicle,.city-map-car,.city-walker{animation:none!important}}
