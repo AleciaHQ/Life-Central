@@ -1,13 +1,13 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 
 export type AcademicClass = { id: string; weekday: number; startTime: string; endTime: string; room: string };
-export type AcademicModule = { id: string; name: string; code: string; lecturer: string; semester: string; credits: number; grade: string; image?: string; classes: AcademicClass[] };
+export type AcademicModule = { id: string; name: string; code: string; lecturer: string; semester: string; credits: number; grade: string; image?: string; notes?: string; classes: AcademicClass[] };
 export type AcademicTask = { id: string; title: string; date: string; done: boolean; priority: string };
 
-type Draft = { name: string; code: string; lecturer: string; semester: string; credits: string; grade: string; image: string };
+type Draft = { name: string; code: string; lecturer: string; semester: string; credits: string; grade: string; image: string; notes: string };
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const GRADES: Record<string, number> = { 'A+': 4, A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, 'C-': 1.7, D: 1, F: 0 };
-const EMPTY: Draft = { name: '', code: '', lecturer: '', semester: 'Semester 1', credits: '3', grade: '', image: '' };
+const EMPTY: Draft = { name: '', code: '', lecturer: '', semester: 'Semester 1', credits: '3', grade: '', image: '', notes: '' };
 
 export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onToggleTask }: {
   modules: AcademicModule[];
@@ -32,7 +32,7 @@ export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onTogg
 
   const openCreate = () => { setDraft(EMPTY); setEditingId(null); setShowForm(true); setMessage(''); };
   const openEdit = (module: AcademicModule) => {
-    setDraft({ name: module.name, code: module.code, lecturer: module.lecturer, semester: module.semester, credits: String(module.credits), grade: module.grade, image: module.image || '' });
+    setDraft({ name: module.name, code: module.code, lecturer: module.lecturer, semester: module.semester, credits: String(module.credits), grade: module.grade, image: module.image || '', notes: module.notes || '' });
     setEditingId(module.id);
     setShowForm(true);
     setMessage('');
@@ -70,6 +70,7 @@ export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onTogg
       credits: Math.max(0, Number(draft.credits) || 0),
       grade: draft.grade,
       image: draft.image || undefined,
+      notes: draft.notes.trim(),
       classes: previous?.classes || [],
     };
     updateModules((current) => editingId ? current.map((module) => module.id === editingId ? item : module) : [...current, item]);
@@ -117,7 +118,7 @@ export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onTogg
         <div className="panel-heading"><div><span className="eyebrow">YOUR COURSE COLLECTION</span><h2>My modules</h2><p className="panel-subtitle">Add the module code, lecturer, class details and a picture to recognise each course.</p></div><button className="button button-soft" onClick={openCreate}>＋ New module</button></div>
         {modules.length ? <div className="academic-module-grid">{modules.map((module) => <article className="academic-module-card" key={module.id}>
           <div className="academic-module-image">{module.image ? <img src={module.image} alt={module.name + ' module cover'}/> : <span>📚<small>Module image</small></span>}<b>{module.code}</b></div>
-          <div className="academic-module-body"><span className="eyebrow">{module.semester} · {module.credits} CREDITS</span><h3>{module.name}</h3><p>{module.lecturer || 'Lecturer not added'}</p>
+          <div className="academic-module-body"><span className="eyebrow">{module.semester} · {module.credits} CREDITS</span><h3>{module.name}</h3><p>{module.lecturer || 'Lecturer not added'}</p>{module.notes && <p className="academic-module-notes">{module.notes}</p>}
             <label className="academic-grade">Grade so far<select value={module.grade} onChange={(event) => setGrade(module.id, event.target.value)}><option value="">Not graded yet</option>{Object.keys(GRADES).map((grade) => <option key={grade}>{grade}</option>)}</select></label>
             <div className="academic-class-list">{module.classes.length ? module.classes.map((item) => <div key={item.id}><span>{DAYS[item.weekday]} · {item.startTime}–{item.endTime}{item.room ? ' · ' + item.room : ''}</span><button onClick={() => removeClass(module.id, item.id)} aria-label="Remove class">×</button></div>) : <small>No weekly class time added yet.</small>}</div>
             <div className="academic-module-actions"><button onClick={() => { setSlotModuleId(module.id); setMessage(''); }}>＋ Add class time</button><button onClick={() => openEdit(module)}>Edit</button><button onClick={() => removeModule(module)}>Remove</button></div>
@@ -152,7 +153,7 @@ export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onTogg
       </section>
 
       {showForm && <div className="academic-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}><form className="academic-module-modal" onSubmit={saveModule}><div className="rr-modal-heading"><div><span className="eyebrow">YOUR COURSE DETAILS</span><h2>{editingId ? 'Edit module' : 'Add a module'}</h2></div><button type="button" className="icon-button" onClick={() => setShowForm(false)}>×</button></div>
-        <div className="academic-form-grid"><label>Module name<input autoFocus required value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Database Management"/></label><label>Module code<input required value={draft.code} onChange={(event) => setDraft({ ...draft, code: event.target.value })} placeholder="e.g. INFO 2101"/></label><label>Lecturer<input value={draft.lecturer} onChange={(event) => setDraft({ ...draft, lecturer: event.target.value })} placeholder="Lecturer's name"/></label><label>Semester<input value={draft.semester} onChange={(event) => setDraft({ ...draft, semester: event.target.value })} placeholder="Semester 1"/></label><label>Credits<input type="number" min={0} max={30} value={draft.credits} onChange={(event) => setDraft({ ...draft, credits: event.target.value })}/></label><label className="academic-image-upload">Module image<input type="file" accept="image/*" onChange={uploadImage}/><small>Upload a photo or course image. It will be resized before saving.</small></label><label className="academic-form-wide">Module notes<textarea rows={3} value={draft.image ? '' : ''} onChange={() => undefined} placeholder="You can add further details to the module card later."/></label></div>
+        <div className="academic-form-grid"><label>Module name<input autoFocus required value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="e.g. Database Management"/></label><label>Module code<input required value={draft.code} onChange={(event) => setDraft({ ...draft, code: event.target.value })} placeholder="e.g. INFO 2101"/></label><label>Lecturer<input value={draft.lecturer} onChange={(event) => setDraft({ ...draft, lecturer: event.target.value })} placeholder="Lecturer's name"/></label><label>Semester<input value={draft.semester} onChange={(event) => setDraft({ ...draft, semester: event.target.value })} placeholder="Semester 1"/></label><label>Credits<input type="number" min={0} max={30} value={draft.credits} onChange={(event) => setDraft({ ...draft, credits: event.target.value })}/></label><label className="academic-image-upload">Module image<input type="file" accept="image/*" onChange={uploadImage}/><small>Upload a photo or course image. It will be resized before saving.</small></label><label className="academic-form-wide">Module notes<textarea rows={3} value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="Add a short note about this module…"/></label></div>
         {draft.image && <div className="academic-image-preview"><img src={draft.image} alt="Module preview"/><button type="button" onClick={() => setDraft({ ...draft, image: '' })}>Remove image</button></div>}
         {message && <p className="helper-text">{message}</p>}
         <div className="rr-modal-actions"><button type="button" className="button button-soft" onClick={() => setShowForm(false)}>Cancel</button><button className="button button-plum">Save module <span>✓</span></button></div></form></div>}
