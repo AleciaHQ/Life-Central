@@ -185,8 +185,66 @@ const suggestedGoals = [
 ];
 
 function Avatar({ character, large = false }: { character: Character; large?: boolean }) {
-  return <div className={`avatar-art ${large ? 'avatar-large' : ''} hair-${categoryClass(character.hair)} gender-${categoryClass(character.gender)}`} style={{ '--skin': character.skin, '--hair': character.hairColor } as CSSProperties} aria-label={`${character.name}'s character illustration`}>
-    <div className="avatar-aura" /><div className="avatar-hair-back" /><div className="avatar-neck" /><div className="avatar-body"><span className="avatar-collar" /></div><div className="avatar-face"><i className="eye eye-left" /><i className="eye eye-right" /><i className="nose" /><i className="smile" /></div><div className="avatar-hair-top" /><div className="avatar-ear ear-left" /><div className="avatar-ear ear-right" /><div className="avatar-earring" /><div className="avatar-shadow" />
+  const outfitColours: Record<string, string> = {
+    Everyday: '#3d8d78', Campus: '#6e719d', Work: '#465b75', Church: '#98789e',
+    Gym: '#3e907f', Sleepwear: '#8b83b5', Weekend: '#c17a83',
+  };
+  const outfit = outfitColours[character.outfit] || '#3d8d78';
+  const hairShape = character.hair === 'Afro'
+    ? 'M76 105 C60 82 75 49 105 46 C131 25 170 47 177 73 C197 87 187 122 173 137 L161 125 C167 96 149 77 123 78 C105 79 92 90 91 113 L83 142 Z'
+    : character.hair === 'Locs' || character.hair === 'Braids'
+      ? 'M80 100 C76 68 95 45 126 45 C157 45 178 67 174 105 L183 194 L166 211 L158 122 C145 137 108 136 95 121 L89 198 L72 186 Z'
+      : character.hair === 'Short'
+        ? 'M82 101 C77 67 99 47 127 46 C155 46 176 66 173 103 L159 120 C153 95 99 94 94 121 Z'
+        : character.hair === 'Straight'
+          ? 'M80 101 C76 63 99 44 128 44 C159 44 179 67 174 109 L169 190 L153 191 L151 119 C136 133 111 132 96 118 L92 190 L75 188 Z'
+          : character.hair === 'Bun'
+            ? 'M82 104 C76 66 100 45 128 45 C158 45 178 68 173 107 L161 130 C150 97 103 97 94 130 Z'
+            : 'M78 103 C75 67 97 43 127 43 C157 43 179 66 176 106 L165 141 L151 118 C137 132 108 130 94 116 L84 141 Z';
+  const accessory = character.accessory;
+  const hairStrands = character.hair === 'Locs' || character.hair === 'Braids'
+    ? <g fill="none" stroke={character.hairColor} strokeWidth="4" strokeLinecap="round"><path d="M91 93 Q78 150 83 197"/><path d="M105 91 Q94 150 101 202"/><path d="M146 91 Q159 151 153 202"/><path d="M160 94 Q175 151 170 191"/></g>
+    : character.hair === 'Curly' || character.hair === 'Afro'
+      ? <g fill={character.hairColor}><circle cx="88" cy="77" r="13"/><circle cx="103" cy="55" r="13"/><circle cx="124" cy="49" r="13"/><circle cx="147" cy="57" r="13"/><circle cx="166" cy="78" r="13"/><circle cx="82" cy="102" r="12"/><circle cx="169" cy="105" r="12"/></g>
+      : null;
+  return <div className={'avatar-art ' + (large ? 'avatar-large' : '') + ' character-illustration hair-' + categoryClass(character.hair) + ' gender-' + categoryClass(character.gender)} aria-label={character.name + ' character illustration'}>
+    <svg className="avatar-svg" viewBox="0 0 260 340" role="img" aria-label={character.name + ', a confident illustrated life explorer'} style={{ '--skin': character.skin, '--hair': character.hairColor, '--outfit': outfit } as CSSProperties}>
+      <defs>
+        <linearGradient id="avatarJacket" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--outfit)"/><stop offset="1" stopColor="#273b4f"/></linearGradient>
+        <linearGradient id="avatarPants" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#303547"/><stop offset=".5" stopColor="#465166"/><stop offset="1" stopColor="#252d3d"/></linearGradient>
+      </defs>
+      <ellipse cx="130" cy="322" rx="76" ry="10" fill="rgba(47,40,61,.13)"/>
+      <path d="M98 211 L91 284 Q88 306 84 318 L112 321 L130 251 L145 320 L174 318 L163 214Z" fill="url(#avatarPants)"/>
+      <path d="M88 313 Q76 314 72 324 Q72 332 118 331 L120 321 L110 314Z M145 316 L144 329 Q167 334 191 329 Q190 318 173 314 L164 310Z" fill="#f4f1f4"/>
+      <path d="M72 326 Q95 332 119 328 M145 327 Q169 333 190 327" fill="none" stroke="#907f9b" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M96 143 Q80 145 74 166 L65 202 Q63 214 76 218 L92 209 L108 178Z M160 143 Q178 145 185 166 L195 200 Q198 213 185 219 L169 210 L151 178Z" fill="var(--skin)"/>
+      <path d="M87 145 Q104 132 130 134 Q156 132 173 146 L168 216 Q130 232 92 216Z" fill="url(#avatarJacket)"/>
+      <path d="M116 137 L130 158 L144 137 L139 130 L121 130Z" fill="#f4e9e6"/>
+      <path d="M130 157 L130 216" stroke="rgba(255,255,255,.55)" strokeWidth="2.5"/>
+      <path d="M106 169 L115 185 M154 169 L145 185" stroke="rgba(255,255,255,.36)" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M94 207 Q130 222 166 207 L162 233 Q130 244 98 233Z" fill="#30394d"/>
+      <path d="M82 207 Q91 201 99 212 L103 226 Q98 234 89 230 L76 220Z M178 207 Q169 201 161 212 L157 226 Q162 234 171 230 L184 220Z" fill="var(--skin)"/>
+      <path d="M116 213 L111 229 M145 213 L149 229" stroke="rgba(255,255,255,.22)" strokeWidth="2"/>
+      <path d="M111 111 L112 140 Q130 151 148 140 L148 111Z" fill="var(--skin)"/>
+      <path d="M84 73 Q84 39 130 38 Q174 40 177 80 L170 118 Q161 139 130 141 Q99 139 88 116Z" fill="var(--skin)"/>
+      <path d={hairShape} fill={character.hairColor} stroke="rgba(28,23,31,.18)" strokeWidth="2"/>
+      {hairStrands}
+      {character.hair === 'Bun' && <circle cx="160" cy="41" r="17" fill={character.hairColor}/>}
+      {character.hair === 'Wavy' && <path d="M85 92 Q73 118 89 139 Q80 153 93 165 M171 91 Q185 118 168 142 Q180 155 166 170" fill="none" stroke={character.hairColor} strokeWidth="8" strokeLinecap="round"/>}
+      <path d="M105 96 Q113 91 121 96 M141 96 Q149 91 157 96" fill="none" stroke="#402a2a" strokeWidth="3" strokeLinecap="round"/>
+      <ellipse cx="115" cy="107" rx="3.4" ry="4.5" fill="#30272a"/><ellipse cx="146" cy="107" rx="3.4" ry="4.5" fill="#30272a"/>
+      <path d="M129 111 L126 120 L132 121" fill="none" stroke="#9a5f55" strokeWidth="1.8" strokeLinecap="round"/>
+      <path d="M119 129 Q131 137 143 128" fill="none" stroke="#8c4b50" strokeWidth="2.5" strokeLinecap="round"/>
+      <ellipse cx="103" cy="121" rx="7" ry="4" fill="#db8f89" opacity=".22"/><ellipse cx="155" cy="121" rx="7" ry="4" fill="#db8f89" opacity=".22"/>
+      <path d="M91 79 Q78 98 89 124" fill="none" stroke={character.hairColor} strokeWidth="8" strokeLinecap="round"/>
+      {accessory === 'Gold hoops' && <g fill="none" stroke="#d7ad59" strokeWidth="3"><circle cx="91" cy="124" r="7"/><circle cx="169" cy="124" r="7"/></g>}
+      {accessory === 'Silver studs' && <g fill="#dce1e6"><circle cx="91" cy="124" r="3"/><circle cx="169" cy="124" r="3"/></g>}
+      {accessory === 'Glasses' && <g fill="none" stroke="#544655" strokeWidth="2.5"><rect x="101" y="99" width="27" height="18" rx="7"/><rect x="134" y="99" width="27" height="18" rx="7"/><path d="M128 107H134"/></g>}
+      {accessory === 'Necklace' && <path d="M113 146 Q130 165 147 146 L130 169Z" fill="none" stroke="#d5b36e" strokeWidth="2.5"/>}
+      {accessory === 'Watch' && <rect x="177" y="201" width="9" height="14" rx="3" fill="#d4b46d"/>}
+      <path d="M102 147 Q130 156 158 147" fill="none" stroke="rgba(255,255,255,.48)" strokeWidth="2"/>
+      <path d="M93 158 L83 196 M167 158 L178 196" stroke="rgba(255,255,255,.12)" strokeWidth="3"/>
+    </svg>
   </div>;
 }
 function Icon({ children }: { children: ReactNode }) { return <span className="icon-glyph" aria-hidden="true">{children}</span>; }
