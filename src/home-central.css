@@ -1419,3 +1419,25 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 .life-wheel-score-heading small{color:#928696}
 .life-wheel-score-row input[type="range"]{accent-color:#977aa6}
 @media(min-width:1000px){.life-wheel-layout{grid-template-columns:minmax(360px,1fr) minmax(360px,1fr)}}
+
+
+/* Alternating limb motion gives the city companion a clear walking cycle. */
+.city-walker .avatar-leg-left,.city-walker .avatar-leg-right,
+.city-walker .avatar-shoe-left,.city-walker .avatar-shoe-right,
+.city-walker .avatar-arm-left,.city-walker .avatar-arm-right{transform-box:fill-box}
+.city-walker .avatar-leg-left{transform-origin:50% 5%;animation:city-leg-left .38s ease-in-out infinite alternate}
+.city-walker .avatar-leg-right{transform-origin:50% 5%;animation:city-leg-right .38s ease-in-out infinite alternate}
+.city-walker .avatar-shoe-left{transform-origin:50% 5%;animation:city-leg-left .38s ease-in-out infinite alternate}
+.city-walker .avatar-shoe-right{transform-origin:50% 5%;animation:city-leg-right .38s ease-in-out infinite alternate}
+.city-walker .avatar-arm-left{transform-origin:78% 10%;animation:city-arm-left .38s ease-in-out infinite alternate}
+.city-walker .avatar-arm-right{transform-origin:22% 10%;animation:city-arm-right .38s ease-in-out infinite alternate}
+@keyframes city-leg-left{from{transform:rotate(7deg)}to{transform:rotate(-8deg)}}
+@keyframes city-leg-right{from{transform:rotate(-8deg)}to{transform:rotate(7deg)}}
+@keyframes city-arm-left{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes city-arm-right{from{transform:rotate(8deg)}to{transform:rotate(-8deg)}}
+.settings-account-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding:16px 0 0;border-top:1px solid #f0eaf1}
+.settings-account-row h3{margin:0;color:#66556d;font-size:12px}
+.settings-account-row p{margin:4px 0 0;color:#93899a;font-size:10px;line-height:1.5}
+.settings-signout{padding:9px 13px;border:1px solid #eee3e9;border-radius:11px;background:#fff;color:#88677d;font-size:10px;font-weight:700}
+.settings-signout:disabled{opacity:.55;cursor:wait}
+@media(prefers-reduced-motion:reduce){.city-walker .avatar-leg-left,.city-walker .avatar-leg-right,.city-walker .avatar-shoe-left,.city-walker .avatar-shoe-right,.city-walker .avatar-arm-left,.city-walker .avatar-arm-right{animation:none!important}}

@@ -245,11 +245,11 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
         <linearGradient id="avatarHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="color-mix(in srgb, var(--hair) 74%, #785a60)"/><stop offset=".55" stopColor="var(--hair)"/><stop offset="1" stopColor="#19151c"/></linearGradient>
       </defs>
       <ellipse cx="130" cy="373" rx="62" ry="9" fill="rgba(42,31,48,.13)"/>
-      <path d="M105 243 L130 247 L125 292 L111 355 Q104 366 89 358 L93 326Z" fill="url(#avatarTrousers)"/><path d="M130 247 L155 243 L167 326 L172 358 Q158 367 145 355 L135 292Z" fill="url(#avatarTrousers)"/>
+      <path className="avatar-leg-left" d="M105 243 L130 247 L125 292 L111 355 Q104 366 89 358 L93 326Z" fill="url(#avatarTrousers)"/><path className="avatar-leg-right" d="M130 247 L155 243 L167 326 L172 358 Q158 367 145 355 L135 292Z" fill="url(#avatarTrousers)"/>
       <path d="M111 252 L130 289 L148 252" fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="3"/>
-      <path d="M98 348 Q92 359 78 365 Q68 374 81 378 L124 377 Q131 371 121 363 L116 350Z M148 350 Q144 363 148 370 Q160 378 195 376 Q202 371 190 364 L171 350Z" fill="#f4f1f4"/>
+      <path className="avatar-shoe-left" d="M98 348 Q92 359 78 365 Q68 374 81 378 L124 377 Q131 371 121 363 L116 350Z" fill="#f4f1f4"/><path className="avatar-shoe-right" d="M148 350 Q144 363 148 370 Q160 378 195 376 Q202 371 190 364 L171 350Z" fill="#f4f1f4"/>
       <path d="M77 374 Q99 382 122 375 M149 375 Q170 382 197 373" fill="none" stroke="#9c8fa3" strokeWidth="3" strokeLinecap="round"/>
-      <path d="M104 213 L91 246 L76 276 Q70 290 83 296 L98 289 L119 251Z M156 214 L172 244 L190 277 Q196 292 181 298 L167 287 L143 250Z" fill="url(#avatarSkin)"/>
+      <path className="avatar-arm-left" d="M104 213 L91 246 L76 276 Q70 290 83 296 L98 289 L119 251Z" fill="url(#avatarSkin)"/><path className="avatar-arm-right" d="M156 214 L172 244 L190 277 Q196 292 181 298 L167 287 L143 250Z" fill="url(#avatarSkin)"/>
       <path d="M84 280 Q77 290 84 300 Q93 308 100 297 L99 286Z M180 281 Q188 291 181 301 Q172 307 165 297 L166 286Z" fill="url(#avatarSkin)"/>
       <path d="M96 158 Q110 148 130 148 Q151 148 166 159 L170 247 Q131 263 90 247Z" fill="url(#avatarTop)"/>
       <path d="M104 159 L130 180 L156 159 L165 176 L153 197 L160 244 Q132 254 101 244 L108 197 L95 176Z" fill="rgba(255,255,255,.12)"/>

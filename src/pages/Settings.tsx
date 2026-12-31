@@ -105,6 +105,19 @@ export function Settings() {
     </div>
   );
 
+  const signOut = async () => {
+    setSaving(true);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setMessage('You have signed out.');
+    } catch {
+      setMessage('Unable to sign out at the moment. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const save = async () => {
     setSaving(true);
     saveAppearance(s);
@@ -180,6 +193,10 @@ export function Settings() {
       <div className="settings-save-row">
         <button type="button" className="button button-plum" disabled={!ready || saving} onClick={save}>{saving ? 'Saving…' : 'Save appearance'} <span>✓</span></button>
         <p role="status">{message || 'Your choices preview immediately and are saved on this device.'}</p>
+      </div>
+      <div className="settings-account-row">
+        <div><h3>Account</h3><p>Sign out when you are finished with Life Central on this device.</p></div>
+        <button type="button" className="settings-signout" disabled={saving} onClick={signOut}>Sign out ↗</button>
       </div>
     </section>
   );
