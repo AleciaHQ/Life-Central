@@ -2948,3 +2948,22 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 .jamaica-parish-list button span{font-weight:800!important;font-size:10px!important}
 .jamaica-parish-list button small{font-size:8px!important}
 @media(max-width:760px){.jamaica-parish text{font-size:8px!important;stroke-width:2.2px!important}.jamaica-island-map{min-height:0!important;max-height:none!important}}
+
+
+/* Render the village and campus people as full-body illustrated residents. */
+.people-portrait{display:grid;place-items:end center;flex:0 0 auto;width:58px;height:78px;overflow:hidden;border-radius:15px;background:linear-gradient(180deg,#f4eff5,#e8eee3);border:1px solid rgba(255,255,255,.9)}
+.people-portrait .avatar-art{display:block!important;width:100%!important;height:100%!important;margin:0!important;overflow:hidden!important}
+.people-portrait .avatar-svg{display:block;width:100%;height:100%;overflow:visible}
+.people-portrait-compact{width:46px;height:60px;border-radius:13px}
+.neighbor-chat-header .people-portrait{width:43px;height:56px}
+.campus-friend-avatar.people-portrait{width:58px;height:76px}
+.campus-chat-person .people-portrait{width:45px;height:59px;border-radius:12px}
+.city-resident-list button .people-portrait{width:46px;height:60px;border-radius:12px}
+.city-resident-list button{min-height:86px!important;align-items:center!important}
+.city-resident-list button strong{font-size:11px!important}
+.city-resident-list button small{font-size:9px!important}
+@media(max-width:560px){
+ .city-resident-list button{min-height:78px!important}
+ .people-portrait{width:48px;height:66px}
+ .campus-friend-avatar.people-portrait{width:52px;height:68px}
+}
