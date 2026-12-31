@@ -7,6 +7,8 @@ import { ReadingRoom, type ReadingBook, type ReadingPreferences, type ReadingSes
 import { Apartment, EMPTY_APARTMENT, type ApartmentData } from './components/Apartment';
 import { CharacterFigure, type CharacterLook } from './components/CharacterFigure';
 import { CharacterStudio } from './components/CharacterStudio';
+import { PetArtwork } from './components/PetArtwork';
+import { JamaicaParishMap } from './components/JamaicaParishMap';
 import { BibleRoom, type BibleData } from './components/BibleRoom';
 import { AcademicsRoom, type AcademicModule } from './components/AcademicsRoom';
 import { LifeWheel, DEFAULT_LIFE_WHEEL, type LifeWheelScores } from './components/LifeWheel';
@@ -23,7 +25,7 @@ type Character = CharacterLook & { preset: string; mood?: CharacterMood };
 type PetType = 'Dog' | 'Cat' | 'Rabbit' | 'Hamster' | 'Guinea pig' | 'Bird' | 'Turtle' | 'Fish';
 type PetProfile = { type: PetType; name: string; fur: string; mood: 'Playful' | 'Curious' | 'Sleepy'; breed?: string; body?: 'Slim' | 'Standard' | 'Round' | 'Fluffy'; coat?: 'Short' | 'Medium' | 'Long'; pattern?: 'Solid' | 'Patches' | 'Spots' | 'Stripes'; eyeColor?: string; accessory?: string };
 type Goal = { id: string; title: string; area: string };
-type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; pet: PetProfile; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string; wellbeing: WellbeingCheckin };
+type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory: Record<string, string[]>; lifeWheel: LifeWheelScores; notes: Note[]; books: Book[]; readingPreferences: ReadingPreferences; readingSessions: ReadingSession[]; readingTimer: ReadingTimer; modules: AcademicModule[]; bible: BibleData; apartment: ApartmentData; character: Character; pet: PetProfile; homeParish: string; homeTown: string; goals: Goal[]; resetChecks: boolean[]; reflections: string[]; currency: string; wellbeing: WellbeingCheckin };
 
 const STORAGE_KEY = 'home-central-v1';
 const todayJamaica = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -124,6 +126,8 @@ const initialData: AppData = {
   apartment: EMPTY_APARTMENT,
   character: { name: 'Alecia', preset: 'Maya', gender: 'Female', skin: '#9b654d', hair: 'Braids', hairColor: '#171717', outfit: 'Everyday', accessory: 'Gold hoops', mood: 'happy', bodyShape: 'Curvy' },
   pet: { type: 'Dog', name: 'Milo', fur: '#c58a5b', mood: 'Playful', breed: 'Golden Retriever', body: 'Fluffy', coat: 'Medium', pattern: 'Solid', eyeColor: '#302735', accessory: 'None' },
+  homeParish: 'Kingston',
+  homeTown: 'Kingston',
   goals: [],
   resetChecks: [false, false, false, false, false, false, false, false],
   reflections: ['', '', '', '', '', '', '', ''],
@@ -299,57 +303,6 @@ function CityLandmark({ id }: { id: string }) {
 function Avatar({ character, large = false }: { character: Character; large?: boolean }) {
   return <CharacterFigure character={character} large={large}/>;
 }
-function PetArtwork({ pet, small = false }: { pet: PetProfile; small?: boolean }) {
-  const bodyStyle = pet.body ?? 'Standard';
-  const coatStyle = pet.coat ?? 'Short';
-  const accessory = pet.accessory ?? 'None';
-  const eye = pet.eyeColor ?? '#302735';
-  const shape = bodyStyle === 'Slim' ? 'translate(4 1) scale(.9 1.02)' : bodyStyle === 'Round' ? 'translate(-2 -2) scale(1.08 1.04)' : bodyStyle === 'Fluffy' ? 'translate(-1 -3) scale(1.08 1.08)' : undefined;
-  return <div className={'pet-art ' + (small ? 'pet-art-small ' : '') + 'pet-body-' + bodyStyle.toLowerCase() + ' pet-coat-' + coatStyle.toLowerCase()} aria-label={pet.name + ', a ' + (pet.breed || pet.type) + ', ' + pet.mood.toLowerCase()}>
-    <svg viewBox="0 0 110 88" role="img" aria-hidden="true">
-      <g transform={shape}>
-        {pet.type === 'Dog' && <g>
-          <path className="pet-tail" d="M18 49 Q4 41 9 29" fill="none" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
-          <ellipse cx="45" cy="53" rx="29" ry="18" fill={pet.fur}/><ellipse cx="61" cy="54" rx="13" ry="16" fill={pet.fur}/>
-          <path d="M27 61 L26 76 M48 64 L48 77 M66 61 L68 76" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
-          <circle cx="75" cy="34" r="19" fill={pet.fur}/><ellipse cx="61" cy="30" rx="7" ry="14" transform="rotate(-24 61 30)" fill={pet.fur}/><ellipse cx="89" cy="30" rx="7" ry="14" transform="rotate(25 89 30)" fill={pet.fur}/>
-          <ellipse cx="82" cy="43" rx="12" ry="8" fill="#f6e8d9"/><circle cx="70" cy="34" r="2.4" fill={eye}/><circle cx="83" cy="34" r="2.4" fill={eye}/><ellipse cx="78" cy="41" rx="3.5" ry="2.5" fill="#4a3438"/>
-        </g>}
-        {pet.type === 'Cat' && <g>
-          <path className="pet-tail" d="M20 56 Q4 52 14 36 Q23 27 27 41" fill="none" stroke={pet.fur} strokeWidth="8" strokeLinecap="round"/><ellipse cx="48" cy="56" rx="28" ry="17" fill={pet.fur}/>
-          <path d="M29 62 L28 77 M50 64 L50 77 M66 61 L68 77" stroke={pet.fur} strokeWidth="8" strokeLinecap="round"/>
-          <path d="M56 34 L58 9 L75 25 Q86 19 99 12 L97 39 Q94 56 77 58 Q58 55 56 34Z" fill={pet.fur}/>
-          <path d="M64 25 L63 16 L72 26 M85 25 L95 17 L92 29" fill="#f0b6bd"/><circle cx="70" cy="36" r="2.6" fill={eye}/><circle cx="86" cy="36" r="2.6" fill={eye}/><path d="M75 43 Q78 46 81 43" fill="none" stroke="#64434a" strokeWidth="2" strokeLinecap="round"/>
-        </g>}
-        {pet.type === 'Rabbit' && <g>
-          <ellipse cx="46" cy="58" rx="26" ry="18" fill={pet.fur}/><path d="M30 61 L28 77 M52 66 L54 78" stroke={pet.fur} strokeWidth="9" strokeLinecap="round"/>
-          <ellipse cx="75" cy="38" rx="18" ry="17" fill={pet.fur}/><ellipse cx="67" cy="12" rx="7" ry="20" transform="rotate(-10 67 12)" fill={pet.fur}/><ellipse cx="84" cy="12" rx="7" ry="20" transform="rotate(12 84 12)" fill={pet.fur}/>
-          <ellipse cx="67" cy="12" rx="3" ry="13" transform="rotate(-10 67 12)" fill="#efb5bd"/><ellipse cx="84" cy="12" rx="3" ry="13" transform="rotate(12 84 12)" fill="#efb5bd"/>
-          <circle cx="69" cy="37" r="2.4" fill={eye}/><circle cx="82" cy="37" r="2.4" fill={eye}/><ellipse cx="75" cy="45" rx="3" ry="2" fill="#b77c88"/><circle cx="22" cy="61" r="8" fill="#fff3ee"/>
-        </g>}
-        {pet.type === 'Hamster' && <g><ellipse cx="48" cy="55" rx="30" ry="23" fill={pet.fur}/><circle cx="80" cy="42" r="20" fill={pet.fur}/><circle cx="68" cy="26" r="7" fill={pet.fur}/><circle cx="91" cy="26" r="7" fill={pet.fur}/><circle cx="68" cy="26" r="3.5" fill="#efb4ba"/><circle cx="91" cy="26" r="3.5" fill="#efb4ba"/><ellipse cx="84" cy="50" rx="11" ry="8" fill="#fae7dc"/><circle cx="73" cy="40" r="2.5" fill={eye}/><circle cx="87" cy="40" r="2.5" fill={eye}/><circle cx="81" cy="48" r="3" fill="#9d6d70"/><path d="M28 68 L25 77 M54 72 L55 79" stroke={pet.fur} strokeWidth="7" strokeLinecap="round"/></g>}
-        {pet.type === 'Guinea pig' && <g><ellipse cx="50" cy="56" rx="38" ry="22" fill={pet.fur}/><circle cx="82" cy="43" r="18" fill={pet.fur}/><circle cx="70" cy="28" r="7" fill={pet.fur}/><circle cx="70" cy="28" r="3" fill="#efb4ba"/><ellipse cx="88" cy="51" rx="10" ry="7" fill="#f8e6de"/><circle cx="76" cy="41" r="2.4" fill={eye}/><circle cx="88" cy="42" r="2.4" fill={eye}/><path d="M26 70 L24 78 M62 71 L64 78" stroke={pet.fur} strokeWidth="7" strokeLinecap="round"/></g>}
-        {pet.type === 'Bird' && <g><path d="M9 77 H102" stroke="#9b724d" strokeWidth="5" strokeLinecap="round"/><ellipse cx="51" cy="49" rx="24" ry="27" fill={pet.fur}/><circle cx="72" cy="27" r="17" fill={pet.fur}/><path d="M85 28 L104 34 L85 40Z" fill="#e7a64f"/><path d="M37 45 Q20 34 25 61 Q42 68 54 56Z" fill="#fff" opacity=".28"/><circle cx="77" cy="25" r="2.8" fill={eye}/><path d="M49 72 L47 78 M57 72 L60 78" stroke="#c28a50" strokeWidth="2.5"/></g>}
-        {pet.type === 'Turtle' && <g><ellipse cx="49" cy="56" rx="31" ry="22" fill="#6f9665" stroke="#456f50" strokeWidth="4"/><path d="M29 53 Q49 28 70 53 Q50 76 29 53Z" fill="#9ab67a" stroke="#456f50" strokeWidth="2"/><circle cx="87" cy="47" r="15" fill={pet.fur}/><circle cx="92" cy="43" r="2.5" fill={eye}/><path d="M20 49 L11 39 M26 72 L17 80 M68 72 L78 80" stroke="#6f9665" strokeWidth="9" strokeLinecap="round"/><path d="M86 55 Q91 59 96 55" stroke="#466348" strokeWidth="2" fill="none"/></g>}
-        {pet.type === 'Fish' && <g><path d="M20 45 L4 30 V60Z" fill={pet.fur}/><ellipse cx="55" cy="45" rx="34" ry="23" fill={pet.fur}/><path d="M54 24 Q69 8 83 27 M54 66 Q70 82 83 63" fill={pet.fur}/><circle cx="77" cy="39" r="3" fill={eye}/><path d="M77 51 Q83 54 88 50" fill="none" stroke="#7e5360" strokeWidth="2"/><circle cx="31" cy="37" r="3" fill="#fff" opacity=".5"/></g>}
-      </g>
-      {bodyStyle === 'Fluffy' && <g fill={pet.fur} opacity=".9"><circle cx="30" cy="43" r="7"/><circle cx="39" cy="34" r="7"/><circle cx="50" cy="35" r="7"/><circle cx="90" cy="19" r="6"/></g>}
-      {pet.pattern === 'Spots' && <g fill="#6e5149" opacity=".55"><circle cx="35" cy="50" r="4"/><circle cx="48" cy="58" r="3"/><circle cx="58" cy="46" r="3.5"/></g>}
-      {pet.pattern === 'Patches' && <path d="M30 49 Q39 38 49 49 Q56 59 45 66 Q31 65 30 49Z" fill="#fff0df" opacity=".75"/>}
-      {pet.pattern === 'Stripes' && <g stroke="#fff0d9" strokeWidth="4" strokeLinecap="round" opacity=".68"><path d="M30 42 L35 55 M46 38 L51 54 M62 41 L67 54"/></g>}
-      {coatStyle === 'Long' && <g stroke={pet.fur} strokeWidth="3" strokeLinecap="round"><path d="M28 55 L22 70 M42 63 L40 77 M58 61 L61 76"/></g>}
-      {accessory === 'Collar' && <path d="M51 54 Q71 65 91 53" fill="none" stroke="#dcaf62" strokeWidth="4" strokeLinecap="round"/>}
-      {accessory === 'Bow' && <g fill="#d97991"><path d="M75 22 Q60 9 63 24 Q68 29 75 25 Q82 31 88 24 Q90 10 75 22Z"/><circle cx="75" cy="24" r="3" fill="#f6d8a0"/></g>}
-      {accessory === 'Bandana' && <path d="M58 50 Q74 57 91 49 L80 69Z" fill="#cf7784" stroke="#fff" strokeWidth="1.5"/>}
-      {accessory === 'Cozy sweater' && <path d="M22 52 Q44 43 65 51 L61 72 Q41 78 24 67Z" fill="#8d79a8" opacity=".9" stroke="#fff" strokeWidth="1.5"/>}
-      {accessory === 'Star charm' && <g fill="#e7c16e"><path d="M78 8 L81 16 L90 17 L83 23 L85 32 L78 27 L71 32 L73 23 L66 17 L75 16Z"/></g>}
-      {accessory === 'Mini crown' && <path d="M62 18 L65 6 L74 15 L83 5 L87 18Z" fill="#e5c06a" stroke="#fff" strokeWidth="1.5"/>}
-      {accessory === 'Flower clip' && <g fill="#e9a5bb"><circle cx="82" cy="16" r="5"/><circle cx="74" cy="16" r="5"/><circle cx="78" cy="9" r="5"/><circle cx="78" cy="23" r="5"/></g>}
-      <ellipse cx="77" cy="81" rx="23" ry="3.5" fill="rgba(67,52,76,.12)"/>
-    </svg>
-  </div>;
-}
-
 type CakeColours = { body: string; icing: string; base: string; candle: string; kind: string; topping: string; message: string };
 
 function AchievementCake({ candles }: { candles: number }) {
@@ -434,6 +387,7 @@ export default function App() {
   const [campusMeetup, setCampusMeetup] = useState<{ friendId: string; locationId: string } | null>(null);
   const [apartmentOpen, setApartmentOpen] = useState(false);
   const [cityNight, setCityNight] = useState(false);
+  const [jamaicaMapOpen, setJamaicaMapOpen] = useState(false);
   const [calendarView, setCalendarView] = useState<'Month' | 'Week' | 'Day'>('Month');
   const [noteText, setNoteText] = useState('');
   const [newHabit, setNewHabit] = useState('');
@@ -674,28 +628,56 @@ export default function App() {
 
   const renderCity = () => <>
     <section className="page-intro city-page-intro">
-      <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to your city.</h1><p>Choose a street, visit a landmark and meet the people who make this little world feel lived in.</p></div>
+      <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to {data.homeParish === 'Kingston' && (data.homeTown || 'Kingston') === 'Kingston' ? 'Kingston City' : (data.homeTown || 'Kingston') + ', Jamaica'}.</h1><p>Choose your parish on the Jamaica map, then explore your local city and neighbourhood.</p></div>
       <div className="city-intro-side">
-        <div className="city-world-orbit" role="img" aria-label="A softly revolving globe beside the city welcome">
-          <div className="orbit-ring orbit-ring-back"/><div className="orbit-planet"><i className="planet-continent continent-one"/><i className="planet-continent continent-two"/><i className="planet-continent continent-three"/><span className="planet-latitude"/><span className="planet-longitude"/><i className="planet-shine"/></div><div className="orbit-ring orbit-ring-front"/><span className="orbit-spark orbit-spark-one">✦</span><span className="orbit-spark orbit-spark-two">✧</span>
-        </div>
-        <Pill tone="active">{locations.length} places to explore</Pill>
+        <button type="button" className="city-world-orbit" onClick={() => setJamaicaMapOpen(value => !value)} aria-expanded={jamaicaMapOpen} aria-label="Open the Jamaica map and choose one of fourteen parishes" title="Choose your Jamaican parish">
+          <span className="orbit-ring orbit-ring-back"/><span className="orbit-planet"><i className="planet-continent continent-one"/><i className="planet-continent continent-two"/><i className="planet-continent continent-three"/><span className="planet-latitude"/><span className="planet-longitude"/><i className="planet-shine"/></span><span className="orbit-ring orbit-ring-front"/><span className="orbit-spark orbit-spark-one">✦</span><span className="orbit-spark orbit-spark-two">✧</span>
+        </button>
+        <div className="city-parish-chip"><strong>{data.homeTown || 'Kingston'}</strong><small>{data.homeParish || 'Kingston'} Parish · Jamaica</small><Pill tone="active">14 parishes</Pill></div>
       </div>
     </section>
+    {jamaicaMapOpen && <JamaicaParishMap
+      currentParish={data.homeParish || 'Kingston'}
+      currentTown={data.homeTown || 'Kingston'}
+      onClose={() => setJamaicaMapOpen(false)}
+      onSelect={(parish, town) => {
+        setData(current => ({ ...current, homeParish: parish, homeTown: town }));
+        setJamaicaMapOpen(false);
+        notify(town + ', ' + parish + ' is now your home city.');
+      }}
+    />}
     <section className={'city-banner ' + (cityNight ? 'city-night' : '')}>
-      <div className="city-sky"><div className="city-night-sky" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} className={'night-star star-' + index}/>)}<span className="shooting-star shooting-one"/><span className="shooting-star shooting-two"/><span className="shooting-star shooting-three"/></div><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div><div className="city-lamp city-lamp-one"><i/></div><div className="city-lamp city-lamp-two"><i/></div><div className="city-traffic-lane"><span className="city-car car-one"/><span className="city-car car-two"/><span className="city-bus-vehicle">BUS</span></div><div className="city-road"/></div>
-      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · A LIVING NEIGHBOURHOOD</span><h2>{cityNight ? 'Your city, after dark.' : 'Your city, in daylight.'}</h2><p>{cityNight ? 'The neighbourhood glows beneath a sky full of stars.' : 'Cars on the road, friendly faces and places to visit.'}</p><button type="button" className="city-time-toggle" aria-pressed={cityNight} onClick={() => setCityNight(value => !value)}>{cityNight ? '☀️ Switch to daytime' : '🌙 Explore at night'}</button></div>
+      <div className="city-sky"><div className="city-night-sky" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} className={'night-star star-' + index}/>)}<span className="shooting-star shooting-one"/><span className="shooting-star shooting-two"/><span className="shooting-star shooting-three"/></div><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div>
+        <div className="kingston-street-scene" aria-hidden="true">
+          <div className="ks-office ks-office-one"><i/><i/><i/><i/><i/><i/></div>
+          <div className="ks-shop ks-shop-one"><i/><i/><i/></div>
+          <div className="ks-shop ks-shop-two"><i/><i/><i/></div>
+          <div className="ks-tree ks-tree-one"><b/><i/></div>
+          <div className="ks-tree ks-tree-two"><b/><i/></div>
+          <div className="ks-tree ks-tree-three"><b/><i/></div>
+          <div className="ks-traffic-signal signal-one"><i/><i/><i/></div>
+          <div className="ks-traffic-signal signal-two"><i/><i/><i/></div>
+          <div className="ks-sidewalk"/>
+          <div className="ks-road"/>
+          <div className="ks-crosswalk"/>
+          <div className="ks-car ks-car-one"/>
+          <div className="ks-car ks-car-two"/>
+        </div>
+        <div className="city-lamp city-lamp-one"><i/></div><div className="city-lamp city-lamp-two"><i/></div><div className="city-traffic-lane"><span className="city-car car-one"/><span className="city-car car-two"/><span className="city-bus-vehicle">BUS</span></div><div className="city-road"/></div>
+      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · A LIVING NEIGHBOURHOOD</span><h2>{cityNight ? 'Your city, after dark.' : (data.homeParish === 'Kingston' ? 'Kingston City, in daylight.' : (data.homeTown || 'Your city') + ', in daylight.')}</h2><p>{cityNight ? 'The neighbourhood glows beneath a sky full of stars.' : 'Sunny streets, green shade trees, traffic lights and familiar Jamaican city life.'}</p><button type="button" className="city-time-toggle" aria-pressed={cityNight} onClick={() => setCityNight(value => !value)}>{cityNight ? '☀️ Switch to daytime' : '🌙 Explore at night'}</button></div>
     </section>
     <section className="city-life-tools">
       <div className="city-wellbeing-card panel"><div><span className="eyebrow">A QUICK CHECK-IN</span><h2>How are you feeling today?</h2><p>Choose the closest match. Your check-in is saved to this device.</p></div><div className="wellbeing-feelings">{['Great','Okay','Tired','Unwell','Sick'].map(feeling => <button type="button" key={feeling} className={data.wellbeing.feeling === feeling && data.wellbeing.date === today ? 'active' : ''} onClick={() => { setData(current => ({ ...current, wellbeing: { ...current.wellbeing, date: today, feeling } })); if (feeling === 'Sick' || feeling === 'Unwell') { setSelectedLocation('hospital'); setOpenLocation(true); setCityTransitMessage('You checked in as ' + feeling.toLowerCase() + '. The community hospital is ready for your visit.'); } }}><span>{({Great:'😊',Okay:'🙂',Tired:'😴',Unwell:'🤒',Sick:'🤧'} as Record<string,string>)[feeling]}</span><small>{feeling}</small></button>)}</div><label className="city-health-note">Anything you want to note?<input value={data.wellbeing.note} onChange={event => setData(current => ({ ...current, wellbeing: { ...current.wellbeing, date: today, note: event.target.value } }))} placeholder="A little note about how you feel..."/></label></div>
       <div className="city-transit-card panel"><div><span className="eyebrow">GETTING AROUND</span><h2>Catch the city bus</h2><p>Devon is on the route. Choose where you are heading.</p></div><div className="city-transit-actions"><button type="button" className="button button-plum" onClick={() => rideCityBus('campus')}>🚌 Ride to campus</button><button type="button" className="button button-soft" onClick={() => rideCityBus('library')}>Ride to library</button><button type="button" className="button button-soft" onClick={() => rideCityBus('park')}>Ride to the park</button></div></div>
     </section>
     <section className="city-map-section panel">
-      <div className="city-map-heading"><div><span className="eyebrow">THE NEIGHBOURHOOD MAP</span><h2>Explore the city</h2><p>Tap a building or green space to visit. This is your city view.</p></div><span className="city-map-key"><i/> Open location</span></div>
+      <div className="city-map-heading"><div><span className="eyebrow">THE NEIGHBOURHOOD MAP</span><h2>Explore {data.homeTown || 'Kingston'}</h2><p>A neighbourhood map with clear streets, green spaces and places to visit.</p></div><span className="city-map-key"><i/> Open location</span></div>
       <div className={'city-map-canvas ' + (cityNight ? 'city-map-night' : '')}>
-        <div className="city-map-road city-map-road-horizontal city-map-road-one"/><div className="city-map-road city-map-road-horizontal city-map-road-two"/><div className="city-map-road city-map-road-vertical city-map-road-three"/><div className="city-map-road city-map-road-vertical city-map-road-four"/><div className="city-map-road city-map-road-vertical city-map-road-five"/>
+        <div className="city-map-road city-map-road-horizontal city-map-road-one"/><div className="city-map-road city-map-road-horizontal city-map-road-two"/><div className="city-map-road city-map-road-horizontal city-map-road-six"/><div className="city-map-road city-map-road-vertical city-map-road-three"/><div className="city-map-road city-map-road-vertical city-map-road-four"/><div className="city-map-road city-map-road-vertical city-map-road-five"/><div className="city-map-road city-map-road-vertical city-map-road-seven"/>
         <div className="city-map-parkland"><span className="park-tree tree-a"/><span className="park-tree tree-b"/><span className="park-tree tree-c"/><span className="park-tree tree-d"/><span className="park-fountain">⛲</span></div><div className="city-map-water"/><div className="city-map-traffic"><span className="city-map-car city-map-car-one"/><span className="city-map-car city-map-car-two"/><span className="city-map-car city-map-car-three"/></div>
-        <div className="city-map-crosswalk crosswalk-a"/><div className="city-map-crosswalk crosswalk-b"/>
+        <div className="city-map-crosswalk crosswalk-a"/><div className="city-map-crosswalk crosswalk-b"/><div className="city-map-crosswalk crosswalk-c"/><div className="city-map-crosswalk crosswalk-d"/>
+        <div className="city-map-signal map-signal-one"><i/><i/><i/></div><div className="city-map-signal map-signal-two"><i/><i/><i/></div>
+        <div className="city-map-tree map-tree-one"/><div className="city-map-tree map-tree-two"/><div className="city-map-tree map-tree-three"/><div className="city-map-tree map-tree-four"/><div className="city-map-tree map-tree-five"/>
         <div className="city-map-street-lamp map-lamp-a"><i/></div><div className="city-map-street-lamp map-lamp-b"><i/></div><div className="city-map-street-lamp map-lamp-c"><i/></div><div className="city-map-street-lamp map-lamp-d"><i/></div><div className="city-map-street-lamp map-lamp-e"><i/></div>
         {locations.map(loc => <button type="button" key={loc.id} className={'city-map-spot map-' + loc.id} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }} aria-label={'Visit ' + loc.name}>
           <span className="city-map-building"><CityLandmark id={loc.id}/></span><strong>{loc.name}</strong><small>Explore ↗</small>
