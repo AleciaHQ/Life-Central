@@ -121,6 +121,22 @@ export function Apartment({ open, onClose, data, update, completedTasks }: {
         <nav className="apt-room-tabs" aria-label="Apartment rooms">
           {ROOMS.map((item) => <button type="button" key={item.name} className={room === item.name ? 'active' : ''} onClick={() => setRoom(item.name)}><span>{item.icon}</span>{item.name}<small>{data.decor[item.name]?.length || 0} placed</small></button>)}
         </nav>
+        <section className="apt-dollhouse-overview" aria-label="Isometric overview of your apartment">
+          <div className="apt-dollhouse-heading"><div><span className="eyebrow">YOUR LITTLE HOME</span><strong>One cosy apartment, four spaces.</strong></div><small>Tap a room to furnish it</small></div>
+          <div className="apt-dollhouse-stage">
+            <div className="apt-dollhouse-floor"/>
+            <div className="apt-dollhouse-back-wall"/>
+            <div className="apt-dollhouse-window window-left"/>
+            <div className="apt-dollhouse-window window-right"/>
+            <div className="apt-dollhouse-zones">
+              {ROOMS.map((item) => <button type="button" key={item.name} aria-pressed={room === item.name} className={'apt-dollhouse-zone zone-' + item.name.toLowerCase().replace(/\s+/g, '-') + (room === item.name ? ' active' : '')} onClick={() => setRoom(item.name)}>
+                <span className="apt-zone-furniture">{item.name === 'Kitchen' ? '🧊 🍽️ 🌿' : item.name === 'Bedroom' ? '🛏️ 🪞 🪴' : item.name === 'Living room' ? '🛋️ 📺 🌱' : '🚿 🧺 🫧'}</span>
+                <strong>{item.name}</strong><small>{data.decor[item.name]?.length || 0} pieces placed</small>
+              </button>)}
+            </div>
+            <span className="apt-dollhouse-plant plant-a">🪴</span><span className="apt-dollhouse-plant plant-b">🌿</span>
+          </div>
+        </section>
         <div className="apt-layout">
           <section className="apt-room-panel">
             <div className="apt-room-heading"><div><span className="eyebrow">INSIDE YOUR HOME</span><h3>{room}</h3><p>{ROOMS.find((item) => item.name === room)?.subtitle}</p></div><button className="apt-reset" onClick={resetRoom}>Clear room</button></div>
