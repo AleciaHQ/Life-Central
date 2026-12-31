@@ -283,6 +283,34 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
     </svg>
   </div>;
 }
+function AchievementCake({ candles }: { candles: number }) {
+  const count = Math.max(0, Math.min(12, candles));
+  return <div className="achievement-cake-wrap">
+    <div className="achievement-cake-copy"><span className="eyebrow">A LITTLE CELEBRATION</span><h2>Every win deserves a candle.</h2><p>Each achievement you unlock lights another candle. Keep collecting the moments that make you proud.</p><strong>{candles} {candles === 1 ? 'candle' : 'candles'} lit</strong></div>
+    <svg className="achievement-cake-art" viewBox="0 0 540 255" role="img" aria-label={count + ' achievement candles on a celebration cake'}>
+      <ellipse cx="270" cy="224" rx="205" ry="18" fill="rgba(75,54,83,.10)"/>
+      {Array.from({ length: count }, (_, i) => {
+        const x = count === 1 ? 270 : 150 + i * (240 / Math.max(1, count - 1));
+        return <g key={i} className="cake-candle" transform={'translate(' + x + ' 0)'}>
+          <path d="M0 77 C-12 63 -3 48 0 39 C10 51 12 64 0 77Z" fill="#f4bd65" className="cake-flame"/>
+          <path d="M0 71 C-5 63 -1 56 1 52 C6 61 5 67 0 71Z" fill="#fff2bb"/>
+          <rect x="-5" y="78" width="10" height="57" rx="4" fill={i % 2 ? '#b69ac7' : '#e4aebd'}/>
+          <path d="M-4 91 H4 M-4 107 H4 M-4 123 H4" stroke="rgba(255,255,255,.75)" strokeWidth="2"/>
+        </g>;
+      })}
+      <path d="M88 143 Q270 114 452 143 L435 211 Q270 238 105 211Z" fill="#bd9ac7"/>
+      <path d="M88 143 Q270 114 452 143 L447 166 Q270 194 93 166Z" fill="#f1dce8"/>
+      <path d="M88 143 Q120 127 145 139 Q170 150 195 138 Q220 126 245 138 Q270 150 295 138 Q320 126 345 138 Q370 150 395 138 Q425 126 452 143" fill="none" stroke="#fff8fb" strokeWidth="9" strokeLinecap="round"/>
+      <path d="M108 183 Q270 210 432 183" fill="none" stroke="#e8c9e0" strokeWidth="7" strokeLinecap="round"/>
+      <path d="M104 207 Q270 231 436 207 L427 226 Q270 252 113 226Z" fill="#896e9e"/>
+      <path d="M143 211 Q270 230 397 211" fill="none" stroke="#d6bedf" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M250 128 Q270 91 290 128" fill="none" stroke="#e6b66e" strokeWidth="4"/>
+      <circle cx="270" cy="112" r="7" fill="#d8a96c"/>
+      <path d="M270 104 Q253 88 243 99 Q250 111 270 112 Q290 111 297 98 Q283 87 270 104Z" fill="#d98c9e"/>
+    </svg>
+  </div>;
+}
+
 function Icon({ children }: { children: ReactNode }) { return <span className="icon-glyph" aria-hidden="true">{children}</span>; }
 function ProgressBar({ value, tone = 'plum' }: { value: number; tone?: string }) { return <div className="progress-track"><span className={`progress-fill ${tone}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></div>; }
 function Pill({ children, tone = '' }: { children: ReactNode; tone?: string }) { return <span className={`pill ${tone}`}>{children}</span>; }
