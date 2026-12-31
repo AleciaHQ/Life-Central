@@ -8,6 +8,7 @@ export type ReadingBook = {
   progress: number;
   status: 'Reading' | 'Want to read' | 'Completed';
   category?: string;
+  description?: string;
   totalPages?: number | null;
   page?: number | null;
   colour?: string;
@@ -54,6 +55,7 @@ type BookDraft = {
   author: string;
   description: string;
   category: string;
+  description: string;
   status: ReadingBook['status'];
   totalPages: string;
   page: string;
@@ -216,6 +218,7 @@ export function ReadingRoom({ data, update, today, notify }: {
       author: book.author || '',
       description: book.description || '',
       category: book.category || 'Other',
+      description: book.description || '',
       status: book.status,
       totalPages: book.totalPages ? String(book.totalPages) : '',
       page: book.page === null || book.page === undefined ? '' : String(book.page),
@@ -240,6 +243,7 @@ export function ReadingRoom({ data, update, today, notify }: {
       author: bookDraft.author.trim() || 'Author not added',
       description: bookDraft.description.trim(),
       category: bookDraft.category,
+      description: bookDraft.description.trim(),
       status: bookDraft.status,
       totalPages: totalPages || null,
       page: totalPages > 0 ? page : null,
@@ -434,6 +438,7 @@ export function ReadingRoom({ data, update, today, notify }: {
       {showBookForm && <div className="rr-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowBookForm(false); }}><form className="rr-book-modal" onSubmit={saveBook}><div className="rr-modal-heading"><div><span className="eyebrow">YOUR BOOK COLLECTION</span><h2>{editingBookId ? 'Edit book details' : 'Add a book'}</h2></div><button type="button" className="icon-button" onClick={() => setShowBookForm(false)}>×</button></div><div className="rr-form-grid">
         <label>Book title<input autoFocus required value={bookDraft.title} onChange={(event) => setBookDraft({ ...bookDraft, title: event.target.value })} placeholder="Enter the book title"/></label>
         <label>Author<input value={bookDraft.author} onChange={(event) => setBookDraft({ ...bookDraft, author: event.target.value })} placeholder="Author's name"/></label>
+        <label className="rr-full-field">Brief book description<textarea rows={3} maxLength={500} value={bookDraft.description} onChange={(event) => setBookDraft({ ...bookDraft, description: event.target.value })} placeholder="What is this book about? Add a short summary or why you want to read it…"/></label>
         <label className="rr-full-field">What is this book about?<textarea rows={3} maxLength={700} value={bookDraft.description} onChange={(event) => setBookDraft({ ...bookDraft, description: event.target.value })} placeholder="Add a short description, key themes or why you want to read it…"/></label>
         <label>Category<select value={bookDraft.category} onChange={(event) => setBookDraft({ ...bookDraft, category: event.target.value })}>{CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select></label>
         <label>Shelf<select value={bookDraft.status} onChange={(event) => setBookDraft({ ...bookDraft, status: event.target.value as ReadingBook['status'] })}><option value="Want to read">Want to read</option><option value="Reading">Currently reading</option><option value="Completed">Finished</option></select></label>
