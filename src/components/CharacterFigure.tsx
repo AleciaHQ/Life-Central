@@ -333,7 +333,7 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
         : <g>
           <path d="M134 267 Q165 252 187 277 L207 417 L114 423 L112 302Z" fill={'url(#' + id + '-top)'} stroke="#30272b" strokeWidth="2.5"/>
           <path d={sideView && wideLeg ? 'M112 415 L207 415 L227 671 L179 680 L158 461 L145 680 L100 673Z' : 'M116 414 L204 414 L216 466 L210 671 L174 680 L157 464 L133 679 L109 670 L108 463Z'} fill={'url(#' + id + '-bottom)'} stroke="#30272b" strokeWidth="2.5"/>
-        </>}
+        </g>}
       <path d="M120 667 L153 667 L155 699 Q168 709 162 716 Q126 722 101 714Z" fill={shoeColor} stroke="#30272b" strokeWidth="2.5"/>
       <path d="M171 667 L204 667 L214 698 Q226 707 219 716 Q185 722 156 715Z" fill={shoeColor} stroke="#30272b" strokeWidth="2.5"/>
       <path d="M124 270 Q105 294 105 347 L91 415 L110 424 L139 338" fill={'url(#' + id + '-skin)'} stroke="#342a2e" strokeWidth="2.5"/>
