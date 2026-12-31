@@ -5,7 +5,7 @@ import { applyTheme } from '../lib/theme';
 
 const PALETTES = [['blush', 'Blush', '#e9b4b4', '#b04a50'], ['plum', 'Plum night', '#3a0f22', '#ff8fab'], ['mint', 'Mint', '#cfe8d6', '#2f6b4f'], ['latte', 'Latte', '#ead9c3', '#8a5a36'], ['olive', 'Olive', '#3d451f', '#f0585d'], ['ocean', 'Sky', '#19a7e8', '#06357a'], ['blossom', 'Rose', '#ffc9e4', '#f2046f'], ['sunshine', 'Autumn', '#ffae3b', '#c0601c'], ['sage', 'Sage', '#8dbb8d', '#4f7a4a'], ['sepia', 'Sepia', '#d2691e', '#7a3f26'], ['lavender', 'Lavender', '#a99be8', '#5a47a8']];
 const MODES = [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
-const FONTS = [['system', 'iPhone'], ['poppins', 'Poppins'], ['book', 'Book Antiqua'], ['arial', 'Arial']];
+const FONTS = [['poppins', 'Poppins'], ['inter', 'Inter'], ['dm-sans', 'DM Sans'], ['nunito', 'Nunito']];
 const BACKGROUNDS = [['tint', 'Tinted'], ['cream', 'Cream'], ['white', 'White']];
 const TABLES = ['habit_logs', 'habits', 'tasks', 'goals', 'brain_dump_entries', 'timetable_entries', 'study_sessions', 'modules', 'assessments', 'grade_scale', 'money', 'budgets', 'savings', 'debts', 'bills', 'fitness_logs', 'home_items', 'weekly_reviews', 'achievements', 'reminders', 'books', 'day_stats', 'pantry', 'mood_logs', 'water_logs'];
 const START = { display_name: '', theme: 'system', palette: 'blush', font: 'poppins', extras: {} as Record<string, string> };
@@ -22,7 +22,7 @@ export function Settings() {
   useEffect(() => {
     supabase.from('profiles').select('display_name, theme, palette, font, extras').maybeSingle().then(({ data, error }) => {
       if (error) return setMessage('Could not load your settings. Reload to try again.');
-      if (data) { const v = { ...data, display_name: data.display_name ?? '', extras: data.extras ?? {} }; setS(v); setSaved(v); }
+      if (data) { const v = { ...data, display_name: data.display_name ?? '', font: ['poppins', 'inter', 'dm-sans', 'nunito'].includes(data.font) ? data.font : 'poppins', extras: data.extras ?? {} }; setS(v); setSaved(v); }
       setReady(true);
     });
   }, []);
@@ -93,7 +93,7 @@ export function Settings() {
         <h2>Background shapes</h2>{chips(s.extras.backdrop ?? 'circles', [['circles', 'Circles'], ['stars', 'Stars'], ['hearts', 'Hearts'], ['none', 'Plain']], (v) => extra('backdrop', v))}
         <h2>Background</h2>{chips(s.extras.background ?? 'tint', BACKGROUNDS, (v) => extra('background', v))}
         <h2>Mode</h2>{chips(s.theme, MODES, (v) => setS({ ...s, theme: v }))}
-        <h2>Font for the whole app</h2><p className="settings-font-note">Choose one typeface. Your choice applies across Home, Calendar, Reading Room, Academics, Bible, Habits and Settings.</p>{chips(s.font, FONTS, (v) => setS({ ...s, font: v }))}
+        <h2>Font for the whole app</h2><p className="settings-font-note">Choose a modern typeface for the entire app. Your saved choice also applies to the navigation, pop-ups, forms and Settings.</p>{chips(s.font, FONTS, (v) => setS({ ...s, font: v }))}
       </section>
       <section>
         <h2>How to use Life Central</h2>
