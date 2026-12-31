@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import './home-central.css';
+import { supabase } from './lib/supabase';
 import { BrainDump as OriginalBrainDump } from './components/BrainDump';
 import { Dashboard as OriginalDashboard } from './pages/Dashboard';
 import { Settings as OriginalSettings } from './pages/Settings';
@@ -30,6 +31,62 @@ type AppData = { tasks: Task[]; habits: Habit[]; habitDate: string; habitHistory
 const STORAGE_KEY = 'home-central-v1';
 const todayJamaica = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Jamaica', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+type HomeStudioProfile = Pick<AppData, 'character' | 'pet' | 'homeParish' | 'homeTown'>;
+
+async function saveHomeStudioProfile(value: HomeStudioProfile): Promise<boolean> {
+  try {
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) return false;
+
+    const { data: profile, error: readError } = await supabase
+      .from('profiles')
+      .select('theme, palette, font, extras')
+      .eq('id', auth.user.id)
+      .maybeSingle();
+    if (readError) return false;
+
+    const existingExtras = profile?.extras && typeof profile.extras === 'object'
+      ? profile.extras as Record<string, unknown>
+      : {};
+    const { error } = await supabase.from('profiles').upsert({
+      id: auth.user.id,
+      theme: profile?.theme || 'light',
+      palette: profile?.palette || 'blush',
+      font: profile?.font || 'poppins',
+      extras: {
+        ...existingExtras,
+        homeCentralStudio: JSON.stringify({
+          character: value.character,
+          pet: value.pet,
+          homeParish: value.homeParish,
+          homeTown: value.homeTown,
+        }),
+      },
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+async function loadHomeStudioProfile(): Promise<Partial<HomeStudioProfile> | null> {
+  try {
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) return null;
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('extras')
+      .eq('id', auth.user.id)
+      .maybeSingle();
+    if (error || typeof profile?.extras?.homeCentralStudio !== 'string') return null;
+    const parsed = JSON.parse(profile.extras.homeCentralStudio);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return parsed as Partial<HomeStudioProfile>;
+  } catch {
+    return null;
+  }
+}
+
 const categoryList: Category[] = ['Personal', 'Academic', 'Financial', 'Career', 'Spiritual', 'Travel', 'Wellness', 'Review'];
 const categoryClass = (value: string) => value.toLowerCase().replace(/[^a-z]+/g, '-');
 const habitEmojis = ['🌱', '💧', '📖', '🏃', '🙏', '📵', '😴', '🥗', '🧘', '📚', '🧹', '🎨', '💰', '🧠', '✨', '☀️', '🐾', '💗'];
@@ -400,6 +457,25 @@ export default function App() {
   const [characterDraft, setCharacterDraft] = useState<Character>(data.character);
   const [goalFilter, setGoalFilter] = useState('All');
 
+  useEffect(() => {
+    let active = true;
+    const hydrateFromAccount = async () => {
+      let hasLocalData = false;
+      try { hasLocalData = Boolean(localStorage.getItem(STORAGE_KEY)); } catch { /* Continue with account data. */ }
+      if (hasLocalData) return;
+      const saved = await loadHomeStudioProfile();
+      if (!active || !saved) return;
+      setData(current => ({
+        ...current,
+        character: { ...current.character, ...(saved.character || {}) },
+        pet: { ...current.pet, ...(saved.pet || {}) },
+        homeParish: saved.homeParish || current.homeParish,
+        homeTown: saved.homeTown || current.homeTown,
+      }));
+    };
+    void hydrateFromAccount();
+    return () => { active = false; };
+  }, []);
   useEffect(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* storage may be disabled by the browser */ } }, [data]);
   useEffect(() => { const onHash = () => { setPage(pageFromHash(window.location.hash.slice(1))); }; window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash); }, []);
   useEffect(() => { if (toast) { const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); } return undefined; }, [toast]);
@@ -478,8 +554,8 @@ export default function App() {
   };
   const deleteTask = (id: string) => setData(d => ({ ...d, tasks: d.tasks.filter(t => t.id !== id) }));
   const addQuickTask = (title: string, category: Category = 'Personal', date = today) => setData(d => ({ ...d, tasks: [...d.tasks, { id: uid(), title, category, date, done: false, type: 'task', priority: 'Medium' }] }));
-  const saveCharacter = () => { const next = { ...data, character: characterDraft }; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* browser storage may be unavailable */ } setData(next); notify('Your character and outfit have been saved.'); };
-  const savePet = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* browser storage may be unavailable */ } notify(`${data.pet.name} has been saved to your city.`); };
+  const saveCharacter = () => { const next = { ...data, character: characterDraft }; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* browser storage may be unavailable */ } setData(next); void saveHomeStudioProfile(next).then(synced => notify(synced ? 'Character and outfit saved to your device and account.' : 'Character and outfit saved on this device. Sign in to sync across devices.')); };
+  const savePet = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* browser storage may be unavailable */ } void saveHomeStudioProfile(data).then(synced => notify(synced ? data.pet.name + ' and pet details saved to your account.' : data.pet.name + ' saved on this device.')); };
   const openCityPerson = (personId: string) => { const person = CITY_RESIDENTS.find(item => item.id === personId); setCityResident(personId); setCityConversation(person?.line ?? 'Hello! It is nice to see you.'); setCityChatInput(''); };
   const answerCityPerson = (prompt: string) => {
     const person = CITY_RESIDENTS.find(item => item.id === cityResident);
@@ -641,9 +717,11 @@ export default function App() {
       currentTown={data.homeTown || 'Kingston'}
       onClose={() => setJamaicaMapOpen(false)}
       onSelect={(parish, town) => {
-        setData(current => ({ ...current, homeParish: parish, homeTown: town }));
+        const next = { ...data, homeParish: parish, homeTown: town };
+        setData(next);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Browser storage may be unavailable. */ }
         setJamaicaMapOpen(false);
-        notify(town + ', ' + parish + ' is now your home city.');
+        void saveHomeStudioProfile(next).then(synced => notify(synced ? town + ', ' + parish + ' saved to your account.' : town + ', ' + parish + ' saved on this device.'));
       }}
     />}
     <section className={'city-banner ' + (cityNight ? 'city-night' : '')}>
