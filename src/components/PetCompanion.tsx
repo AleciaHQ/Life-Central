@@ -7,10 +7,10 @@ type PetProfile = {
   body?: 'Slim' | 'Standard' | 'Round' | 'Fluffy'; coat?: 'Short' | 'Medium' | 'Long';
   pattern?: 'Solid' | 'Patches' | 'Spots' | 'Stripes'; eyeColor?: string; accessory?: string;
 };
-type Props = { pet: PetProfile; onPetChange: (pet: PetProfile) => void; completedQuests: number };
+type Props = { pet: PetProfile; onPetChange: (pet: PetProfile) => void; onActivityChange: (activity: 'idle' | 'playing' | 'running' | 'bathing' | 'eating' | 'sleeping') => void; completedQuests: number };
 type Needs = { hunger: number; happiness: number; energy: number; cleanliness: number; affection: number };
 
-export function PetCompanion({ pet, onPetChange, completedQuests }: Props) {
+export function PetCompanion({ pet, onPetChange, onActivityChange, completedQuests }: Props) {
   const [needs, setNeeds] = useState<Needs>({ hunger: 72, happiness: 78, energy: 84, cleanliness: 88, affection: 70 });
   const [reaction, setReaction] = useState('I’m happy you’re here!');
   const [action, setAction] = useState('idle');
@@ -20,12 +20,12 @@ export function PetCompanion({ pet, onPetChange, completedQuests }: Props) {
   const interact = (kind: string) => {
     setAction(kind); window.setTimeout(() => setAction('idle'), 850);
     const change = (patch: Partial<Needs>) => setNeeds(current => Object.fromEntries(Object.entries(current).map(([key,value]) => [key, Math.max(0,Math.min(100,patch[key as keyof Needs] ?? value))])) as Needs);
-    if (kind === 'feed') { change({ hunger:100, happiness:needs.happiness+8 }); setMeals(v=>v+1); setReaction('Yum! That was delicious. 🥣'); }
-    if (kind === 'play') { change({ happiness:100, energy:needs.energy-18, hunger:needs.hunger-8 }); setPlayCount(v=>v+1); setReaction('Again! Again! Let’s play! 🎾'); onPetChange({...pet,mood:'Playful'}); }
+    if (kind === 'feed') { change({ hunger:100, happiness:needs.happiness+8 }); setMeals(v=>v+1); onActivityChange('eating'); setReaction('Yum! That was delicious. 🥣'); }
+    if (kind === 'play') { change({ happiness:100, energy:needs.energy-18, hunger:needs.hunger-8 }); setPlayCount(v=>v+1); onActivityChange('playing'); setReaction('Again! Again! Let’s play! 🎾'); onPetChange({...pet,mood:'Playful'}); }
     if (kind === 'cuddle') { change({ affection:100, happiness:needs.happiness+12 }); setReaction('Aww, I love cuddles. 💗'); }
-    if (kind === 'rest') { change({ energy:100, hunger:needs.hunger-4 }); setReaction('Zzz… a little nap feels lovely. 💤'); onPetChange({...pet,mood:'Sleepy'}); }
-    if (kind === 'groom') { change({ cleanliness:100, happiness:needs.happiness+5 }); setReaction('All fresh and fluffy! ✨'); }
-    if (kind === 'treat') { if (!treats) { setReaction('I’m all out of treats. Earn more by completing quests!'); return; } setTreats(v=>v-1); change({ happiness:100, affection:needs.affection+8, hunger:needs.hunger+5 }); setReaction('My favourite treat! ⭐'); }
+    if (kind === 'rest') { change({ energy:100, hunger:needs.hunger-4 }); onActivityChange('sleeping'); setReaction('Zzz… a little nap feels lovely. 💤'); onPetChange({...pet,mood:'Sleepy'}); }
+    if (kind === 'groom') { change({ cleanliness:100, happiness:needs.happiness+5 }); onActivityChange('bathing'); setReaction('All fresh and fluffy! ✨'); }
+    if (kind === 'treat') { if (!treats) { setReaction('I’m all out of treats. Earn more by completing quests!'); return; } setTreats(v=>v-1); change({ happiness:100, affection:needs.affection+8, hunger:needs.hunger+5 }); onActivityChange('eating'); setReaction('My favourite treat! ⭐'); }
   };
   const meter = (label:string,value:number,icon:string) => <div className="pet-need" key={label}><div><span>{icon} {label}</span><strong>{value}%</strong></div><div className="pet-need-track"><i style={{width:value+'%'}}/></div></div>;
   return <section className="pet-companion-page">
@@ -41,7 +41,7 @@ export function PetCompanion({ pet, onPetChange, completedQuests }: Props) {
           <button type="button" onClick={()=>interact('play')}><span>🎾</span><strong>Play</strong><small>Have fun</small></button>
           <button type="button" onClick={()=>interact('cuddle')}><span>🤗</span><strong>Cuddle</strong><small>Give love</small></button>
           <button type="button" onClick={()=>interact('rest')}><span>💤</span><strong>Nap time</strong><small>Restore energy</small></button>
-          <button type="button" onClick={()=>interact('groom')}><span>🫧</span><strong>Groom</strong><small>Freshen up</small></button>
+          <button type="button" onClick={()=>interact('groom')}><span>🛁</span><strong>Bath time</strong><small>Freshen up</small></button>
           <button type="button" onClick={()=>interact('treat')}><span>🦴</span><strong>Give treat</strong><small>{treats} left</small></button>
         </div>
       </section>
