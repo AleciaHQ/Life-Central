@@ -707,7 +707,7 @@ export default function App() {
     else if (currentLocation.id === 'quest') navigate('goals');
     else if (currentLocation.id === 'wellness' || currentLocation.id === 'park' || currentLocation.id === 'hospital') navigate('habits');
     else if (currentLocation.id === 'spiritual') navigate('bible');
-    else if (currentLocation.id === 'shopping') navigate('pet');
+    else if (currentLocation.id === 'shopping') { setOpenLocation(false); notify('You are visiting the village market.'); }
     else if (currentLocation.id === 'career') navigate('school');
     else if (currentLocation.id === 'cafe') navigate('library');
     else if (currentLocation.id === 'travel') navigate('calendar');
@@ -775,7 +775,6 @@ export default function App() {
             </form>
           </aside>
         </div>}
-        {renderCampusCommons()}
       </div>
     </section>
     <div className="city-section-heading"><div><span className="eyebrow">AROUND THE VILLAGE</span><h2>Choose a place to visit</h2></div><span>Small places, close to home ↗</span></div>
