@@ -36,8 +36,7 @@ export function CharacterStudio({ character, onChange, onSave }: Props) {
   const [pose, setPose] = useState(character.pose || 'Relaxed');
   const [expression, setExpression] = useState(character.expression || 'smiling');
   const [turning, setTurning] = useState(false);
-  const [audioEnabled, setAudioEnabled] = useState(false);
-  const [dialogue, setDialogue] = useState('Tap your character to see her react.');
+  const [dialogue, setDialogue] = useState('Choose an expression to see her change naturally.');
   const [outfitName, setOutfitName] = useState('My everyday look');
   const [selectedOutfit, setSelectedOutfit] = useState('');
 
@@ -68,23 +67,9 @@ export function CharacterStudio({ character, onChange, onSave }: Props) {
 
   const talk = (line: string) => {
     setDialogue(line);
-    if (!audioEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    updateExpression('speaking');
-    const utterance = new SpeechSynthesisUtterance(line);
-    utterance.rate = 0.96;
-    utterance.pitch = 1.08;
-    utterance.onend = () => updateExpression('smiling');
-    window.speechSynthesis.speak(utterance);
+    void line;
   };
 
-  const reactToTap = () => {
-    const next = expressions[(expressions.indexOf(expression) + 1) % expressions.length];
-    updateExpression(next);
-    updatePose(next === 'excited' || next === 'happy' ? 'Wave' : 'Relaxed');
-    const lines = ["Hey girl! Ready for today?", "You're back! Hehe.", "Come on, let's make today count!"];
-    talk(lines[Math.floor(Math.random() * lines.length)]);
-  };
 
   const saveLook = () => {
     const look: SavedCharacterOutfit = {
@@ -244,7 +229,7 @@ export function CharacterStudio({ character, onChange, onSave }: Props) {
           <div className="hc-premium-preview-head"><div><span className="eyebrow">LIVE PREVIEW</span><strong>{character.name || 'Your character'}</strong></div><span className="hc-premium-live"><i/> LIVE</span></div>
           <div className="hc-premium-character-stage">
             <div className="hc-premium-stage-light"/>
-            <button type="button" className="hc-premium-character-button" onClick={reactToTap} aria-label="Tap your character to trigger a reaction">
+            <button type="button" className="hc-premium-character-button" aria-label="Character preview">
               <CharacterFigure character={character} large angle={angle} pose={pose} expressionOverride={expression}/>
             </button>
             <span className="hc-premium-ground-shadow"/>
@@ -258,7 +243,7 @@ export function CharacterStudio({ character, onChange, onSave }: Props) {
           </div>
           <div className="hc-premium-reaction">
             <span className="hc-premium-reaction-face">✧</span><p>{dialogue}</p>
-            <label><input type="checkbox" checked={audioEnabled} onChange={event => setAudioEnabled(event.target.checked)}/> Spoken reactions</label>
+            
           </div>
           <div className="hc-premium-preview-actions">
             <label><span>Pose</span><select value={pose} onChange={event => updatePose(event.target.value)}>{poses.map(item => <option key={item}>{item}</option>)}</select></label>
