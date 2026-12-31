@@ -406,7 +406,7 @@ export function ReadingRoom({ data, update, today, notify }: {
         <div className="rr-presets"><span>Quick timer</span>{[10, 15, 25, 30, 45, 60].map((minutes) => <button type="button" key={minutes} className={readingPreferences.defaultMinutes === minutes ? 'selected' : ''} onClick={() => setPreferences({ defaultMinutes: minutes })}>{minutes}m</button>)}</div>
       </section>
 
-      <div className="rr-shelves-heading"><div><span className="eyebrow">YOUR COLLECTION</span><h2>Bookshelves</h2></div><span>{data.books.length} books in your library</span></div>
+      <div className="rr-shelves-heading"><div><span className="eyebrow">YOUR COLLECTION</span><h2>Bookshelves</h2></div><div className="rr-shelf-heading-side"><span>{data.books.length} books in your library</span><div className="rr-library-blooms" aria-hidden="true"><i>🌸</i><b/><i>🌼</i><b/><i>🌿</i><b/></div></div></div>
 
       <section className="rr-shelf-section">
         <div className="rr-shelf-title"><div><span className="eyebrow">CURRENTLY READING</span><h2>On my nightstand</h2><p>Books you are spending time with right now.</p></div><button className="button button-soft" onClick={() => openCreate('Reading')}>＋ Add to this shelf</button></div>

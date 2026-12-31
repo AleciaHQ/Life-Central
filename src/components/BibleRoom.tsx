@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 
 export type PrayerEntry = { id: string; date: string; text: string; answered: boolean };
-export type BibleData = { bookmarks: string[]; planCompleted: number[]; prayers: PrayerEntry[] };
+export type BibleReflection = { id: string; reference: string; date: string; text: string };
+export type BibleData = { bookmarks: string[]; planCompleted: number[]; prayers: PrayerEntry[]; reflections?: BibleReflection[] };
 
 type Verse = { reference: string; text: string; context: string; meaning: string; reflection: string };
 const VERSES: Verse[] = [
@@ -28,6 +29,8 @@ export function BibleRoom({ data, update, today }: { data: BibleData; update: (c
   const [selectedRef, setSelectedRef] = useState(VERSES[dayIndex].reference);
   const [section, setSection] = useState<'scripture' | 'plan' | 'prayer' | 'saved'>('scripture');
   const [prayerText, setPrayerText] = useState('');
+  const [reflectionText, setReflectionText] = useState('');
+  const [showReflection, setShowReflection] = useState(false);
   const current = VERSES.find((verse) => verse.reference === selectedRef) || VERSES[dayIndex];
   const bookmarked = data.bookmarks.includes(current.reference);
   const savedVerses = VERSES.filter((verse) => data.bookmarks.includes(verse.reference));
@@ -42,6 +45,13 @@ export function BibleRoom({ data, update, today }: { data: BibleData; update: (c
     update((value) => ({ ...value, prayers: [{ id: 'prayer-' + Date.now(), date: today, text: prayerText.trim(), answered: false }, ...value.prayers] }));
     setPrayerText('');
   };
+  const saveReflection = (event: FormEvent) => {
+    event.preventDefault();
+    if (!reflectionText.trim()) return;
+    update(value => ({ ...value, reflections: [{ id: 'reflection-' + Date.now(), reference: current.reference, date: today, text: reflectionText.trim() }, ...(value.reflections || [])] }));
+    setReflectionText('');
+    setShowReflection(false);
+  };
   const toggleBookmark = () => update((value) => ({
     ...value,
     bookmarks: bookmarked ? value.bookmarks.filter((ref) => ref !== current.reference) : [...value.bookmarks, current.reference],
@@ -54,7 +64,7 @@ export function BibleRoom({ data, update, today }: { data: BibleData; update: (c
         <div className="bible-hero-top"><span className="eyebrow">SCRIPTURE FOR TODAY · KJV</span><span>{today}</span></div>
         <blockquote>“{VERSES[dayIndex].text}”</blockquote><strong>{VERSES[dayIndex].reference}</strong>
         <p>{VERSES[dayIndex].meaning}</p>
-        <button className="button button-plum" onClick={() => { setSelectedRef(VERSES[dayIndex].reference); setSection('scripture'); }}>Reflect on today’s verse <span>→</span></button>
+        <button className="button button-plum" onClick={() => { setSelectedRef(VERSES[dayIndex].reference); setSection('scripture'); setShowReflection(true); }}>Reflect on today’s verse <span>→</span></button>
       </section>
       <nav className="bible-tabs" aria-label="Bible sections">
         {[['scripture', 'Scripture'], ['plan', 'Reading plan'], ['prayer', 'Prayer journal'], ['saved', 'Bookmarks']].map(([id, label]) => <button type="button" key={id} className={section === id ? 'active' : ''} onClick={() => setSection(id as typeof section)}>{label}{id === 'saved' && data.bookmarks.length ? <small>{data.bookmarks.length}</small> : null}</button>)}
@@ -64,6 +74,12 @@ export function BibleRoom({ data, update, today }: { data: BibleData; update: (c
           <blockquote className="bible-main-verse">“{current.text}”</blockquote>
           <div className="bible-notes"><div><span className="eyebrow">THE CONTEXT</span><p>{current.context}</p></div><div><span className="eyebrow">IN PLAIN WORDS</span><p>{current.meaning}</p></div><div><span className="eyebrow">REFLECT</span><p>{current.reflection}</p></div></div>
           <a className="bible-reading-link" href={'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(current.reference) + '&version=KJV'} target="_blank" rel="noreferrer">Read the full passage in the King James Version ↗</a>
+          <div className="bible-reflection-entry">
+            <div><span className="eyebrow">YOUR PERSONAL RESPONSE</span><h3>What is this verse saying to you?</h3><p>Write a few honest lines. Your reflection stays in your Bible journal.</p></div>
+            {!showReflection && <button type="button" className="button button-soft" onClick={() => setShowReflection(true)}>Write a reflection</button>}
+            {showReflection && <form onSubmit={saveReflection}><textarea rows={4} autoFocus value={reflectionText} onChange={event => setReflectionText(event.target.value)} placeholder="Today this verse reminds me…"/><div><button type="button" className="button button-soft" onClick={() => setShowReflection(false)}>Cancel</button><button type="submit" className="button button-plum" disabled={!reflectionText.trim()}>Save reflection ✓</button></div></form>}
+            {(data.reflections || []).filter(item => item.reference === current.reference).slice(0,3).map(item => <article className="bible-saved-reflection" key={item.id}><small>{item.date}</small><p>{item.text}</p></article>)}
+          </div>
         </section>
         <aside className="panel bible-verse-list"><span className="eyebrow">CHOOSE A VERSE</span><h2>Words to return to</h2>{VERSES.map((verse) => <button key={verse.reference} className={current.reference === verse.reference ? 'active' : ''} onClick={() => setSelectedRef(verse.reference)}><strong>{verse.reference}</strong><small>{verse.meaning}</small></button>)}</aside>
       </div>}
