@@ -2100,3 +2100,27 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
  .apt-dollhouse-window{width:31px;height:28px}
  .apt-dollhouse-plant{display:none}
 }
+
+
+
+/* Reference artwork is displayed as an image, never reconstructed or reshaped. */
+.reference-avatar{display:block!important;position:relative;overflow:hidden!important;background:transparent!important;border:0!important;border-radius:0!important;isolation:auto!important;filter:none!important}
+.reference-avatar .character-reference-image{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;object-position:center center!important;border:0!important;border-radius:0!important;filter:none!important;transform:none!important;animation:none!important;user-select:none}
+.reference-avatar.avatar-large{width:145px!important;height:218px!important;border-radius:0!important}
+.welcome-art .reference-avatar.avatar-large{position:absolute;right:99px!important;bottom:-13px!important;width:145px!important;height:218px!important}
+.avatar-stage .reference-avatar.avatar-large{position:relative!important;width:260px!important;height:390px!important;max-width:100%!important;margin:0 auto!important}
+.character-preview .avatar-stage{min-height:455px;height:455px!important;align-items:center!important;justify-content:center!important;background:linear-gradient(145deg,#f7f1e7,#ecf1e7 55%,#f1e9df)!important}
+.sidebar-avatar .reference-avatar{width:37px!important;height:37px!important;border-radius:12px!important}
+.sidebar-avatar .reference-avatar .character-reference-image{object-fit:cover!important;object-position:center 18%!important}
+.character-reference-panel{display:flex;flex-direction:column;align-items:stretch;gap:13px;align-self:start}
+.character-reference-copy{margin:0;color:#86798b;font-size:10px;line-height:1.7}
+.character-reference-save{align-self:flex-start}
+.character-reference-note{padding:13px 14px;border:1px solid #e7e0e8;border-radius:12px;background:#faf8fa}
+.character-reference-note strong{display:block;color:#635269;font-size:10px}
+.character-reference-note p{margin:5px 0 0;color:#948999;font-size:9px;line-height:1.6}
+.character-preview .character-nameplate span{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .welcome-art .reference-avatar.avatar-large{right:42px!important;bottom:-8px!important;width:100px!important;height:150px!important}
+ .character-preview .avatar-stage{height:410px!important;min-height:410px}
+ .avatar-stage .reference-avatar.avatar-large{width:220px!important;height:330px!important}
+}
