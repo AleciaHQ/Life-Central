@@ -464,7 +464,7 @@ export function ReadingRoom({ data, update, today, notify }: {
               {bookSummaryDetails.length > 0 && <div className="rr-owl-explanation-block"><strong>What to look out for</strong><ul>{bookSummaryDetails.map((line,index)=><li key={index}>{line}</li>)}</ul></div>}
               <div className="rr-owl-explanation-block"><strong>Something to take with you</strong><p>{bookSummaryTakeaway}</p></div>
               <div className="rr-owl-explanation-block rr-owl-personal-takeaway"><strong>What this could mean in your life</strong>{selectedBook.personalTakeaway ? <p>{selectedBook.personalTakeaway}</p> : <><p>Your personal reflection has not been added yet. Think about one idea from this book that you could use in your studies, relationships, faith, work or daily routine.</p><button type="button" className="button button-soft" onClick={() => openEdit(selectedBook)}>Write my takeaway</button></>}</div>
-              <p className="rr-owl-disclaimer>This guide is organised from the synopsis you provide. Your personal reflection is saved separately, so the owl does not pretend to know what a book means to you.</p>
+              <p className="rr-owl-disclaimer">This guide is organised from the synopsis you provide. Your personal reflection is saved separately, so the owl does not pretend to know what a book means to you.</p>
             </> : <div className="rr-owl-explanation-empty"><p>Add a short synopsis or publisher description in <strong>Edit details</strong>, and the owl will break it into the main idea, details and a takeaway.</p><button type="button" className="button button-soft" onClick={() => openEdit(selectedBook)}>Add book summary</button></div>}
           </div>
         </section>
