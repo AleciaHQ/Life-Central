@@ -5,9 +5,10 @@ import { BrainDump as OriginalBrainDump } from './components/BrainDump';
 import { Dashboard as OriginalDashboard } from './pages/Dashboard';
 import { Settings as OriginalSettings } from './pages/Settings';
 import { ReadingRoom, type ReadingBook, type ReadingPreferences, type ReadingSession, type ReadingTimer, type ReadingRoomData } from './components/ReadingRoom';
-import { Apartment, EMPTY_APARTMENT, type ApartmentData } from './components/Apartment';
+import { EMPTY_APARTMENT, type ApartmentData } from './components/Apartment';
 import type { CharacterLook } from './components/CharacterFigure';
 import { PetCompanion } from './components/PetCompanion';
+import { PetPlayground, type PetActivity } from './components/PetPlayground';
 import { PetArtwork } from './components/PetArtwork';
 import { JamaicaParishMap } from './components/JamaicaParishMap';
 import { BibleRoom, type BibleData } from './components/BibleRoom';
@@ -250,30 +251,21 @@ function loadData(): AppData {
 }
 
 const navGroups: { label: string; items: { id: PageId; label: string; icon: string }[] }[] = [
-  { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '🏠' }, { id: 'city', label: 'Explore city', icon: '🏙️' }, { id: 'pet', label: 'My pet', icon: '🐾' }] },
+  { label: 'YOUR WORLD', items: [{ id: 'today', label: 'Home', icon: '🏠' }, { id: 'city', label: 'Explore village', icon: '🌴' }, { id: 'pet', label: 'My pet', icon: '🐾' }] },
   { label: 'LIFE MANAGEMENT', items: [{ id: 'calendar', label: 'Calendar', icon: '📅' }, { id: 'goals', label: 'Goals & quests', icon: '🏆' }, { id: 'habits', label: 'Habits', icon: '🌱' }, { id: 'school', label: 'Academics', icon: '🎓' }, { id: 'library', label: 'Reading room', icon: '📚' }, { id: 'bible', label: 'Bible & prayer', icon: '✝️' }, { id: 'braindump', label: 'Brain dump', icon: '🧠' }, { id: 'reset', label: 'Weekly reset', icon: '🔄' }, { id: 'reminders', label: 'Reminders', icon: '🔔' }] },
   { label: 'YOUR PROGRESS', items: [{ id: 'achievements', label: 'Achievements', icon: '🥇' }, { id: 'lifewheel', label: 'Life Wheel', icon: '🎯' }, { id: 'settings', label: 'Settings', icon: '⚙️' }] },
 ];
 const locations = [
-  { id: 'home', name: 'Your apartment', type: 'HOME BASE', icon: '⌂', desc: 'Your personal headquarters. Rest, plan, get dressed and celebrate your wins.', activity: 'Reset your space, check your calendar and prepare for the day.', color: 'lilac' },
-  { id: 'campus', name: 'University campus', type: 'LEARNING', icon: '▤', desc: 'A place to study, attend classes and work towards your degree.', activity: 'Review modules, organise assignments and start a focused study session.', color: 'blue' },
-  { id: 'library', name: 'City library', type: 'KNOWLEDGE', icon: '▥', desc: 'A quiet corner of the city for reading, reflection and new ideas.', activity: 'Choose a book, start a reading session or update your reading list.', color: 'sage' },
-  { id: 'finance', name: 'Financial district', type: 'MONEY & PLANNING', icon: '＄', desc: 'Build a stronger financial foundation one thoughtful decision at a time.', activity: 'Review your savings goal, plan a budget or learn about saving options.', color: 'peach' },
-  { id: 'career', name: 'Career district', type: 'WORK & BUSINESS', icon: '↗', desc: 'Grow your professional life and make room for new opportunities.', activity: 'Work on your CV, career skills, job applications or business plans.', color: 'blue' },
-  { id: 'wellness', name: 'Wellness centre', type: 'WELLBEING', icon: '☼', desc: 'A gentle space for movement, rest and looking after yourself.', activity: 'Plan movement, hydration, sleep and personal care routines.', color: 'sage' },
-  { id: 'park', name: 'City park', type: 'OUTDOORS & COMMUNITY', icon: '🌳', desc: 'A green neighbourhood park with walking paths, benches and room to meet the people who live here.', activity: 'Take a walk, check in with your wellbeing habits and meet neighbours around the park.', color: 'sage' },
-  { id: 'hospital', name: 'Community hospital', type: 'HEALTH & WELLNESS', icon: '🏥', desc: 'A neighbourhood health landmark in the city map.', activity: 'Visit your wellness routines and keep health-related plans organised.', color: 'blue' },
-  { id: 'spiritual', name: 'Quiet sanctuary', type: 'SPIRITUAL LIFE', icon: '✧', desc: 'Slow down and make space for faith, gratitude and reflection.', activity: 'Choose a scripture, set a prayer intention or write a reflection.', color: 'lilac' },
-  { id: 'shopping', name: 'Neighbourhood supermarket', type: 'SHOPPING & GROCERIES', icon: '🛒', desc: 'A friendly neighbourhood grocery store with bright windows, fresh produce and everyday essentials.', activity: 'Stop in for groceries, household essentials and little treats for your home.', color: 'peach' },
-  { id: 'cafe', name: 'The city café', type: 'SOCIAL & REST', icon: '☕', desc: 'A cosy place to pause, recharge and meet the city characters.', activity: 'Take a break, make a note or collect a side quest.', color: 'sage' },
-  { id: 'travel', name: 'Travel terminal', type: 'YOUR NEXT ADVENTURE', icon: '✈', desc: 'Turn future travel ideas into clear plans and achievable steps.', activity: 'Explore destinations, budgets, documents and travel dates.', color: 'blue' },
-  { id: 'quest', name: 'Calling board', type: 'SPECIAL QUESTS', icon: '✦', desc: 'See the next meaningful challenge connected to your real-life goals.', activity: 'Review your active calling and choose your next step.', color: 'lilac' },
-  { id: 'bakery', name: 'Narnia’s Bakery', type: 'FOOD & COMMUNITY', icon: '🥐', desc: 'A warm corner bakery with fresh bread, pastries and a friendly counter. Narnia is usually here baking.', activity: 'Visit Narnia, pick up something fresh and catch up over a pastry.', color: 'peach' },
-  { id: 'mechanic', name: 'Andre’s Auto Garage', type: 'TRANSPORT & SERVICE', icon: '🚗', desc: 'A neighbourhood garage with service bays, tools and cars coming in for repairs.', activity: 'Meet Andre, ask about car care or check in on the city’s vehicles.', color: 'blue' },
-  { id: 'vet', name: 'Paws & Whiskers Veterinary Clinic', type: 'ANIMAL CARE', icon: '🐾', desc: 'A bright veterinary clinic where pets can get check-ups and gentle care.', activity: 'Visit Nazara for pet wellness advice and a routine check-up.', color: 'sage' },
-  { id: 'police', name: 'Community Police Station', type: 'PUBLIC SAFETY', icon: '🚓', desc: 'A neighbourhood police station with a front desk and community officers.', activity: 'Meet the community officer and learn about neighbourhood safety.', color: 'blue' },
-  { id: 'florist', name: 'Nia’s Flower Shop', type: 'FLOWERS & HOME', icon: '💐', desc: 'A little flower shop filled with seasonal bouquets and potted plants.', activity: 'Visit Nia and choose a bouquet or a plant for your apartment.', color: 'sage' },
+  { id: 'home', name: 'Pet Playground', type: 'PET CARE & PLAY', icon: '🐾', desc: 'A safe, cheerful place for your pet to play, run, bathe, eat and rest.', activity: 'Choose a little activity for your pet, from bath time to a game of fetch.', color: 'sage' },
+  { id: 'park', name: 'Village Green', type: 'OUTDOORS & COMMUNITY', icon: '🌳', desc: 'A small shared green with shady trees, benches and room to meet neighbours.', activity: 'Take a gentle walk, meet a neighbour or enjoy the fresh air.', color: 'sage' },
+  { id: 'bakery', name: 'Narnia’s Corner Shop', type: 'LOCAL SHOP', icon: '🛍️', desc: 'A friendly village shop for everyday essentials and a quick catch-up.', activity: 'Pop in to see Narnia and pick up something for home.', color: 'peach' },
+  { id: 'cafe', name: 'Village Café', type: 'COMMUNITY & REST', icon: '☕', desc: 'A cosy meeting spot where neighbours stop for a drink and a chat.', activity: 'Meet a friend, share a cup of tea or make a little plan.', color: 'sage' },
+  { id: 'vet', name: 'Pet Care Clinic', type: 'ANIMAL CARE', icon: '🐾', desc: 'A local clinic for check-ups, grooming advice and gentle pet care.', activity: 'Visit Nazara for a routine check-up or advice about your companion.', color: 'sage' },
+  { id: 'hospital', name: 'Community Health Centre', type: 'COMMUNITY CARE', icon: '✚', desc: 'A small local health centre serving the village.', activity: 'Keep track of your wellbeing and visit the community nurse.', color: 'blue' },
+  { id: 'spiritual', name: 'Village Church', type: 'FAITH & COMMUNITY', icon: '✧', desc: 'A peaceful village church for worship, reflection and community gatherings.', activity: 'Open your Bible room or make time for prayer and reflection.', color: 'lilac' },
+  { id: 'shopping', name: 'Village Market', type: 'LOCAL MARKET', icon: '🥬', desc: 'A small open-air market with fresh produce and familiar faces.', activity: 'Make a shopping list and pick up a few everyday essentials.', color: 'peach' },
 ];
+
 const presetCharacters: Record<string, Partial<Character>> = {
   Maya: { gender: 'Female', skin: '#9b654d', hair: 'Braids', hairColor: '#171717', outfit: 'Everyday', accessory: 'Gold hoops', bodyShape: 'Curvy' },
   Amara: { gender: 'Female', skin: '#d99b72', hair: 'Locs', hairColor: '#4b2c22', outfit: 'Church', accessory: 'Necklace', bodyShape: 'Petite' },
@@ -283,16 +275,13 @@ const presetCharacters: Record<string, Partial<Character>> = {
   Jordan: { gender: 'Male', skin: '#704532', hair: 'Locs', hairColor: '#171717', outfit: 'Weekend', accessory: 'Necklace' },
 };
 const CITY_RESIDENTS = [
-  { id: 'marcus', name: 'Marcus', role: 'Community guide', workplace: 'police', icon: '🧑🏽', line: 'Welcome back! I can show you around. There is a lovely bakery, a park and a few new places to discover.' },
-  { id: 'narnia', name: 'Narnia', role: 'Baker & bakery owner', workplace: 'bakery', icon: '👩🏽‍🍳', line: 'The cinnamon rolls just came out of the oven. Have you tried our red velvet cupcakes?' },
-  { id: 'nazara', name: 'Nazara', role: 'Veterinarian', workplace: 'vet', icon: '👩🏾‍⚕️', line: 'How is your little companion doing? I would love to meet your pet and make sure they are feeling their best.' },
-  { id: 'nia', name: 'Nia', role: 'Florist', workplace: 'florist', icon: '👩🏾‍🌾', line: 'I have fresh flowers in the shop today. A little colour makes a home feel special.' },
-  { id: 'andre', name: 'Andre', role: 'Mechanic', workplace: 'mechanic', icon: '🧑🏽‍🔧', line: 'I am finishing a tune-up. The city cars need a little care too!' },
-  { id: 'zara', name: 'Zara', role: 'Neighbour & friend', workplace: 'cafe', icon: '👩🏽', line: 'I was hoping to catch you! Would you like to take a walk or have tea later?' },
-  { id: 'simone', name: 'Simone', role: 'Community nurse', workplace: 'hospital', icon: '👩🏽‍⚕️', line: 'Remember to take care of yourself. How have you been feeling lately?' },
-  { id: 'devon', name: 'Devon', role: 'City bus driver', workplace: 'travel', icon: '🧑🏽‍✈️', line: 'The campus route is running. Hop on when you are ready to head to class.' },
-  { id: 'officer-james', name: 'Officer James', role: 'Community police officer', workplace: 'police', icon: '👮🏽', line: 'Good to see you. We are keeping an eye on the neighbourhood and helping everyone feel safe.' },
+  { id: 'marcus', name: 'Marcus', role: 'Village guide', workplace: 'park', icon: '🧑🏽', line: 'Welcome to the village! I can show you the green, the local market and the places everyone likes to visit.' },
+  { id: 'narnia', name: 'Narnia', role: 'Corner shop owner', workplace: 'bakery', icon: '👩🏽‍🍳', line: 'Morning! I have fresh things in the shop today. How are you settling into the village?' },
+  { id: 'nazara', name: 'Nazara', role: 'Veterinarian', workplace: 'vet', icon: '👩🏾‍⚕️', line: 'How is your little companion doing? Bring them by any time for a gentle check-up.' },
+  { id: 'zara', name: 'Zara', role: 'Neighbour & friend', workplace: 'cafe', icon: '👩🏽', line: 'I was hoping to catch you! Would you like to have tea or take a walk around the village?' },
+  { id: 'simone', name: 'Simone', role: 'Community nurse', workplace: 'hospital', icon: '👩🏽‍⚕️', line: 'It is lovely to see you. Remember to look after yourself, too. How have you been feeling?' },
 ];
+
 const CAMPUS_CLASSMATES = [
   { id: 'talia', name: 'Talia', role: 'Your study partner', icon: '👩🏻‍🎓', line: 'We should compare study notes before the next class.' },
   { id: 'jayden', name: 'Jayden', role: 'Your course mate', icon: '🧑🏽‍🎓', line: 'Are you coming to the library after the lecture?' },
@@ -430,7 +419,8 @@ export default function App() {
   const [selectedLocation, setSelectedLocation] = useState('home');
   const [openLocation, setOpenLocation] = useState(false);
   const [cityResident, setCityResident] = useState<string | null>(null);
-  const [cityConversation, setCityConversation] = useState('');
+  const [cityConversationMessages, setCityConversationMessages] = useState<{ sender: 'you' | 'neighbor'; text: string }[]>([]);
+  const [petActivity, setPetActivity] = useState<PetActivity>('idle');
   const [cityChatInput, setCityChatInput] = useState('');
   const [cityMeetup, setCityMeetup] = useState<{ personId: string; locationId: string } | null>(null);
   const [cityTransitMessage, setCityTransitMessage] = useState('');
@@ -439,7 +429,6 @@ export default function App() {
   const [campusChatInput, setCampusChatInput] = useState('');
   const [campusCustomReply, setCampusCustomReply] = useState('');
   const [campusMeetup, setCampusMeetup] = useState<{ friendId: string; locationId: string } | null>(null);
-  const [apartmentOpen, setApartmentOpen] = useState(false);
   const [cityNight, setCityNight] = useState(false);
   const [jamaicaMapOpen, setJamaicaMapOpen] = useState(false);
   const [calendarView, setCalendarView] = useState<'Month' | 'Week' | 'Day'>('Month');
@@ -526,7 +515,6 @@ export default function App() {
 
   const navigate = (id: PageId) => { setOpenLocation(false); setPage(id); window.location.hash = id; setMobileMenu(false); setShowNotifications(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const notify = (message: string) => setToast(message);
-  const enterApartment = () => { setOpenLocation(false); setApartmentOpen(true); };
   const addTask = (event?: FormEvent) => {
     event?.preventDefault();
     if (!taskForm.title.trim()) return;
@@ -553,20 +541,45 @@ export default function App() {
   const addQuickTask = (title: string, category: Category = 'Personal', date = today) => setData(d => ({ ...d, tasks: [...d.tasks, { id: uid(), title, category, date, done: false, type: 'task', priority: 'Medium' }] }));
   const saveCharacter = () => { const next = { ...data, character: characterDraft }; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* browser storage may be unavailable */ } setData(next); void saveHomeStudioProfile(next).then(synced => notify(synced ? 'Character and outfit saved to your device and account.' : 'Character and outfit saved on this device. Sign in to sync across devices.')); };
   const savePet = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* browser storage may be unavailable */ } void saveHomeStudioProfile(data).then(synced => notify(synced ? data.pet.name + ' and pet details saved to your account.' : data.pet.name + ' saved on this device.')); };
-  const openCityPerson = (personId: string) => { const person = CITY_RESIDENTS.find(item => item.id === personId); setCityResident(personId); setCityConversation(person?.line ?? 'Hello! It is nice to see you.'); setCityChatInput(''); };
+  const openCityPerson = (personId: string) => {
+    const person = CITY_RESIDENTS.find(item => item.id === personId);
+    setCityResident(personId);
+    setCityChatInput('');
+    setCityConversationMessages(person ? [{ sender: 'neighbor', text: person.line }] : []);
+  };
   const answerCityPerson = (prompt: string) => {
     const person = CITY_RESIDENTS.find(item => item.id === cityResident);
-    if (!person) return;
+    if (!person || !prompt.trim()) return;
     const lower = prompt.toLowerCase();
-    let reply = 'That is a good question! I like that you asked. Tell me a little more about what you have in mind.';
-    if (lower.includes('how are') || lower.includes('feeling')) reply = person.id === 'simone' ? 'I am doing well, thank you. More importantly, how are you feeling today? Please do not ignore it if something feels wrong.' : 'I am doing well, thank you for asking! It has been a full day, but I am glad we got to catch up. How are you?';
-    else if (lower.includes('work') || lower.includes('job') || lower.includes('do')) reply = `I work as ${person.role.toLowerCase()}. You can visit me at ${locations.find(place => place.id === person.workplace)?.name ?? 'my workplace'}. Come by any time!`;
-    else if (lower.includes('school') || lower.includes('study') || lower.includes('class')) reply = 'School can get busy, but taking it one assignment at a time helps. Have you had a chance to rest between your classes?';
-    else if (lower.includes('tea') || lower.includes('coffee')) reply = 'I would love that! Meet me at the city café. It will be nice to sit down and talk properly.';
-    else if (lower.includes('park') || lower.includes('walk')) reply = 'A little fresh air sounds lovely. Let us meet by the fountain at the park.';
-    else if (lower.includes('pet') || lower.includes('dog') || lower.includes('cat')) reply = person.id === 'nazara' ? `I would be happy to see ${data.pet.name}. Bring your little companion by the clinic for a friendly check-in.` : `${data.pet.name} sounds like a lovely companion. I hope we get to meet them around town!`;
-    else if (lower.includes('city') || lower.includes('place') || lower.includes('visit')) reply = 'There is plenty to do here! You can visit our workplaces, stop at the bakery, meet friends for tea or catch the bus to campus.';
-    setCityConversation(reply);
+    let reply = 'That sounds interesting. Tell me a little more — I am listening!';
+    if (lower.includes('hello') || lower.includes('hi ') || lower === 'hi' || lower.includes('hey')) {
+      reply = 'Hey! It is so nice to hear from you. How is your day going so far?';
+    } else if (lower.includes('how are') || lower.includes('feeling')) {
+      reply = person.id === 'simone'
+        ? 'I am doing well, thank you. More importantly, how are you feeling today? Do remember to make a little time for yourself.'
+        : 'I am doing well, thank you for asking! It has been a full day, but I am glad we got to catch up. How are you?';
+    } else if (lower.includes('work') || lower.includes('job') || lower.includes('what do you do')) {
+      reply = `I work as ${person.role.toLowerCase()}. You can usually find me at ${locations.find(place => place.id === person.workplace)?.name ?? 'my usual spot'}.`;
+    } else if (lower.includes('school') || lower.includes('study') || lower.includes('class')) {
+      reply = 'It can get busy, can’t it? Take it one thing at a time, and make sure you give yourself a little break, too.';
+    } else if (lower.includes('tea') || lower.includes('coffee') || lower.includes('cafe')) {
+      reply = 'That sounds lovely! Let us meet at the village café. It will be nice to sit and talk properly.';
+    } else if (lower.includes('park') || lower.includes('walk') || lower.includes('green')) {
+      reply = 'A little fresh air sounds lovely. Let us meet on the village green!';
+    } else if (lower.includes('pet') || lower.includes('dog') || lower.includes('cat') || lower.includes('animal')) {
+      reply = person.id === 'nazara'
+        ? `I would be happy to see ${data.pet.name}. Bring your little companion by the pet clinic for a friendly check-in.`
+        : `${data.pet.name} sounds adorable! I hope I get to meet them around the village soon.`;
+    } else if (lower.includes('village') || lower.includes('place') || lower.includes('visit') || lower.includes('where')) {
+      reply = 'Everything is close by here. We have the village green, the corner shop, the café, the market and the pet-care clinic. You can get around on foot.';
+    } else if (lower.includes('thank')) {
+      reply = 'You are very welcome! That is what neighbours are for. Come by and say hello again soon.';
+    }
+    setCityConversationMessages(current => [
+      ...current,
+      { sender: 'you', text: prompt.trim() },
+      { sender: 'neighbor', text: reply },
+    ]);
   };
   const visitCityPerson = () => { if (!selectedCityPerson) return; setCityMeetup({ personId: selectedCityPerson.id, locationId: selectedCityPerson.workplace }); setSelectedLocation(selectedCityPerson.workplace); setOpenLocation(true); setCityTransitMessage('You walked over to ' + selectedCityPerson.name + '’s workplace.'); };
   const planCityMeetup = (placeId: string) => { if (!selectedCityPerson) return; setCityMeetup({ personId: selectedCityPerson.id, locationId: placeId }); setSelectedLocation(placeId); setOpenLocation(true); setCityTransitMessage(`${selectedCityPerson.name} agreed to meet you at ${locations.find(place => place.id === placeId)?.name ?? 'your destination'}.`); };
@@ -641,13 +654,17 @@ export default function App() {
   </div>;
 
   const renderHome = () => <>
-    <section className="welcome-strip"><div><div className="eyebrow light-eyebrow">THURSDAY, {formatDate(today, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</div><h1>Your world is waiting.</h1><p>One thoughtful step at a time. Your next chapter starts right here.</p><button className="button button-cream" onClick={() => navigate('city')}>Explore your city <span>↗</span></button></div><div className="welcome-art"><div className="sun-disc"/><div className="welcome-plant plant-one">✿</div><div className="welcome-plant plant-two">✧</div><div className="welcome-paw-mark">🐾</div></div><div className="welcome-bottom-note"><span className="sparkle">✦</span> Make today a little more yours.</div></section>
+    <section className="welcome-strip"><div><div className="eyebrow light-eyebrow">THURSDAY, {formatDate(today, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</div><h1>Your world is waiting.</h1><p>One thoughtful step at a time. Your next chapter starts right here.</p><button className="button button-cream" onClick={() => navigate('city')}>Explore your village <span>↗</span></button></div><div className="welcome-art"><div className="sun-disc"/><div className="welcome-plant plant-one">✿</div><div className="welcome-plant plant-two">✧</div><div className="welcome-paw-mark">🐾</div></div><div className="welcome-bottom-note"><span className="sparkle">✦</span> Make today a little more yours.</div></section>
     <div className="stat-grid">
       <div className="stat-card"><span className="stat-icon plum-icon">✦</span><div><span className="stat-label">PLAYER LEVEL</span><strong>Level {level}</strong><small>{levelXp} / 250 XP to next level</small><ProgressBar value={(levelXp / 250) * 100}/></div></div>
       <div className="stat-card"><span className="stat-icon gold-icon">◈</span><div><span className="stat-label">VIRTUAL COINS</span><strong>{coins.toLocaleString()}</strong><small>Earned through real progress</small></div></div>
       <div className="stat-card"><span className="stat-icon sage-icon">✓</span><div><span className="stat-label">QUESTS COMPLETED</span><strong>{completed}</strong><small>{pending.length} still in your story</small></div></div>
       <div className="stat-card"><span className="stat-icon pink-icon">♡</span><div><span className="stat-label">HABITS TODAY</span><strong>{data.habits.filter(h => h.done).length}<span className="stat-muted"> / {data.habits.length}</span></strong><small>Consistency over perfection</small></div></div>
     </div>
+    {petActivity !== 'sleeping' && <section className={'dashboard-pet-board pet-board-' + petActivity}>
+      <div className="dashboard-pet-copy"><span className="eyebrow">A LITTLE VISITOR AT HOME</span><h2>{data.pet.name || 'Your pet'} is {petActivity === 'running' ? 'running around' : petActivity === 'playing' ? 'playing' : petActivity === 'bathing' ? 'having bath time' : petActivity === 'eating' ? 'enjoying a meal' : 'wandering around'}.</h2><p>{petActivity === 'running' ? 'A happy little dash around the village playground.' : petActivity === 'playing' ? 'A little play keeps the tail wagging.' : petActivity === 'bathing' ? 'Fresh, clean and ready for another adventure.' : petActivity === 'eating' ? 'A tasty break before the next adventure.' : 'Your companion is exploring the day at their own pace.'}</p><button type="button" className="text-link" onClick={() => navigate('pet')}>Visit {data.pet.name || 'your pet'} ↗</button></div>
+      <div className="dashboard-pet-stage"><div className="dashboard-pet-shadow"/><div className="dashboard-pet-art"><PetArtwork pet={data.pet}/></div><span className="dashboard-pet-status">{petActivity === 'running' ? '🏃 Running' : petActivity === 'playing' ? '🎾 Playing' : petActivity === 'bathing' ? '🫧 Bath time' : petActivity === 'eating' ? '🥣 Meal time' : '🐾 Exploring'}</span></div>
+    </section>}
     <div className="content-grid home-grid">
       <section className="panel today-panel"><div className="panel-heading"><div><span className="eyebrow">YOUR DAILY STORY</span><h2>Today's focus</h2></div><button className="text-link" onClick={() => navigate('calendar')}>Open calendar ↗</button></div>
         {todayTasks.length ? <div className="task-list">{todayTasks.map(t => renderTask(t, true))}</div> : <div className="empty-state slim"><span>☼</span><strong>A little breathing room.</strong><p>No tasks are scheduled for today. Enjoy the space or plan your next step.</p></div>}
@@ -701,7 +718,7 @@ export default function App() {
 
   const renderCity = () => <>
     <section className="page-intro city-page-intro">
-      <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to {data.homeParish === 'Kingston' && (data.homeTown || 'Kingston') === 'Kingston' ? 'Kingston City' : (data.homeTown || 'Kingston') + ', Jamaica'}.</h1><p>Choose your parish on the Jamaica map, then explore your local city and neighbourhood.</p></div>
+      <div><span className="eyebrow">YOUR WORLD, YOUR PACE</span><h1>Welcome to {data.homeTown || 'Kingston'} Village.</h1><p>Choose your parish on the Jamaica map, then explore a small Jamaican village in that part of the island.</p></div>
       <div className="city-intro-side">
         <button type="button" className="city-world-orbit" onClick={() => setJamaicaMapOpen(value => !value)} aria-expanded={jamaicaMapOpen} aria-label="Open the Jamaica map and choose one of fourteen parishes" title="Choose your Jamaican parish">
           <span className="orbit-ring orbit-ring-back"/><span className="orbit-planet"><i className="planet-continent continent-one"/><i className="planet-continent continent-two"/><i className="planet-continent continent-three"/><span className="planet-latitude"/><span className="planet-longitude"/><i className="planet-shine"/></span><span className="orbit-ring orbit-ring-front"/><span className="orbit-spark orbit-spark-one">✦</span><span className="orbit-spark orbit-spark-two">✧</span>
@@ -721,37 +738,22 @@ export default function App() {
         void saveHomeStudioProfile(next).then(synced => notify(synced ? town + ', ' + parish + ' saved to your account.' : town + ', ' + parish + ' saved on this device.'));
       }}
     />}
-    <section className={'city-banner ' + (cityNight ? 'city-night' : '')}>
-      <div className="city-sky"><div className="city-night-sky" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} className={'night-star star-' + index}/>)}<span className="shooting-star shooting-one"/><span className="shooting-star shooting-two"/><span className="shooting-star shooting-three"/></div><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/><div className="city-skyline"><span/><span/><span/><span/><span/><span/><span/></div>
-        <div className="kingston-street-scene" aria-hidden="true">
-          <div className="ks-office ks-office-one"><i/><i/><i/><i/><i/><i/></div>
-          <div className="ks-shop ks-shop-one"><i/><i/><i/></div>
-          <div className="ks-shop ks-shop-two"><i/><i/><i/></div>
-          <div className="ks-tree ks-tree-one"><b/><i/></div>
-          <div className="ks-tree ks-tree-two"><b/><i/></div>
-          <div className="ks-tree ks-tree-three"><b/><i/></div>
-          <div className="ks-traffic-signal signal-one"><i/><i/><i/></div>
-          <div className="ks-traffic-signal signal-two"><i/><i/><i/></div>
-          <div className="ks-sidewalk"/>
-          <div className="ks-road"/>
-          <div className="ks-crosswalk"/>
-          <div className="ks-car ks-car-one"/>
-          <div className="ks-car ks-car-two"/>
-        </div>
-        <div className="city-lamp city-lamp-one"><i/></div><div className="city-lamp city-lamp-two"><i/></div><div className="city-traffic-lane"><span className="city-car car-one"/><span className="city-car car-two"/><span className="city-bus-vehicle">BUS</span></div><div className="city-road"/></div>
-      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · A LIVING NEIGHBOURHOOD</span><h2>{cityNight ? 'Your city, after dark.' : (data.homeParish === 'Kingston' ? 'Kingston City, in daylight.' : (data.homeTown || 'Your city') + ', in daylight.')}</h2><p>{cityNight ? 'The neighbourhood glows beneath a sky full of stars.' : 'Sunny streets, green shade trees, traffic lights and familiar Jamaican city life.'}</p><button type="button" className="city-time-toggle" aria-pressed={cityNight} onClick={() => setCityNight(value => !value)}>{cityNight ? '☀️ Switch to daytime' : '🌙 Explore at night'}</button></div>
+    <section className={'city-banner village-banner ' + (cityNight ? 'city-night' : '')}>
+      <div className="city-sky"><div className="city-night-sky" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} className={'night-star star-' + index}/>)}<span className="shooting-star shooting-one"/><span className="shooting-star shooting-two"/><span className="shooting-star shooting-three"/></div><div className="city-sun"/><div className="sky-cloud cloud-a"/><div className="sky-cloud cloud-b"/><div className="sky-cloud cloud-c"/>
+        <div className="village-panorama" aria-hidden="true"><span className="village-hill hill-back"/><span className="village-hill hill-front"/><span className="village-cottage cottage-one"/><span className="village-cottage cottage-two"/><span className="village-cottage cottage-three"/><span className="village-palm palm-one"/><span className="village-palm palm-two"/><span className="village-garden-path"/></div>
+      </div>
+      <div className="city-banner-copy"><span className="eyebrow">HOME CENTRAL · YOUR JAMAICAN VILLAGE</span><h2>{cityNight ? 'A quiet village evening.' : (data.homeTown || 'Kingston') + ' Village, Jamaica.'}</h2><p>{cityNight ? 'Porch lights glow as the village winds down for the evening.' : 'A little community, leafy yards, familiar neighbours and places within walking distance.'}</p><button type="button" className="city-time-toggle" aria-pressed={cityNight} onClick={() => setCityNight(value => !value)}>{cityNight ? '☀️ Switch to daytime' : '🌙 Explore at night'}</button></div>
     </section>
     <section className="city-life-tools">
       <div className="city-wellbeing-card panel"><div><span className="eyebrow">A QUICK CHECK-IN</span><h2>How are you feeling today?</h2><p>Choose the closest match. Your check-in is saved to this device.</p></div><div className="wellbeing-feelings">{['Great','Okay','Tired','Unwell','Sick'].map(feeling => <button type="button" key={feeling} className={data.wellbeing.feeling === feeling && data.wellbeing.date === today ? 'active' : ''} onClick={() => { setData(current => ({ ...current, wellbeing: { ...current.wellbeing, date: today, feeling } })); if (feeling === 'Sick' || feeling === 'Unwell') { setSelectedLocation('hospital'); setOpenLocation(true); setCityTransitMessage('You checked in as ' + feeling.toLowerCase() + '. The community hospital is ready for your visit.'); } }}><span>{({Great:'😊',Okay:'🙂',Tired:'😴',Unwell:'🤒',Sick:'🤧'} as Record<string,string>)[feeling]}</span><small>{feeling}</small></button>)}</div><label className="city-health-note">Anything you want to note?<input value={data.wellbeing.note} onChange={event => setData(current => ({ ...current, wellbeing: { ...current.wellbeing, date: today, note: event.target.value } }))} placeholder="A little note about how you feel..."/></label></div>
-      <div className="city-transit-card panel"><div><span className="eyebrow">GETTING AROUND</span><h2>Catch the city bus</h2><p>Devon is on the route. Choose where you are heading.</p></div><div className="city-transit-actions"><button type="button" className="button button-plum" onClick={() => rideCityBus('campus')}>🚌 Ride to campus</button><button type="button" className="button button-soft" onClick={() => rideCityBus('library')}>Ride to library</button><button type="button" className="button button-soft" onClick={() => rideCityBus('park')}>Ride to the park</button></div></div>
+      <div className="city-transit-card panel village-notice-card"><div><span className="eyebrow">VILLAGE NOTICEBOARD</span><h2>Everything is close by.</h2><p>Visit the green, stop at the corner shop or pop into the pet-care clinic. The village is made for walking and bumping into familiar faces.</p></div><div className="city-transit-actions"><button type="button" className="button button-plum" onClick={() => { setSelectedLocation('home'); setOpenLocation(true); }}>🐾 Pet playground</button><button type="button" className="button button-soft" onClick={() => openCityPerson('zara')}>Meet a neighbour</button></div></div>
     </section>
     <section className="city-map-section panel">
-      <div className="city-map-heading"><div><span className="eyebrow">THE NEIGHBOURHOOD MAP</span><h2>Explore {data.homeTown || 'Kingston'}</h2><p>A neighbourhood map with clear streets, green spaces and places to visit.</p></div><span className="city-map-key"><i/> Open location</span></div>
+      <div className="city-map-heading"><div><span className="eyebrow">THE NEIGHBOURHOOD MAP</span><h2>Explore {data.homeTown || 'Kingston'} Village</h2><p>A small community map with familiar places, garden paths and green spaces.</p></div><span className="city-map-key"><i/> Open location</span></div>
       <div className={'city-map-canvas ' + (cityNight ? 'city-map-night' : '')}>
-        <div className="city-map-road city-map-road-horizontal city-map-road-one"/><div className="city-map-road city-map-road-horizontal city-map-road-two"/><div className="city-map-road city-map-road-horizontal city-map-road-six"/><div className="city-map-road city-map-road-vertical city-map-road-three"/><div className="city-map-road city-map-road-vertical city-map-road-four"/><div className="city-map-road city-map-road-vertical city-map-road-five"/><div className="city-map-road city-map-road-vertical city-map-road-seven"/>
-        <div className="city-map-parkland"><span className="park-tree tree-a"/><span className="park-tree tree-b"/><span className="park-tree tree-c"/><span className="park-tree tree-d"/><span className="park-fountain">⛲</span></div><div className="city-map-water"/><div className="city-map-traffic"><span className="city-map-car city-map-car-one"/><span className="city-map-car city-map-car-two"/><span className="city-map-car city-map-car-three"/></div>
-        <div className="city-map-crosswalk crosswalk-a"/><div className="city-map-crosswalk crosswalk-b"/><div className="city-map-crosswalk crosswalk-c"/><div className="city-map-crosswalk crosswalk-d"/>
-        <div className="city-map-signal map-signal-one"><i/><i/><i/></div><div className="city-map-signal map-signal-two"><i/><i/><i/></div>
+        <div className="village-map-path village-map-path-one"/><div className="village-map-path village-map-path-two"/><div className="village-map-path village-map-path-three"/>
+        <div className="city-map-parkland"><span className="park-tree tree-a"/><span className="park-tree tree-b"/><span className="park-tree tree-c"/><span className="park-tree tree-d"/><span className="park-fountain">⛲</span></div><div className="city-map-water"/>
+        
         <div className="city-map-tree map-tree-one"/><div className="city-map-tree map-tree-two"/><div className="city-map-tree map-tree-three"/><div className="city-map-tree map-tree-four"/><div className="city-map-tree map-tree-five"/>
         <div className="city-map-street-lamp map-lamp-a"><i/></div><div className="city-map-street-lamp map-lamp-b"><i/></div><div className="city-map-street-lamp map-lamp-c"><i/></div><div className="city-map-street-lamp map-lamp-d"><i/></div><div className="city-map-street-lamp map-lamp-e"><i/></div>
         {locations.map(loc => <button type="button" key={loc.id} className={'city-map-spot map-' + loc.id} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }} aria-label={'Visit ' + loc.name}>
@@ -760,30 +762,39 @@ export default function App() {
         <button type="button" className="city-map-pet" onClick={() => navigate('pet')} aria-label={'Visit ' + data.pet.name + ' the ' + data.pet.type}><PetArtwork pet={data.pet} small/><small>{data.pet.name}</small></button>
       </div>
       <div className="city-neighbours">
-        <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE CITY</span><h3>Meet your neighbours</h3></div><span>Little conversations make a city feel alive.</span></div>
+        <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE VILLAGE</span><h3>Meet your neighbours</h3></div><span>Choose a neighbour to start a conversation.</span></div>
         <div className="city-resident-list">{CITY_RESIDENTS.map(resident => <button type="button" key={resident.id} className={cityResident === resident.id ? 'active' : ''} onClick={() => openCityPerson(resident.id)}><span>{resident.icon}</span><strong>{resident.name}</strong><small>{resident.role}</small></button>)}</div>
-        {selectedCityPerson && <div className="city-resident-dialogue city-resident-chat"><span className="city-dialogue-avatar">{selectedCityPerson.icon}</span><div className="city-dialogue-main"><strong>{selectedCityPerson.name} · {selectedCityPerson.role}</strong><p>{cityConversation || selectedCityPerson.line}</p><div className="city-chat-quick-actions"><button type="button" onClick={() => answerCityPerson('How are you feeling today?')}>How are you?</button><button type="button" onClick={() => answerCityPerson('What do you do for work?')}>Tell me about your work</button><button type="button" onClick={() => planCityMeetup('cafe')}>Have tea ☕</button><button type="button" onClick={() => planCityMeetup('park')}>Visit the park 🌳</button><button type="button" onClick={visitCityPerson}>Visit workplace ↗</button></div><form className="city-chat-form" onSubmit={event => { event.preventDefault(); if (!cityChatInput.trim()) return; answerCityPerson(cityChatInput); setCityChatInput(''); }}><input aria-label={'Message ' + selectedCityPerson.name} value={cityChatInput} onChange={event => setCityChatInput(event.target.value)} placeholder={'Say something to ' + selectedCityPerson.name + '…'}/><button type="submit" className="button button-plum" disabled={!cityChatInput.trim()}>Send</button></form></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close conversation">×</button></div>}
+        {selectedCityPerson && <div className="neighbor-chat-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCityResident(null); }}>
+          <aside className="neighbor-chat-panel" role="dialog" aria-modal="true" aria-label={'Chat with ' + selectedCityPerson.name}>
+            <header className="neighbor-chat-header"><span className="neighbor-chat-avatar">{selectedCityPerson.icon}</span><div><strong>{selectedCityPerson.name}</strong><small>{selectedCityPerson.role} · in your village</small></div><button type="button" onClick={() => setCityResident(null)} aria-label="Close chat">×</button></header>
+            <div className="neighbor-chat-messages" aria-live="polite">{cityConversationMessages.map((message, index) => <div key={index} className={'neighbor-chat-message ' + (message.sender === 'you' ? 'from-you' : 'from-neighbor')}><span>{message.sender === 'you' ? 'You' : selectedCityPerson.name}</span><p>{message.text}</p></div>)}</div>
+            <div className="neighbor-chat-suggestions"><button type="button" onClick={() => answerCityPerson('How are you feeling today?')}>How are you?</button><button type="button" onClick={() => answerCityPerson('Tell me about the village.')}>Tell me about the village</button><button type="button" onClick={() => planCityMeetup('cafe')}>Meet for tea ☕</button><button type="button" onClick={() => planCityMeetup('park')}>Walk together 🌳</button><button type="button" onClick={visitCityPerson}>Visit workplace ↗</button></div>
+            <form className="city-chat-form neighbor-chat-compose" onSubmit={event => { event.preventDefault(); if (!cityChatInput.trim()) return; answerCityPerson(cityChatInput); setCityChatInput(''); }}>
+              <input aria-label={'Message ' + selectedCityPerson.name} value={cityChatInput} onChange={event => setCityChatInput(event.target.value)} placeholder={'Message ' + selectedCityPerson.name + '…'}/>
+              <button type="submit" className="button button-plum" disabled={!cityChatInput.trim()}>Send</button>
+            </form>
+          </aside>
+        </div>}
         {renderCampusCommons()}
       </div>
     </section>
-    <div className="city-section-heading"><div><span className="eyebrow">YOUR DISTRICTS</span><h2>Choose a place to step inside</h2></div><span>Every pin opens a destination ↗</span></div>
+    <div className="city-section-heading"><div><span className="eyebrow">AROUND THE VILLAGE</span><h2>Choose a place to visit</h2></div><span>Small places, close to home ↗</span></div>
     <div className="location-grid">{locations.map(loc => <button type="button" key={loc.id} className={'location-card ' + (selectedLocation === loc.id ? 'selected' : '')} aria-label={'Open ' + loc.name} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }}><div className={'location-illustration ' + loc.color}><CityLandmark id={loc.id}/></div><div className="location-card-copy"><span className="eyebrow">{loc.type}</span><h3>{loc.name}</h3><p>{loc.desc}</p><span className="location-enter">Open this place <b>↗</b></span></div></button>)}</div>
     <section className="location-detail panel"><div className={'location-detail-icon ' + currentLocation.color}>{currentLocation.icon}</div><div className="location-detail-copy"><span className="eyebrow">READY WHEN YOU ARE · {currentLocation.type}</span><h2>{currentLocation.name}</h2><p>{currentLocation.activity}</p></div><button className="button button-plum" onClick={() => setOpenLocation(true)}>Open location <span>↗</span></button></section>
     {openLocation && <div className="city-location-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpenLocation(false); }}>
       <section className="city-location-modal" role="dialog" aria-modal="true" aria-labelledby="city-location-title">
-        <header className="city-location-heading"><div><span className="eyebrow">{currentLocation.type} · YOUR CITY</span><h2 id="city-location-title">{currentLocation.name}</h2><p>{currentLocation.desc}</p></div><button type="button" className="city-location-close" aria-label="Close location" onClick={() => setOpenLocation(false)}>×</button></header>
-        <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' apartment-scene-entry' : '')} role="button" tabIndex={0} aria-label={'Enter ' + currentLocation.name} onClick={() => { if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (currentLocation.id === 'home') enterApartment(); else continueToLocation(); } }}>
-          <CityLandmark id={currentLocation.id}/><span className="scene-stamp">{currentLocation.type}</span><span className="scene-enter-apartment">Enter {currentLocation.name} <b>↗</b></span>
+        <header className="city-location-heading"><div><span className="eyebrow">{currentLocation.type} · your village</span><h2 id="city-location-title">{currentLocation.name}</h2><p>{currentLocation.desc}</p></div><button type="button" className="city-location-close" aria-label="Close location" onClick={() => setOpenLocation(false)}>×</button></header>
+        <div className={'city-scene-illustration scene-' + currentLocation.id + (currentLocation.id === 'home' ? ' pet-playground-entry' : '')} aria-label={currentLocation.name}>
+          <CityLandmark id={currentLocation.id}/><span className="scene-stamp">{currentLocation.type}</span>{currentLocation.id !== 'home' && <span className="scene-enter-apartment">Visit {currentLocation.name} <b>↗</b></span>}
         </div>
-        <div className="city-location-footer">{campusMeetup && campusMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CAMPUS_CLASSMATES.find(item => item.id === campusMeetup.friendId)?.name} is meeting you here.</strong><p>You have made plans to spend a little time together. Choose your next activity when you arrive.</p></div>}{cityMeetup && cityMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CITY_RESIDENTS.find(item => item.id === cityMeetup.personId)?.name} is meeting you here.</strong><p>You made plans together. Your friend is now at this destination.</p></div>}{cityTransitMessage && <div className="campus-meetup-note"><strong>{cityTransitMessage}</strong><p>City transport is part of your journey. Choose an activity when you arrive.</p></div>}<div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.id === 'home' ? 'Step inside, move between rooms and make this one-bedroom flat yours.' : currentLocation.activity}</p></div><div className="city-location-actions">{cityMeetup && cityMeetup.locationId === currentLocation.id && <button type="button" className="button button-soft" onClick={()=>{openCityPerson(cityMeetup.personId);setOpenLocation(false);}}>Talk to {CITY_RESIDENTS.find(item=>item.id===cityMeetup.personId)?.name}</button>}<button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to city</button>{currentLocation.id === 'home' ? <button type="button" className="button button-plum" onClick={enterApartment}>Enter apartment <span>↗</span></button> : <button type="button" className="button button-plum" onClick={continueToLocation}>Enter {currentLocation.name} <span>↗</span></button>}</div></div>
+        {currentLocation.id === 'home' ? <PetPlayground pet={data.pet} onPetChange={pet => setData(current => ({ ...current, pet }))} onActivityChange={setPetActivity}/> : <div className="city-location-footer">{campusMeetup && campusMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CAMPUS_CLASSMATES.find(item => item.id === campusMeetup.friendId)?.name} is meeting you here.</strong><p>You have made plans to spend a little time together. Choose your next activity when you arrive.</p></div>}{cityMeetup && cityMeetup.locationId === currentLocation.id && <div className="campus-meetup-note"><strong>{CITY_RESIDENTS.find(item => item.id === cityMeetup.personId)?.name} is meeting you here.</strong><p>You made plans together. Your friend is now at this destination.</p></div>}{cityTransitMessage && <div className="campus-meetup-note"><strong>{cityTransitMessage}</strong><p>Choose an activity when you arrive.</p></div>}<div><span className="eyebrow">YOUR NEXT STEP</span><p>{currentLocation.activity}</p></div><div className="city-location-actions"><button type="button" className="button button-soft" onClick={() => setOpenLocation(false)}>Back to village</button><button type="button" className="button button-plum" onClick={continueToLocation}>Continue <span>↗</span></button></div></div>}
       </section>
     </div>}
-    <Apartment open={apartmentOpen} onClose={() => setApartmentOpen(false)} data={data.apartment} update={change => setData(current => ({ ...current, apartment: change(current.apartment) }))} completedTasks={completed} pet={data.pet} />
   </>;
   const renderPet = () => <>
-    <PetCompanion pet={data.pet} onPetChange={pet => setData(current => ({ ...current, pet }))} completedQuests={completed}/>
+    <PetCompanion pet={data.pet} onPetChange={pet => setData(current => ({ ...current, pet }))} onActivityChange={setPetActivity} completedQuests={completed}/>
     <section className="pet-studio panel">
-      <div className="pet-studio-copy"><span className="eyebrow">YOUR LITTLE SIDEKICK</span><h2>Meet your pet.</h2><p>Your pet lives in your city and appears beside your neighbourhood map. Give them a name and a personality.</p>
+      <div className="pet-studio-copy"><span className="eyebrow">YOUR LITTLE SIDEKICK</span><h2>Meet your pet.</h2><p>Your pet lives in your village and appears beside your neighbourhood map. Give them a name and a personality.</p>
         <div className="pet-studio-preview"><div className="pet-studio-art"><PetArtwork pet={data.pet}/></div><div><strong>{data.pet.name}</strong><small>{data.pet.breed || data.pet.type} · {data.pet.mood}</small></div></div>
       </div>
       <div className="pet-studio-controls">
@@ -1063,7 +1074,7 @@ export default function App() {
     </aside>
     {mobileMenu && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileMenu(false)}/>}
     <main className="main-area"><header className="topbar"><button className="mobile-menu-button" onClick={() => setMobileMenu(true)} aria-label="Open menu"><span aria-hidden="true">⋮</span></button><div className="breadcrumb"><span>HOME CENTRAL</span><i>/</i><strong>{pageTitle}</strong></div><div className="topbar-actions"><div className="top-date">{formatDate(today, { weekday: 'short', day: 'numeric', month: 'short' })}</div><button className="top-icon-button" onClick={() => setShowNotifications(v => !v)} aria-label="Notifications"><span className="top-icon-glyph" aria-hidden="true">☘</span>{pending.length > 0 && <i/>}</button><button className="top-add-button" onClick={() => { setEditingTaskId(null); setTaskForm({ title: '', date: today, time: '', category: 'Personal', priority: 'Medium', notes: '' }); setShowAdd(true); }}>＋ <span>Quick add</span></button></div>{showNotifications && <div className="notification-popover"><div className="panel-heading"><div><span className="eyebrow">YOUR INBOX</span><h3>Little reminders</h3></div><button className="icon-button" onClick={() => setShowNotifications(false)}>×</button></div>{upcoming.slice(0, 3).map(t => <div className="popover-reminder" key={t.id}><span className={`category-dot ${categoryClass(t.category)}`}/><div><strong>{t.title}</strong><small>{formatDate(t.date)}</small></div></div>)}<button className="text-link" onClick={() => navigate('reminders')}>Open reminders ↗</button></div>}</header>
-      <div className="page-content">{renderPage()}</div><footer className="app-footer"><span>HOME CENTRAL</span><span>Your life. Your city. Your next quest. <i>✦</i></span><span>MADE FOR YOUR NEXT CHAPTER</span></footer>
+      <div className="page-content">{renderPage()}</div><footer className="app-footer"><span>HOME CENTRAL</span><span>Your life. your village. Your next quest. <i>✦</i></span><span>MADE FOR YOUR NEXT CHAPTER</span></footer>
     </main>
     {showAdd && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setShowAdd(false); }}><form className="task-modal" onSubmit={addTask}><div className="modal-heading"><div><span className="eyebrow">ADD TO YOUR STORY</span><h2>{editingTaskId ? 'Edit your task' : 'Create a task or quest'}</h2></div><button type="button" className="icon-button" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>×</button></div><label className="field-label">What needs to get done?<input autoFocus value={taskForm.title} onChange={e => setTaskForm(f => ({ ...f, title: e.target.value }))} placeholder="Give your next quest a name..." required/></label><div className="field-row"><label className="field-label">Date<input type="date" value={taskForm.date} onChange={e => setTaskForm(f => ({ ...f, date: e.target.value }))} required/></label><label className="field-label">Time (optional)<input type="time" value={taskForm.time} onChange={e => setTaskForm(f => ({ ...f, time: e.target.value }))}/></label></div><div className="field-row"><label className="field-label">Category<select value={taskForm.category} onChange={e => setTaskForm(f => ({ ...f, category: e.target.value as Category }))}>{categoryList.map(c => <option key={c}>{c}</option>)}</select></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e => setTaskForm(f => ({ ...f, priority: e.target.value as Task['priority'] }))}><option>Low</option><option>Medium</option><option>High</option></select></label></div><div className="field-row"><label className="field-label">Notes (optional)<input value={taskForm.notes} onChange={e => setTaskForm(f => ({ ...f, notes: e.target.value }))} placeholder="A little more detail..."/></label></div><div className="modal-actions"><button type="button" className="button button-soft" onClick={() => { setShowAdd(false); setEditingTaskId(null); }}>Cancel</button><button type="submit" className="button button-plum">{editingTaskId ? 'Save changes' : 'Save to my calendar'} <span>✦</span></button></div></form></div>}
     {toast && <div className="toast-message"><span>✦</span>{toast}</div>}
