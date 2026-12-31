@@ -249,8 +249,8 @@ export function CharacterFigure({ character, large = false, expressionOverride }
                   ? 'M109 164 Q128 151 150 159 Q172 151 191 164 L190 307 Q150 320 110 307Z'
                   : 'M108 164 Q127 151 150 159 Q173 151 192 164 L189 291 Q150 303 111 291Z';
 
-  const legLeft = 'M119 289 Q133 298 149 293 L151 410 Q148 436 143 463 L137 581 Q126 589 114 582 L121 462 Q126 435 122 410 Q112 348 119 289Z';
-  const legRight = 'M181 293 Q197 298 181 289 Q188 348 178 410 Q174 435 179 462 L186 582 Q174 589 163 581 L157 463 Q152 436 149 410 L151 293Z';
+  const legLeft = 'M150 293 Q130 298 114 283 L122 410 Q126 435 121 462 L114 582 Q126 590 137 582 L143 463 Q148 436 150 410Z';
+  const legRight = 'M150 293 Q170 298 186 283 L178 410 Q174 435 179 462 L186 582 Q174 590 163 582 L157 463 Q152 436 150 410Z';
 
   return (
     <div className={'avatar-art character-illustration hc-character-rig' + (large ? ' avatar-large' : '')} aria-label={character.name + ' customizable animated character'}>
