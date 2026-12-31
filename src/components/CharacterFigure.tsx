@@ -229,7 +229,7 @@ export function CharacterFigure({ character, large = false, expressionOverride, 
             <g data-part="top" stroke="#30272b" strokeWidth="2.5" strokeLinejoin="round">
               <path d={topPath} fill={'url(#' + id + '-top)'}/>
               {topStyle === 'Checked jacket' && <g>
-                <path d="M104 266 L144 291 L132 339 L111 321 L116 417 M216 266 L176 291 L188 339 L209 321 L204 417" fill="url(#' + id + '-checks)' stroke="#30272b"/>
+                <path d="M104 266 L144 291 L132 339 L111 321 L116 417 M216 266 L176 291 L188 339 L209 321 L204 417" fill={'url(#' + id + '-checks)'} stroke="#30272b"/>
                 <path d="M145 254 L160 292 L175 254 L165 346 L155 346Z" fill="#f0e8dc"/>
                 <path d="M160 346 L160 419" stroke="#665b5c" strokeWidth="1.5"/>
                 <path d="M112 380 Q160 391 208 380" fill="none" stroke="#3d3437" strokeWidth="1.5"/>
