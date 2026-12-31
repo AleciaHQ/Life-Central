@@ -288,9 +288,11 @@ function Avatar({ character, large = false }: { character: Character; large?: bo
     </svg>
   </div>;
 }
+type CakeColours = { body: string; icing: string; base: string; candle: string };
+
 function AchievementCake({ candles }: { candles: number }) {
   const count = Math.max(0, Math.min(12, candles));
-  const [colours, setColours] = useState(() => {
+  const [colours, setColours] = useState<CakeColours>(() => {
     try {
       const saved = localStorage.getItem('life-central-cake-style-v1');
       return saved ? { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7', ...JSON.parse(saved) } : { body: '#bd9ac7', icing: '#f1dce8', base: '#896e9e', candle: '#b69ac7' };
@@ -301,7 +303,7 @@ function AchievementCake({ candles }: { candles: number }) {
   useEffect(() => {
     try { localStorage.setItem('life-central-cake-style-v1', JSON.stringify(colours)); } catch { /* Keep the current cake even when storage is unavailable. */ }
   }, [colours]);
-  const updateColour = (key: keyof typeof colours, value: string) => setColours(current => ({ ...current, [key]: value }));
+  const updateColour = (key: keyof CakeColours, value: string) => setColours((current: CakeColours) => ({ ...current, [key]: value }));
   return <div className="achievement-cake-wrap">
     <div className="achievement-cake-copy"><span className="eyebrow">A LITTLE CELEBRATION</span><h2>Every win deserves a candle.</h2><p>Each achievement you unlock lights another candle. Choose the colours and make your celebration cake your own.</p><strong>{candles} {candles === 1 ? 'candle' : 'candles'} lit</strong>
       <div className="cake-customizer" aria-label="Customize your achievement cake">

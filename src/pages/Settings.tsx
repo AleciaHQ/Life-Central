@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { applyTheme } from '../lib/theme';
 
@@ -45,17 +45,21 @@ function saveAppearance(value: Appearance) {
 
 export function Settings() {
   const [s, setS] = useState<Appearance>(readAppearance);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const userEdited = useRef(false);
 
   useEffect(() => {
     applyTheme(s.theme, s.palette, s.font, s.extras);
     let active = true;
-    supabase.from('profiles').select('theme, palette, font, extras').maybeSingle()
-      .then(({ data, error }) => {
+    const loadRemoteAppearance = async () => {
+      let hasLocalPreference = false;
+      try { hasLocalPreference = Boolean(localStorage.getItem(APPEARANCE_KEY)); } catch { /* Continue with account preferences. */ }
+      try {
+        const { data, error } = await supabase.from('profiles').select('theme, palette, font, extras').maybeSingle();
         if (!active) return;
-        if (data) {
+        if (data && !hasLocalPreference && !userEdited.current) {
           const next: Appearance = {
             theme: data.theme || START.theme,
             palette: data.palette || START.palette,
@@ -68,13 +72,13 @@ export function Settings() {
         } else if (error) {
           setMessage('Your appearance is being kept on this device.');
         }
-        setReady(true);
-      })
-      .catch(() => {
-        if (!active) return;
-        setMessage('Your appearance is being kept on this device.');
-        setReady(true);
-      });
+      } catch {
+        if (active) setMessage('Your appearance is being kept on this device.');
+      } finally {
+        if (active) setReady(true);
+      }
+    };
+    void loadRemoteAppearance();
     return () => { active = false; };
   }, []);
 
@@ -84,6 +88,7 @@ export function Settings() {
   }, [s]);
 
   const change = (patch: Partial<Appearance>) => {
+    userEdited.current = true;
     const next = { ...s, ...patch };
     setS(next);
     applyTheme(next.theme, next.palette, next.font, next.extras);
