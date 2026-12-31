@@ -478,7 +478,7 @@ export default function App() {
   useEffect(() => { if (toast) { const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); } return undefined; }, [toast]);
   useEffect(() => { setCharacterDraft(data.character); }, [data.character]);
   useEffect(() => {
-    if (page === 'character' && JSON.stringify(characterDraft) !== JSON.stringify(data.character)) {
+    if (page === 'pet' && JSON.stringify(characterDraft) !== JSON.stringify(data.character)) {
       setData(current => ({ ...current, character: characterDraft }));
     }
   }, [characterDraft, page]);
@@ -757,8 +757,7 @@ export default function App() {
         {locations.map(loc => <button type="button" key={loc.id} className={'city-map-spot map-' + loc.id} onClick={() => { setSelectedLocation(loc.id); setOpenLocation(true); setCityResident(null); }} aria-label={'Visit ' + loc.name}>
           <span className="city-map-building"><CityLandmark id={loc.id}/></span><strong>{loc.name}</strong><small>Explore ↗</small>
         </button>)}
-        <button type="button" className="city-map-pet" onClick={() => navigate('character')} aria-label={'Visit ' + data.pet.name + ' the ' + data.pet.type}><PetArtwork pet={data.pet} small/><small>{data.pet.name}</small></button>
-        <button type="button" className="city-map-player" onClick={() => navigate('character')} aria-label="Open your character studio"><Avatar character={data.character} large/><small>{data.character.name} · you</small></button>
+        <button type="button" className="city-map-pet" onClick={() => navigate('pet')} aria-label={'Visit ' + data.pet.name + ' the ' + data.pet.type}><PetArtwork pet={data.pet} small/><small>{data.pet.name}</small></button>
       </div>
       <div className="city-neighbours">
         <div className="city-neighbours-heading"><div><span className="eyebrow">PEOPLE AROUND THE CITY</span><h3>Meet your neighbours</h3></div><span>Little conversations make a city feel alive.</span></div>
