@@ -93,7 +93,7 @@ export function Settings() {
         <h2>Background shapes</h2>{chips(s.extras.backdrop ?? 'circles', [['circles', 'Circles'], ['stars', 'Stars'], ['hearts', 'Hearts'], ['none', 'Plain']], (v) => extra('backdrop', v))}
         <h2>Background</h2>{chips(s.extras.background ?? 'tint', BACKGROUNDS, (v) => extra('background', v))}
         <h2>Mode</h2>{chips(s.theme, MODES, (v) => setS({ ...s, theme: v }))}
-        <h2>Font</h2>{chips(s.font, FONTS, (v) => setS({ ...s, font: v }))}
+        <h2>Font for the whole app</h2><p className="settings-font-note">Choose one typeface. Your choice applies across Home, Calendar, Reading Room, Academics, Bible, Habits and Settings.</p>{chips(s.font, FONTS, (v) => setS({ ...s, font: v }))}
       </section>
       <section>
         <h2>How to use Life Central</h2>
