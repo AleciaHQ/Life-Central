@@ -1019,3 +1019,22 @@ svg text{font-family:var(--hc-font)!important}
 
 /* Book descriptions are part of the cover card's reading details. */
 .rr-current-book-info .rr-book-blurb{color:#93879b;font-size:8px;line-height:1.45}
+
+
+/* Finish the room-specific atmosphere and make the apartment preview clearly enterable. */
+.apartment-scene-entry{cursor:zoom-in;position:relative;transition:filter .2s,transform .2s}
+.apartment-scene-entry:hover{filter:saturate(1.08);transform:scale(1.005)}
+.apt-room-scene.apt-living{background:linear-gradient(145deg,#f0e7ef 0%,#e7eaf2 56%,#d5d2dc 100%)}
+.apt-room-scene.apt-bedroom{background:linear-gradient(145deg,#eee5f3 0%,#e5e9f2 55%,#d6cbdc 100%)}
+.apt-room-scene.apt-kitchen{background:linear-gradient(145deg,#e8edf1 0%,#e6eee7 58%,#d4d8d1 100%)}
+.apt-room-scene.apt-bathroom{background:linear-gradient(145deg,#e5edf1 0%,#edf0f3 52%,#d0dfe1 100%)}
+.apt-room-scene.apt-bedroom .apt-wall-art{right:12%;top:13%;background:linear-gradient(140deg,#f6e8ee,#d8cce7)}
+.apt-room-scene.apt-kitchen .apt-wall-art{right:17%;top:14%;width:16%;height:20%;background:linear-gradient(140deg,#e9eee2,#cbd9c9)}
+.apt-room-scene.apt-bathroom .apt-window{left:11%;width:20%;height:43%;background:linear-gradient(180deg,#d2e8f0,#f0f4f5 68%,#c0d5cc)}
+.apt-room-scene.apt-bathroom .apt-wall-art{width:23%;height:30%;right:17%;top:13%;background:linear-gradient(140deg,#f9f7f2,#dce7e9)}
+.apt-room-furniture .apt-placed-item{border:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.apt-room-furniture .apt-placed-item>span{display:grid;min-width:66px;min-height:58px;place-items:center;padding:5px 9px;border:1px solid rgba(255,255,255,.52);border-radius:17px;background:rgba(255,255,255,.36);box-shadow:0 9px 20px rgba(54,42,64,.12);font-size:clamp(34px,4.5vw,53px)}
+.apt-room-furniture .apt-placed-item>small{padding:4px 7px;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:rgba(255,255,255,.78);color:#67576f;font-size:7px}
+.apt-room-furniture .apt-placed-item>button{opacity:.88}
+.apt-room-furniture .apt-placed-item>button:hover{opacity:1;transform:scale(1.08)}
+.apt-room-scene.apt-bathroom .apt-placed-item>span{background:rgba(255,255,255,.5)}
