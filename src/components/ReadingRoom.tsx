@@ -8,7 +8,6 @@ export type ReadingBook = {
   progress: number;
   status: 'Reading' | 'Want to read' | 'Completed';
   category?: string;
-  description?: string;
   totalPages?: number | null;
   page?: number | null;
   colour?: string;
@@ -55,7 +54,6 @@ type BookDraft = {
   author: string;
   description: string;
   category: string;
-  description: string;
   status: ReadingBook['status'];
   totalPages: string;
   page: string;
@@ -218,7 +216,6 @@ export function ReadingRoom({ data, update, today, notify }: {
       author: book.author || '',
       description: book.description || '',
       category: book.category || 'Other',
-      description: book.description || '',
       status: book.status,
       totalPages: book.totalPages ? String(book.totalPages) : '',
       page: book.page === null || book.page === undefined ? '' : String(book.page),
@@ -243,7 +240,6 @@ export function ReadingRoom({ data, update, today, notify }: {
       author: bookDraft.author.trim() || 'Author not added',
       description: bookDraft.description.trim(),
       category: bookDraft.category,
-      description: bookDraft.description.trim(),
       status: bookDraft.status,
       totalPages: totalPages || null,
       page: totalPages > 0 ? page : null,
