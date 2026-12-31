@@ -2,53 +2,77 @@ import type { CSSProperties } from 'react';
 
 export type LifeWheelScores = Record<string, number>;
 export const LIFE_WHEEL_AREAS = [
-  { id: 'health', name: 'Health', icon: '♡', prompt: 'Energy, movement, rest and wellbeing.' },
-  { id: 'career', name: 'Career & study', icon: '✦', prompt: 'Work, education, skills and direction.' },
-  { id: 'money', name: 'Finances', icon: '＄', prompt: 'Saving, spending and financial confidence.' },
-  { id: 'relationships', name: 'Relationships', icon: '♡', prompt: 'Family, friendships and meaningful connection.' },
-  { id: 'personal', name: 'Personal growth', icon: '✧', prompt: 'Learning, confidence and self-development.' },
-  { id: 'spiritual', name: 'Spiritual life', icon: '✝', prompt: 'Faith, prayer, values and inner peace.' },
-  { id: 'fun', name: 'Fun & recreation', icon: '☼', prompt: 'Joy, hobbies, adventure and rest.' },
-  { id: 'environment', name: 'Home & environment', icon: '⌂', prompt: 'Your home, routines and surroundings.' },
+  { id: 'health', name: 'Health', short: 'Health', icon: '♡', prompt: 'Energy, movement, rest and wellbeing.' },
+  { id: 'career', name: 'Career & study', short: 'Career', icon: '✦', prompt: 'Work, education, skills and direction.' },
+  { id: 'money', name: 'Finances', short: 'Money', icon: '＄', prompt: 'Saving, spending and financial confidence.' },
+  { id: 'relationships', name: 'Relationships', short: 'Friends', icon: '♡', prompt: 'Family, friendships and meaningful connection.' },
+  { id: 'personal', name: 'Personal growth', short: 'Growth', icon: '✧', prompt: 'Learning, confidence and self-development.' },
+  { id: 'spiritual', name: 'Spiritual life', short: 'Faith', icon: '✝', prompt: 'Faith, prayer, values and inner peace.' },
+  { id: 'fun', name: 'Fun & recreation', short: 'Fun', icon: '☼', prompt: 'Joy, hobbies, adventure and rest.' },
+  { id: 'environment', name: 'Home & environment', short: 'Home', icon: '⌂', prompt: 'Your home, routines and surroundings.' },
 ] as const;
 export const DEFAULT_LIFE_WHEEL: LifeWheelScores = Object.fromEntries(LIFE_WHEEL_AREAS.map((area) => [area.id, 5]));
 
-function point(index: number, value: number, centre = 185, radius = 122) {
-  const angle = (Math.PI * 2 * index) / LIFE_WHEEL_AREAS.length - Math.PI / 2;
-  const distance = (Math.max(0, Math.min(10, value)) / 10) * radius;
-  return [centre + Math.cos(angle) * distance, centre + Math.sin(angle) * distance];
-}
-const polygon = (values: number[]) => values.map((value, index) => point(index, value).map((part) => part.toFixed(1)).join(',')).join(' ');
+const orbitGroups = [
+  { id: 'inner', radius: 72, speed: 'inner', areas: ['health', 'career'], angles: [-90, 90] },
+  { id: 'middle', radius: 116, speed: 'middle', areas: ['money', 'relationships', 'personal'], angles: [-90, 30, 150] },
+  { id: 'outer', radius: 157, speed: 'outer', areas: ['spiritual', 'fun', 'environment'], angles: [-90, 30, 150] },
+] as const;
+const planetColours = ['#82b8ae', '#9b83bd', '#e5b66e', '#d78ca0', '#7da2ca', '#a58bc0', '#e59b70', '#86a87d'];
+const scoreValue = (value: unknown) => Math.max(0, Math.min(10, Number(value ?? 5)));
 
 export function LifeWheel({ scores, update }: { scores: LifeWheelScores; update: (area: string, score: number) => void }) {
-  const values = LIFE_WHEEL_AREAS.map((area) => Math.max(0, Math.min(10, Number(scores[area.id] ?? 5))));
+  const values = LIFE_WHEEL_AREAS.map((area) => scoreValue(scores[area.id]));
   const average = values.reduce((sum, value) => sum + value, 0) / values.length;
   const dateLabel = new Intl.DateTimeFormat('en-JM', { month: 'long', year: 'numeric', timeZone: 'America/Jamaica' }).format(new Date());
+  const areaById = Object.fromEntries(LIFE_WHEEL_AREAS.map(area => [area.id, area]));
   return (
     <div className="life-wheel-page">
-      <section className="page-intro"><div><span className="eyebrow">YOUR PERSONAL CHECK-IN · {dateLabel.toUpperCase()}</span><h1>Your Life Wheel.</h1><p>Rate each area as it feels right now. This is a reflection tool, not a scorecard or a judgement.</p></div><span className="life-wheel-average"><strong>{average.toFixed(1)}</strong><small>OUT OF 10</small></span></section>
+      <section className="page-intro"><div><span className="eyebrow">YOUR PERSONAL CHECK-IN · {dateLabel.toUpperCase()}</span><h1>Your Life Wheel.</h1><p>Each part of your life has its own orbit. Watch the planets move, then rate how each area feels right now.</p></div><span className="life-wheel-average"><strong>{average.toFixed(1)}</strong><small>OUT OF 10</small></span></section>
       <div className="life-wheel-layout">
         <section className="panel life-wheel-chart-panel">
-          <div className="panel-heading"><div><span className="eyebrow">A VIEW OF YOUR LIFE</span><h2>Balance at a glance</h2><p className="panel-subtitle">A wider, rounder shape means these areas feel more balanced to you.</p></div><span className="round-soft-icon">✧</span></div>
-          <svg className="life-wheel-chart" viewBox="0 0 370 370" role="img" aria-label="Radar chart of your eight life areas">
-            <defs><radialGradient id="lifeWheelBackdrop"><stop offset="0%" stopColor="#ffffff"/><stop offset="72%" stopColor="#faf5fc"/><stop offset="100%" stopColor="#f1e9f5"/></radialGradient><radialGradient id="lifeWheelArea"><stop offset="0%" stopColor="#c7a8d8" stopOpacity=".18"/><stop offset="100%" stopColor="#9071a5" stopOpacity=".55"/></radialGradient><filter id="lifeWheelGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-            <circle cx="185" cy="185" r="166" fill="url(#lifeWheelBackdrop)" stroke="#e6d9ec" strokeWidth="1.5"/>
-            <g className="life-wheel-orbiting-axis" aria-hidden="true"><ellipse cx="185" cy="185" rx="151" ry="42" fill="none" stroke="#c9b3d4" strokeWidth="2" strokeDasharray="8 7"/><circle cx="336" cy="185" r="8" fill="#b18ac5" stroke="#fff" strokeWidth="3"/><circle cx="34" cy="185" r="5" fill="#e5bf84" stroke="#fff" strokeWidth="2"/></g>
-            {[2,4,6,8,10].map((level) => <polygon key={level} points={polygon(Array(8).fill(level))} fill="none" stroke="#e9e2ed" strokeWidth="1"/>)}
-            {LIFE_WHEEL_AREAS.map((area,index) => { const [x,y]=point(index,10); return <line key={area.id} x1="185" y1="185" x2={x} y2={y} stroke="#e9e2ed" strokeWidth="1"/>; })}
-            <polygon points={polygon(values)} fill="url(#lifeWheelArea)" stroke="#9679a4" strokeWidth="3" strokeLinejoin="round" filter="url(#lifeWheelGlow)"/>
-            {values.map((value,index) => { const [x,y]=point(index,value); return <circle key={index} cx={x} cy={y} r="5" fill="#8e719c" stroke="white" strokeWidth="2"/>; })}
-            {LIFE_WHEEL_AREAS.map((area,index) => { const [x,y]=point(index,12,185,158); return <text key={area.id} x={x} y={y} textAnchor="middle" dominantBaseline="middle">{area.name}</text>; })}
-            <circle cx="185" cy="185" r="32" fill="#f8f2fa" stroke="#d9c9e2" strokeWidth="1.5"/>
-            <text x="185" y="180" textAnchor="middle" className="life-wheel-centre">YOU</text>
-            <text x="185" y="197" textAnchor="middle" className="life-wheel-centre-sub">{average.toFixed(1)} / 10</text>
-          </svg>
-          <div className="life-wheel-chart-foot"><span><i/> Your current ratings</span><small>Updated automatically when you change a score.</small></div>
+          <div className="panel-heading"><div><span className="eyebrow">YOUR LIFE IN MOTION</span><h2>A little universe of you</h2><p className="panel-subtitle">Every planet represents one part of your life. Each orbit moves at its own pace.</p></div><span className="round-soft-icon">✧</span></div>
+          <div className="life-wheel-system-wrap">
+            <svg className="life-wheel-system" viewBox="0 0 370 370" role="img" aria-label="Eight life areas revolving around you like planets around a sun">
+              <defs>
+                <radialGradient id="lifeSun"><stop offset="0%" stopColor="#fff8d9"/><stop offset="72%" stopColor="#f4c879"/><stop offset="100%" stopColor="#e4a85e"/></radialGradient>
+                <radialGradient id="lifeSpace"><stop offset="0%" stopColor="#fff" stopOpacity=".92"/><stop offset="100%" stopColor="#f4eff8" stopOpacity=".98"/></radialGradient>
+                <filter id="lifePlanetGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <circle cx="185" cy="185" r="178" fill="url(#lifeSpace)" stroke="#eee5f1"/>
+              {Array.from({length:32},(_,i)=>{const x=16+((i*47)%338);const y=18+((i*83)%334);return <circle key={i} cx={x} cy={y} r={i%4===0?1.6:1} fill="#c9b8d1" opacity={i%3===0?.7:.38}/>;})}
+              {orbitGroups.map(group => <g key={group.id} className={'life-orbit-track orbit-' + group.speed}>
+                <circle cx="185" cy="185" r={group.radius} fill="none" stroke="#cbbbd5" strokeWidth="1.2" strokeDasharray="3 7" opacity=".72"/>
+                {group.areas.map((id,index)=>{
+                  const area=areaById[id];
+                  const angle=group.angles[index]*Math.PI/180;
+                  const x=185+Math.cos(angle)*group.radius;
+                  const y=185+Math.sin(angle)*group.radius;
+                  const areaIndex=LIFE_WHEEL_AREAS.findIndex(item=>item.id===id);
+                  const value=scoreValue(scores[id]);
+                  return <g key={id} transform={'translate('+x.toFixed(2)+' '+y.toFixed(2)+')'}>
+                    <g className={'life-planet-content face-' + group.speed} filter="url(#lifePlanetGlow)">
+                      <circle r="27" fill={planetColours[areaIndex]} stroke="#fff" strokeWidth="3"/>
+                      <circle cx="-8" cy="-10" r="7" fill="#fff" opacity=".2"/>
+                      <text x="0" y="-1" textAnchor="middle" className="life-planet-name">{area.short}</text>
+                      <text x="0" y="12" textAnchor="middle" className="life-planet-score">{value}/10</text>
+                    </g>
+                    <title>{area.name}: {value} out of 10</title>
+                  </g>;
+                })}
+              </g>)}
+              <circle cx="185" cy="185" r="39" fill="#f0d59d" opacity=".22"/>
+              <circle cx="185" cy="185" r="31" fill="url(#lifeSun)" stroke="#fff" strokeWidth="3" filter="url(#lifePlanetGlow)"/>
+              <path d="M185 160 L188 177 L205 185 L188 189 L185 207 L181 190 L165 185 L181 178Z" fill="#fff7df" opacity=".8"/>
+              <text x="185" y="221" textAnchor="middle" className="life-sun-label">YOU</text>
+            </svg>
+          </div>
+          <div className="life-wheel-chart-foot"><span><i/> Your current ratings</span><small>The planets orbit at different speeds.</small></div>
         </section>
         <section className="panel life-wheel-scores">
-          <div className="panel-heading"><div><span className="eyebrow">YOUR EIGHT AREAS</span><h2>How does each feel?</h2></div><span className="round-soft-icon">◷</span></div>
+          <div className="panel-heading"><div><span className="eyebrow">YOUR EIGHT PLANETS</span><h2>How does each feel?</h2></div><span className="round-soft-icon">◷</span></div>
           {LIFE_WHEEL_AREAS.map((area) => {
-            const value = Math.max(0, Math.min(10, Number(scores[area.id] ?? 5)));
+            const value = scoreValue(scores[area.id]);
             return <div className="life-wheel-score-row" key={area.id}>
               <div className="life-wheel-score-heading"><span className="life-wheel-icon">{area.icon}</span><div><strong>{area.name}</strong><small>{area.prompt}</small></div><b>{value}/10</b></div>
               <input aria-label={area.name + ' score out of 10'} type="range" min="0" max="10" step="1" value={value} onChange={(event) => update(area.id, Number(event.target.value))} style={{ '--wheel-progress': (value * 10) + '%' } as CSSProperties}/>
