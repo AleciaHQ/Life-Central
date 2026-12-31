@@ -196,7 +196,12 @@ export function CharacterStudio({ character, onChange, onSave }: Props) {
       case 'Accessories':
         return <>{selectField('Glasses', 'glasses', character.glasses || 'None', ['None', 'Glasses'])}{selectField('Hair accessory', 'hairAccessory', character.hairAccessory || 'None', ['None', 'Headband', 'Clips', 'Scarf'])}{selectField('Bag', 'handbag', character.handbag || 'None', ['None', 'Shoulder bag', 'Handbag', 'Backpack'])}</>;
       case 'Expressions':
-        return optionCards('expression', expressions, expression, 'Facial expression');
+        return <div className="hc-premium-option-grid" role="group" aria-label="Facial expressions">
+          {expressions.map(item => <button type="button" key={item} className={expression === item ? 'hc-premium-option selected' : 'hc-premium-option'} onClick={() => updateExpression(item)}>
+            <span className="hc-premium-option-art">{item === 'smiling' || item === 'happy' ? '☺' : item === 'sad' ? '☹' : item === 'surprised' ? '!' : item === 'thinking' ? '…' : item.slice(0,2).toUpperCase()}</span>
+            <span>{titleCase(item)}</span>{expression === item && <i>✓</i>}
+          </button>)}
+        </div>;
       case 'Body':
         return <>{selectField('Character base', 'gender', character.gender || 'Female', ['Female', 'Male'])}{selectField('Body silhouette', 'bodyShape', character.bodyShape || 'Athletic', ['Petite', 'Athletic', 'Curvy', 'Plus size'])}{selectField('Pose', 'pose', pose, poses)}</>;
       case 'Outfits':
