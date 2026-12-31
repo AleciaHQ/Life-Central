@@ -3152,3 +3152,23 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
  .village-banner .city-banner-copy p{max-width:200px}
  .village-playground-art{right:5%;bottom:15%;transform:scale(.65)}
 }
+
+
+/* Keep the village map genuinely small, including on narrow screens. */
+.village-mini-map{width:min(100%,276px)!important;height:276px!important;margin:8px auto 10px!important}
+.village-mini-home{width:94px!important;min-height:88px!important;padding:4px!important}
+.village-mini-home-art{width:55px!important;height:42px!important}
+.village-mini-pin{max-width:66px!important}
+.village-mini-pin small{max-width:66px!important;padding:2px 4px!important;font-size:6.5px!important}
+.village-pin-marker{width:27px!important;height:27px!important}
+.village-location-shortcuts{gap:6px!important}
+.village-location-shortcuts button{min-height:28px!important;padding:4px 7px!important}
+@media(max-width:760px){.village-mini-map{width:min(100%,264px)!important;height:264px!important}}
+@media(max-width:430px){
+ .village-mini-map{width:min(100%,252px)!important;height:252px!important}
+ .village-mini-home{width:88px!important;min-height:82px!important}
+ .village-mini-home-art{width:51px!important;height:39px!important}
+ .village-mini-pin{max-width:59px!important}
+ .village-mini-pin small{max-width:59px!important;font-size:6px!important}
+ .village-pin-marker{width:25px!important;height:25px!important}
+}
