@@ -50,11 +50,6 @@ export function PetCompanion({ pet, onPetChange, completedQuests }: Props) {
         <section className="panel pet-stats-card"><span className="eyebrow">YOUR TIME TOGETHER</span><h3>Little moments add up</h3><div><strong>{meals}</strong><small>meals served</small></div><div><strong>{playCount}</strong><small>play sessions</small></div><div><strong>{treats}</strong><small>treats remaining</small></div></section>
       </aside>
     </div>
-    <section className="pet-profile-editor panel"><div><span className="eyebrow">MAKE THEM YOURS</span><h2>Pet profile</h2><p>Choose their name, look and personality.</p></div><div className="pet-editor-fields">
-      <label className="field-label">Pet name<input value={pet.name} maxLength={20} onChange={e=>onPetChange({...pet,name:e.target.value})}/></label>
-      <label className="field-label">Pet type<select value={pet.type} onChange={e=>onPetChange({...pet,type:e.target.value as PetProfile['type']})}>{['Dog','Cat','Rabbit','Hamster','Guinea pig','Bird','Turtle','Fish'].map(x=><option key={x}>{x}</option>)}</select></label>
-      <label className="field-label">Personality<select value={pet.mood} onChange={e=>onPetChange({...pet,mood:e.target.value as PetProfile['mood']})}><option>Playful</option><option>Curious</option><option>Sleepy</option></select></label>
-      <label className="field-label">Coat colour<input type="color" value={pet.fur} onChange={e=>onPetChange({...pet,fur:e.target.value})}/></label>
-    </div></section>
+
   </section>;
 }
