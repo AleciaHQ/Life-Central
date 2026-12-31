@@ -46,7 +46,7 @@ export function JamaicaParishMap({ currentParish, currentTown, onClose, onSelect
   return (
     <section className="jamaica-picker panel" aria-label="Choose your Jamaican parish">
       <div className="jamaica-picker-heading">
-        <div><span className="eyebrow">YOUR HOME BASE · JAMAICA</span><h2>Choose your parish</h2><p>Tap a parish on the island, then choose the town you want to call your city.</p></div>
+        <div><span className="eyebrow">YOUR HOME BASE · JAMAICA</span><h2>Choose your parish</h2><p>Tap a parish on the island, then choose the town or community for your village.</p></div>
         <button type="button" className="jamaica-picker-close" onClick={onClose} aria-label="Close Jamaica map">×</button>
       </div>
       <div className="jamaica-picker-layout">
@@ -72,8 +72,8 @@ export function JamaicaParishMap({ currentParish, currentTown, onClose, onSelect
           <span className="eyebrow">SELECTED PARISH</span>
           <h3>{selected.name}</h3>
           <p>Parish capital</p>
-          <label>City or town<input value={town} maxLength={32} onChange={event => setTown(event.target.value)} /></label>
-          <button type="button" className="button button-plum" onClick={() => onSelect(selected.name, town.trim() || selected.capital)}>Make this my city <span>→</span></button>
+          <label>Village or community<input value={town} maxLength={32} onChange={event => setTown(event.target.value)} /></label>
+          <button type="button" className="button button-plum" onClick={() => onSelect(selected.name, town.trim() || selected.capital)}>Make this my village <span>→</span></button>
           <div className="jamaica-parish-list" aria-label="All fourteen parishes">
             {PARISHES.map(parish => <button type="button" key={parish.name} className={selected.name === parish.name ? 'active' : ''} onClick={() => chooseParish(parish)}><span>{parish.short}</span><small>{parish.capital}</small></button>)}
           </div>
