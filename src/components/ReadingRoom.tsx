@@ -321,6 +321,10 @@ export function ReadingRoom({ data, update, today, notify }: {
   };
 
   const selectedBook = data.books.find((book) => book.id === openBookId);
+  const bookSummaryLines = (selectedBook?.description || '').replace(/\\s+/g, ' ').split(/(?<=[.!?])\\s+/).map(line => line.trim()).filter(Boolean);
+  const bookSummaryMain = bookSummaryLines.slice(0, Math.min(2, bookSummaryLines.length)).join(' ');
+  const bookSummaryDetails = bookSummaryLines.slice(2, 5);
+  const bookSummaryTakeaway = bookSummaryLines.length > 2 ? bookSummaryLines[bookSummaryLines.length - 1] : 'As you read, notice the idea, choice or question that stays with you afterwards.';
   const dailyProgress = Math.min(100, (minutesToday / Math.max(1, goalMinutes)) * 100);
   const finishProgress = Math.min(100, (annualBooks / Math.max(1, readingPreferences.annualGoalBooks)) * 100);
 
@@ -446,6 +450,19 @@ export function ReadingRoom({ data, update, today, notify }: {
       </div><div className="rr-modal-actions"><button type="button" className="button button-soft" onClick={() => setShowBookForm(false)}>Cancel</button><button className="button button-plum" type="submit">Save book <span>✓</span></button></div></form></div>}
 
       {selectedBook && <div className="rr-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpenBookId(''); }}><section className="rr-book-detail-modal" role="dialog" aria-modal="true" aria-label={selectedBook.title}><div className="rr-modal-heading"><div><span className="eyebrow">{selectedBook.category || 'BOOK'} · YOUR LIBRARY</span><h2>{selectedBook.title}</h2></div><button type="button" className="icon-button" onClick={() => setOpenBookId('')}>×</button></div><div className="rr-book-detail-head"><BookCover book={selectedBook}/><div><p>{selectedBook.author}</p>{selectedBook.description && <p className="rr-book-description">{selectedBook.description}</p>}<span className="rr-detail-status">{selectedBook.status === 'Completed' ? 'Finished' : selectedBook.status === 'Reading' ? 'Currently reading' : 'Want to read'}</span><div className="rr-rating" aria-label={`Rated ${selectedBook.rating || 0} out of 5`}>{[1, 2, 3, 4, 5].map((star) => <button type="button" key={star} aria-label={`Rate ${star} stars`} onClick={() => updateBook(selectedBook, { rating: star })}>{star <= (selectedBook.rating || 0) ? '★' : '☆'}</button>)}</div><button className={selectedBook.favourite ? 'rr-favourite active' : 'rr-favourite'} onClick={() => updateBook(selectedBook, { favourite: !selectedBook.favourite })}>{selectedBook.favourite ? '♥ In favourites' : '♡ Add to favourites'}</button></div></div>
+        <section className="rr-book-owl-guide">
+          <div className="rr-book-owl-avatar">🦉</div>
+          <div className="rr-book-owl-copy">
+            <span className="eyebrow">THE READING OWL · BOOK EXPLAINER</span>
+            <h3>Let me break this book down.</h3>
+            {bookSummaryMain ? <>
+              <div className="rr-owl-explanation-block"><strong>In a nutshell</strong><p>{bookSummaryMain}</p></div>
+              {bookSummaryDetails.length > 0 && <div className="rr-owl-explanation-block"><strong>What to look out for</strong><ul>{bookSummaryDetails.map((line,index)=><li key={index}>{line}</li>)}</ul></div>}
+              <div className="rr-owl-explanation-block"><strong>Something to take with you</strong><p>{bookSummaryTakeaway}</p></div>
+              <p className="rr-owl-disclaimer">This reading guide is organised from the short description you saved for this book. It does not claim to summarise chapters you have not provided.</p>
+            </> : <div className="rr-owl-explanation-empty"><p>Add a short synopsis or publisher description in <strong>Edit details</strong>, and the owl will break it into the main idea, details and a takeaway.</p><button type="button" className="button button-soft" onClick={() => openEdit(selectedBook)}>Add book summary</button></div>}
+          </div>
+        </section>
         {selectedBook.totalPages ? <div className="rr-page-editor"><div><strong>{selectedBook.progress}% complete</strong><small>Page {selectedBook.page || 0} of {selectedBook.totalPages}</small></div><input aria-label="Current page" type="number" min={0} max={selectedBook.totalPages} defaultValue={selectedBook.page || 0} key={`${selectedBook.id}-page-${selectedBook.page}`} onBlur={(event) => { const page = Math.min(selectedBook.totalPages || 0, Math.max(0, Number(event.target.value) || 0)); updateBook(selectedBook, { page, progress: Math.round(page / (selectedBook.totalPages || 1) * 100) }); }}/></div> : <p className="rr-no-pages">Add the total page count in Edit details to track your page progress.</p>}
         <div className="rr-status-actions">{(['Want to read', 'Reading', 'Completed'] as const).map((status) => <button type="button" key={status} className={selectedBook.status === status ? 'active' : ''} onClick={() => changeStatus(selectedBook, status)}>{status === 'Completed' ? 'Finished' : status === 'Reading' ? 'Currently reading' : status}</button>)}</div>
         <div className="rr-quotes"><h3>Favourite quotes</h3>{(selectedBook.quotes || []).length ? (selectedBook.quotes || []).map((quote, index) => <blockquote key={index}>“{quote}”</blockquote>) : <p className="rr-no-pages">Save a line or passage you want to remember.</p>}<form onSubmit={addQuote}><input value={quoteDraft} onChange={(event) => setQuoteDraft(event.target.value)} placeholder="Add a quote you loved…"/><button className="button button-soft" type="submit" disabled={!quoteDraft.trim()}>Save quote</button></form></div>
