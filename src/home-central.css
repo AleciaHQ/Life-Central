@@ -1624,3 +1624,9 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
 .pet-studio-art{display:grid;place-items:center;width:75px;height:67px;border-radius:15px;background:#fff;box-shadow:0 5px 12px rgba(73,62,77,.08)}
 .pet-studio-preview{min-height:92px}
 @media(prefers-reduced-motion:reduce){.pet-art .pet-tail{animation:none!important}}
+
+/* Preserve the new avatar's natural full-body aspect ratio in every placement. */
+.city-walker{height:174px!important;bottom:16px!important}
+.city-walker .avatar-art{width:90px!important;height:170px!important}
+.welcome-art .avatar-art.avatar-large{width:90px!important;height:170px!important}
+.city-map-player .avatar-art{width:25px!important;height:47px!important}
