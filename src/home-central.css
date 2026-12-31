@@ -2561,3 +2561,57 @@ html[data-font] svg text{font-family:var(--hc-app-font)!important}
  .hc-premium-character-button [data-part="neck-and-head"],.hc-premium-character-button [data-part="arms"],
  .hc-premium-character-button [data-part="mouth"]{animation:none!important;transition:none!important}
 }
+
+
+/* HOME CENTRAL CITY REPAIR — clearer globe, legible parish map and a spaced neighbourhood */
+.city-page-intro .city-intro-side{position:relative;display:flex;align-items:center;justify-content:flex-end;min-width:250px;min-height:218px;flex:0 0 250px}
+.city-page-intro .city-world-orbit{position:absolute!important;right:22px!important;top:8px!important;width:194px!important;height:194px!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;overflow:visible!important;z-index:5}
+.city-page-intro .orbit-planet{display:block!important;visibility:visible!important;opacity:1!important;width:116px!important;height:116px!important;flex:none!important;border-radius:50%!important;background:radial-gradient(circle at 30% 24%,#fff 0%,#dce9e5 18%,#a9c9b0 48%,#718f7c 78%,#536e62 100%)!important;box-shadow:inset -14px -15px 22px rgba(35,57,47,.3),inset 7px 5px 13px rgba(255,255,255,.8),0 0 0 8px rgba(255,255,255,.28)!important}
+.city-page-intro .planet-continent{background:linear-gradient(145deg,#8ebc83,#4f8a65)!important}
+.city-page-intro .orbit-ring{display:block!important;visibility:visible!important;opacity:1!important}
+.jamaica-picker-layout{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(250px,.85fr)!important;gap:22px!important;align-items:start!important}
+.jamaica-island-wrap{min-width:0!important;width:100%!important;padding:14px!important;border-radius:18px!important;background:linear-gradient(180deg,#f4f8ef,#e9f2e5)!important}
+.jamaica-island-map{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:360px!important;overflow:visible!important}
+.jamaica-parish text{font-size:12px!important;font-weight:750!important;letter-spacing:-.25px!important;fill:#29432d!important;paint-order:stroke!important;stroke:rgba(255,255,255,.92)!important;stroke-width:2.7px!important;stroke-linejoin:round!important;text-anchor:middle!important;pointer-events:none!important}
+.jamaica-parish.selected text{fill:#493716!important}
+.jamaica-map-caption{display:flex!important;justify-content:space-between!important;gap:10px!important;flex-wrap:wrap!important;margin-top:10px!important}
+.jamaica-parish-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;max-height:310px!important;overflow:auto!important;padding-right:4px!important}
+.jamaica-parish-list button{min-width:0!important;text-align:left!important}
+.jamaica-parish-list button span,.jamaica-parish-list button small{display:block!important;overflow-wrap:anywhere!important}
+.city-map-canvas{min-height:790px!important;height:790px!important;background-color:#e8efdf!important;background-image:linear-gradient(90deg,transparent 49.7%,rgba(255,255,255,.22) 50%,transparent 50.3%),linear-gradient(0deg,transparent 49.7%,rgba(255,255,255,.22) 50%,transparent 50.3%),radial-gradient(ellipse at 18% 17%,#cce2bd 0 12%,transparent 12.5%),radial-gradient(ellipse at 84% 80%,#cce2bd 0 15%,transparent 15.5%),linear-gradient(135deg,#e6efdc,#dce9d2 48%,#edf1df)!important}
+.city-map-road-horizontal{height:38px!important;border-radius:30px!important}
+.city-map-road-vertical{width:38px!important;border-radius:30px!important}
+.city-map-road-one{top:27%!important}.city-map-road-two{top:52%!important}.city-map-road-six{top:77%!important}
+.city-map-road-three{left:20%!important}.city-map-road-four{left:40%!important}.city-map-road-five{left:60%!important}.city-map-road-seven{left:80%!important}
+.city-map-parkland{left:40%!important;top:37%!important;width:20%!important;height:14%!important;border-radius:24px!important}
+.city-map-spot{width:138px!important;gap:5px!important}
+.city-map-building{width:72px!important;height:58px!important}
+.city-map-spot>strong{max-width:138px!important;white-space:normal!important;text-align:center!important;font-size:10px!important;line-height:1.25!important;padding:5px 8px!important;overflow-wrap:anywhere!important}
+.city-map-spot>small{font-size:8px!important}
+.map-home{left:10%!important;top:13%!important}.map-campus{left:30%!important;top:13%!important}.map-library{left:50%!important;top:13%!important}.map-finance{left:70%!important;top:13%!important}.map-career{left:90%!important;top:13%!important}
+.map-wellness{left:10%!important;top:38%!important}.map-park{left:30%!important;top:38%!important}.map-hospital{left:50%!important;top:38%!important}.map-spiritual{left:70%!important;top:38%!important}.map-shopping{left:90%!important;top:38%!important}
+.map-cafe{left:10%!important;top:64%!important}.map-travel{left:30%!important;top:64%!important}.map-quest{left:50%!important;top:64%!important}.map-bakery{left:70%!important;top:64%!important}.map-mechanic{left:90%!important;top:64%!important}
+.map-vet{left:20%!important;top:88%!important}.map-police{left:50%!important;top:88%!important}.map-florist{left:80%!important;top:88%!important}
+.city-map-pet{left:88%!important;top:94%!important;transform:translate(-50%,-50%)!important}
+.city-map-player{left:8%!important;top:91%!important}
+.city-map-street-lamp{height:38px!important}
+.city-resident-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+.city-resident-list button{min-height:66px!important;padding:12px!important}
+.city-resident-list button strong{font-size:12px!important}.city-resident-list button small{font-size:10px!important}
+.city-resident-dialogue{align-items:flex-start!important;padding:16px!important}
+.city-resident-dialogue p{font-size:12px!important;line-height:1.6!important}
+.city-chat-form input{min-width:0!important}
+.pet-art svg{overflow:visible!important}
+@media(max-width:760px){
+ .city-page-intro .city-intro-side{min-width:100%!important;min-height:190px!important;flex-basis:100%!important;justify-content:center!important}
+ .city-page-intro .city-world-orbit{right:50%!important;transform:translateX(50%)!important;top:0!important}
+ .jamaica-picker-layout{grid-template-columns:minmax(0,1fr)!important}
+ .jamaica-island-map{width:100%!important}
+ .jamaica-parish text{font-size:10px!important;stroke-width:2.2px!important}
+ .city-map-canvas{min-height:900px!important;height:900px!important}
+ .city-map-spot{width:92px!important}
+ .city-map-building{width:54px!important;height:48px!important}
+ .city-map-spot>strong{max-width:94px!important;font-size:8px!important}
+ .city-map-spot>small{font-size:7px!important}
+ .city-resident-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
