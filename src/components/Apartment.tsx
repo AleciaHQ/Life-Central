@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 export type ApartmentRoom = 'Living room' | 'Bedroom' | 'Kitchen' | 'Bathroom';
 export type ApartmentPlacement = { id: string; itemId: string };
@@ -54,7 +54,7 @@ function FurnitureArt({ itemId }: { itemId: string }) {
   const lilac = '#967eaa';
   const pale = '#e9dfea';
   const skin = '#d9b19b';
-  let scene: React.ReactNode = null;
+  let scene: ReactNode = null;
   if (itemId === 'sofa') scene = <><path d="M27 60 Q27 46 42 43 L157 43 Q173 46 173 62 L173 91 L27 91Z" fill={lilac}/><path d="M19 72 Q19 61 31 61 L169 61 Q181 61 181 73 L176 105 Q174 113 164 113 L36 113 Q26 113 24 104Z" fill="#806b98"/><path d="M29 75 Q60 64 96 75 Q130 64 169 75 L164 102 L36 102Z" fill="#b5a0c1"/><path d="M45 49 Q60 39 77 51 L80 75 L43 75Z M113 50 Q134 38 151 51 L155 75 L116 75Z" fill="#e9deed"/><path d="M35 109 L32 124 M165 109 L168 124" stroke={darkWood} strokeWidth="7" strokeLinecap="round"/></>;
   else if (itemId === 'coffee-table') scene = <><ellipse cx="100" cy="104" rx="67" ry="12" fill="rgba(57,43,56,.13)"/><path d="M47 68 L153 68 L143 88 L57 88Z" fill={wood}/><path d="M53 62 Q100 48 147 62 L153 76 Q100 90 47 76Z" fill="#d8b9a3"/><path d="M65 83 L62 115 M135 83 L138 115" stroke={darkWood} strokeWidth="6" strokeLinecap="round"/><path d="M87 51 Q100 41 113 51 L111 62 L89 62Z" fill="#d0b6cf"/><path d="M96 47 L100 36 L104 47" stroke="#7e9d82" strokeWidth="3" fill="none"/></>;
   else if (itemId === 'rug' || itemId === 'bath-mat') scene = <><ellipse cx="100" cy="84" rx="78" ry="35" fill={itemId === 'rug' ? '#b9a5c8' : '#bdd4d3'}/><ellipse cx="100" cy="84" rx="63" ry="25" fill="none" stroke="#f6eff7" strokeWidth="3"/><path d="M42 82 Q100 44 158 82 M42 90 Q100 126 158 90" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="2"/></>;
