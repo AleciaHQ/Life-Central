@@ -799,12 +799,14 @@ export default function App() {
         {cityNight ? <div className="city-night-sky" aria-hidden="true">
           {Array.from({ length: 16 }, (_, index) => <i key={index} className={'night-star star-' + index}/>)}
           <span className="shooting-star shooting-one"/><span className="shooting-star shooting-two"/>
+          <span className="village-night-cloud cloud-a"/><span className="village-night-cloud cloud-b"/>
           <span className="village-moon"/>
-        </div> : <span className="village-day-sun" aria-hidden="true"/>}
+        </div> : <><span className="village-day-sun" aria-hidden="true"/><span className="village-day-cloud cloud-a"/><span className="village-day-cloud cloud-b"/></>}
         <div className="village-panorama" aria-hidden="true">
           <span className="village-hill hill-back"/><span className="village-hill hill-front"/>
           <span className="village-cottage cottage-one"/><span className="village-cottage cottage-two"/>
           <span className="village-palm palm-one"/><span className="village-palm palm-two"/>
+          <span className="village-tree tree-one"/><span className="village-tree tree-two"/><span className="village-tree tree-three"/>
           <span className="village-garden-path"/>
           <span className="village-playground-art"><i className="playground-slide"/><i className="playground-swing"/><i className="playground-tunnel"/></span>
         </div>
