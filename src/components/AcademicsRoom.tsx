@@ -9,12 +9,14 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const GRADES: Record<string, number> = { 'A+': 4, A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, 'C-': 1.7, D: 1, F: 0 };
 const EMPTY: Draft = { name: '', code: '', lecturer: '', semester: 'Semester 1', credits: '3', grade: '', image: '', notes: '' };
 
-export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onToggleTask }: {
+export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onToggleTask, currentGpa, onCurrentGpaChange }: {
   modules: AcademicModule[];
   updateModules: (change: (current: AcademicModule[]) => AcademicModule[]) => void;
   tasks: AcademicTask[];
   onAddTask: () => void;
   onToggleTask: (id: string) => void;
+  currentGpa: string;
+  onCurrentGpaChange: (value: string) => void;
 }) {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [showForm, setShowForm] = useState(false);
@@ -26,7 +28,9 @@ export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onTogg
 
   const graded = modules.filter((module) => module.grade && GRADES[module.grade] !== undefined);
   const totalCredits = graded.reduce((sum, module) => sum + Math.max(0, module.credits || 0), 0);
-  const currentGpa = totalCredits ? graded.reduce((sum, module) => sum + GRADES[module.grade] * Math.max(0, module.credits || 0), 0) / totalCredits : null;
+  const moduleGpa = totalCredits ? graded.reduce((sum, module) => sum + GRADES[module.grade] * Math.max(0, module.credits || 0), 0) / totalCredits : null;
+  const enteredGpa = currentGpa.trim() ? Number(currentGpa) : null;
+  const displayedGpa = enteredGpa !== null && Number.isFinite(enteredGpa) ? enteredGpa : moduleGpa;
   const completedTasks = tasks.filter((task) => task.done).length;
   const openTasks = tasks.filter((task) => !task.done);
 
@@ -111,7 +115,7 @@ export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onTogg
         <article><span className="eyebrow">YOUR MODULES</span><strong>{modules.length}</strong><small>Courses in this planner</small></article>
         <article><span className="eyebrow">CLASSES PER WEEK</span><strong>{classes.length}</strong><small>Recurring timetable sessions</small></article>
         <article><span className="eyebrow">OPEN ACADEMIC TASKS</span><strong>{openTasks.length}</strong><small>{completedTasks} completed so far</small></article>
-        <article><span className="eyebrow">CURRENT GPA</span><strong>{currentGpa === null ? '—' : currentGpa.toFixed(2)}</strong><small>{totalCredits} graded credits</small></article>
+        <article><span className="eyebrow">CURRENT GPA</span><strong>{displayedGpa === null ? '—' : displayedGpa.toFixed(2)}</strong><small>{currentGpa.trim() ? 'Your entered GPA' : totalCredits + ' graded credits'}</small></article>
       </div>
 
       <section className="panel academic-modules-panel">
@@ -146,7 +150,7 @@ export function AcademicsRoom({ modules, updateModules, tasks, onAddTask, onTogg
         </div>
       </section>
 
-      <section className="panel academic-gpa-panel"><div className="panel-heading"><div><span className="eyebrow">ACADEMIC PERFORMANCE</span><h2>GPA tracker</h2><p className="panel-subtitle">Enter a grade on each module card and your credit-weighted GPA updates automatically.</p></div><span className="academic-gpa-value">{currentGpa === null ? '—' : currentGpa.toFixed(2)}</span></div><div className="academic-gpa-bottom"><label>Target GPA<input type="number" step="0.01" min={0} max={4} value={targetGpa} onChange={(event) => setTargetGpa(event.target.value)}/></label><p>{currentGpa === null ? 'Add a grade to begin tracking your GPA.' : currentGpa >= Number(targetGpa) ? 'You are currently at or above your target.' : 'Your current target is ' + targetGpa + '. Keep building your module results one assessment at a time.'}</p></div></section>
+      <section className="panel academic-gpa-panel"><div className="panel-heading"><div><span className="eyebrow">ACADEMIC PERFORMANCE</span><h2>GPA tracker</h2><p className="panel-subtitle">Enter your existing GPA below. Grades on your module cards also calculate a separate module average.</p></div><span className="academic-gpa-value">{displayedGpa === null ? '—' : displayedGpa.toFixed(2)}</span></div><div className="academic-gpa-bottom"><label>Current GPA (out of 4.0)<input type="number" step="0.01" min={0} max={4} value={currentGpa} onChange={(event) => onCurrentGpaChange(event.target.value)} placeholder="e.g. 3.25"/></label><label>Target GPA<input type="number" step="0.01" min={0} max={4} value={targetGpa} onChange={(event) => setTargetGpa(event.target.value)}/></label><p>{moduleGpa === null ? 'Your module-grade average will appear here as you add grades.' : 'Calculated module average: ' + moduleGpa.toFixed(2) + '. '}{displayedGpa === null ? 'Enter your current GPA to track where you are starting.' : displayedGpa >= Number(targetGpa) ? 'You are currently at or above your target.' : 'Your target is ' + targetGpa + '. Keep building your module results one assessment at a time.'}</p></div></section>
 
       <section className="panel academic-task-panel"><div className="panel-heading"><div><span className="eyebrow">ASSIGNMENTS & DEADLINES</span><h2>Academic task list</h2></div><button className="button button-soft" onClick={onAddTask}>＋ Add academic task</button></div>
         {tasks.length ? <div className="academic-task-list">{tasks.slice().sort((a, b) => a.date.localeCompare(b.date)).map((task) => <div className={task.done ? 'academic-task-row done' : 'academic-task-row'} key={task.id}><button className={task.done ? 'academic-task-check checked' : 'academic-task-check'} onClick={() => onToggleTask(task.id)}>{task.done ? '✓' : ''}</button><div><strong>{task.title}</strong><small>{task.date} · {task.priority} priority</small></div><span>{task.done ? 'Completed' : 'Upcoming'}</span></div>)}</div> : <div className="empty-state slim"><span>✎</span><strong>No academic tasks yet.</strong><p>Add an assignment, exam or study milestone and it will also show in your Calendar.</p></div>}
