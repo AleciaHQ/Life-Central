@@ -68,12 +68,12 @@ export const PET_CARE: Record<PetKind, PetCareProfile> = {
   },
   Hamster: {
     habitat: 'cage', foodEmoji: '🌾', foodName: 'Hamster food and fresh water', foodShort: 'hamster food',
-    treatEmoji: '🥒', treatName: 'A tiny hamster-safe veggie bite', treatShort: 'a tiny veggie bite',
+    treatEmoji: '🥕🥒🌿', treatName: 'Fresh hamster-safe veggie mix', treatShort: 'veggie mix',
     toyEmoji: '🛞', toyName: 'Exercise wheel and tunnel', restName: 'Bedding nest', careName: 'Refresh the bedding',
     actions: [
-      action('playing','🛞','Wheel and tunnel','Run and explore the cage','Round and round I go!'),
+      action('playing','🛞','Exercise wheel','Run on the hamster wheel','Round and round I go!'),
       action('eating','🌾','Meal time','Hamster food and water','A little meal for me!'),
-      action('treating','🥒','Tiny veggie treat','A small hamster-safe bite','Crunch, crunch!'),
+      action('treating','🥕🥒','Fresh veggie mix','A little mix of hamster-safe vegetables','Crunch, crunch!'),
       action('sleeping','💤','Burrow and nap','Tuck into a soft bedding nest','I am cosy in my nest.'),
       action('idle','🌱','Explore','Sniff through the bedding','What is hiding over here?'),
     ],
