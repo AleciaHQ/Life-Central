@@ -91,7 +91,6 @@ export function PetArtwork({ pet, small = false }: Props) {
           <path d="M75 151 C71 170 74 191 68 208 Q70 216 85 215 L101 211 L99 197 L91 187 L99 163Z" fill={'url(#' + id + '-coat)'}/>
           <path d="M150 160 C154 180 151 195 153 208 Q158 216 174 213 L185 208 L178 194 L179 160Z" fill={'url(#' + id + '-coat)'}/>
           <path d="M66 211 Q82 216 100 211 M152 210 Q168 216 184 210" fill="none" stroke="#51413b" strokeWidth="2"/>
-          <path d="M176 123 C181 106 194 94 213 91 C234 88 251 101 255 119 L250 151 C227 162 199 157 181 144Z" fill={'url(#' + id + '-coat)'}/>
           <g data-pet-head="true">
             <path d="M190 97 L194 59 Q196 49 207 57 L228 77 C240 72 253 75 264 83 L282 61 Q291 54 295 67 L299 99 C302 130 282 152 248 155 C216 157 190 136 190 97Z" fill={'url(#' + id + '-coat)'}/>
             <path d="M199 67 L202 60 L216 78 M273 84 L289 65 L289 83" fill="none" stroke="#f1b1ad" strokeWidth="5" opacity=".88"/>
