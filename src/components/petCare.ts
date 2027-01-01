@@ -49,7 +49,7 @@ export const PET_CARE: Record<PetKind, PetCareProfile> = {
       action('running','🎾','Chase the ball','Roll a soft ball for the cat','I love chasing my little ball!'),
       action('playing','🪶','Feather play','A feather wand or toy mouse','I love chasing that feather!'),
       action('eating','🥣','Meal time','Cat food and water','Purr… that was tasty!'),
-      action('treating','🐟','Cat treat','A little cat-safe reward','A special treat just for me!'),
+      action('treating','🐟','Fishy cat treat','A crunchy cat-safe treat','A special treat just for me!'),
       action('sleeping','💤','Nap time','Curl up on a cosy cushion','Wake me when it is playtime.'),
       action('idle','🌿','Explore','Stretch, look around and play','I am having a curious little look around.'),
     ],
