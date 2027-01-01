@@ -43,10 +43,11 @@ export const PET_CARE: Record<PetKind, PetCareProfile> = {
   },
   Cat: {
     habitat: 'room', foodEmoji: '🥣', foodName: 'Cat food and fresh water', foodShort: 'cat food',
-    treatEmoji: '🐟', treatName: 'Cat treat', treatShort: 'a little cat treat',
-    toyEmoji: '🪶', toyName: 'Feather wand and toy mouse', restName: 'Cosy cat cushion', careName: 'Gentle grooming',
+    treatEmoji: '🐟', treatName: 'Fishy cat treat', treatShort: 'cat treat',
+    toyEmoji: '🎾', toyName: 'Soft play ball', restName: 'Cosy cat cushion', careName: 'Gentle grooming',
     actions: [
-      action('playing','🪶','Chase the feather','A feather wand or toy mouse','I love chasing that feather!'),
+      action('running','🎾','Chase the ball','Roll a soft ball for the cat','I love chasing my little ball!'),
+      action('playing','🪶','Feather play','A feather wand or toy mouse','I love chasing that feather!'),
       action('eating','🥣','Meal time','Cat food and water','Purr… that was tasty!'),
       action('treating','🐟','Cat treat','A little cat-safe reward','A special treat just for me!'),
       action('sleeping','💤','Nap time','Curl up on a cosy cushion','Wake me when it is playtime.'),
