@@ -20,7 +20,7 @@ import { LifeWheel, DEFAULT_LIFE_WHEEL, type LifeWheelScores } from './component
 type Category = 'Personal' | 'Academic' | 'Financial' | 'Career' | 'Spiritual' | 'Travel' | 'Wellness' | 'Review';
 type PageId = 'today' | 'city' | 'pet' | 'calendar' | 'goals' | 'habits' | 'school' | 'library' | 'bible' | 'braindump' | 'reset' | 'reminders' | 'achievements' | 'lifewheel' | 'settings' | 'legacy';
 type Task = { id: string; title: string; date: string; category: Category; done: boolean; type: 'task' | 'event' | 'calling'; priority: 'Low' | 'Medium' | 'High'; notes?: string; dueTime?: string; endDate?: string };
-type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string; weeklyTarget?: number; reminderTime?: string; waterCups?: number; waterGoal?: number };
+type Habit = { id: string; name: string; frequency: string; done: boolean; emoji?: string; weeklyTarget?: number; reminderTime?: string; waterCups?: number; waterGoal?: number; trackingMode?: 'check' | 'count' | 'duration'; countUnit?: string; countGoal?: number; dailyCount?: number; durationGoalMinutes?: number; dailyMinutes?: number };
 type WellbeingCheckin = { date: string; feeling: string; note: string };
 type Note = { id: string; text: string; created: string };
 type Book = ReadingBook;
@@ -244,6 +244,12 @@ function loadData(): AppData {
       reminderTime: habit.reminderTime ?? (habit.frequency === 'Daily' ? '20:00' : '17:30'),
       waterCups: savedHabitDate === todayJamaica() ? (habit.waterCups ?? 0) : 0,
       waterGoal: habit.waterGoal ?? 8,
+      trackingMode: habit.trackingMode ?? 'check',
+      countUnit: habit.countUnit || 'times',
+      countGoal: habit.countGoal ?? 3,
+      dailyCount: savedHabitDate === todayJamaica() ? (habit.dailyCount ?? 0) : 0,
+      durationGoalMinutes: habit.durationGoalMinutes ?? 30,
+      dailyMinutes: savedHabitDate === todayJamaica() ? (habit.dailyMinutes ?? 0) : 0,
     }));
     const habits = savedHabitDate === todayJamaica() ? enrichedHabits : enrichedHabits.map(h => ({ ...h, done: false }));
     const habitHistory: Record<string, string[]> = Object.fromEntries(Object.entries(parsed.habitHistory ?? {}).map(([id, dates]) => [id, Array.isArray(dates) ? dates : []]));
@@ -289,7 +295,7 @@ const CAMPUS_CLASSMATES = [
   { id: 'jayden', name: 'Jayden', role: 'Your course mate', icon: '🧑🏽‍🎓', line: 'I’m taking a quick basketball break in the campus courtyard. How is your day going?', activity: '🏀 In the courtyard · taking a basketball break', interest: 'Sports, group work and campus events' },
   { id: 'imani', name: 'Imani', role: 'Your campus friend', icon: '👩🏾‍🎓', line: 'I’m in the project room planning our next group presentation. Come and share your ideas!', activity: '💻 In the project room · planning a presentation', interest: 'Creative projects, presentations and café visits' },
 ];
-const SELECTABLE_PET_TYPES: PetType[] = ['Cat', 'Turtle', 'Fish'];
+const SELECTABLE_PET_TYPES: PetType[] = ['Dog', 'Cat', 'Rabbit', 'Hamster', 'Turtle', 'Fish'];
 const PET_BREEDS: Record<PetType, string[]> = {
   Dog: ['Golden Retriever', 'Poodle', 'Dachshund', 'Beagle', 'Shih Tzu', 'German Shepherd', 'Chihuahua', 'Labrador'],
   Cat: ['Persian', 'Maine Coon', 'Siamese', 'British Shorthair', 'Ragdoll', 'Tabby', 'Sphynx', 'Domestic Shorthair'],
@@ -441,6 +447,10 @@ export default function App() {
   const [newHabitEmoji, setNewHabitEmoji] = useState('🌱');
   const [newHabitTarget, setNewHabitTarget] = useState(7);
   const [newHabitReminderTime, setNewHabitReminderTime] = useState('20:00');
+  const [newHabitTrackMode, setNewHabitTrackMode] = useState<'check' | 'count' | 'duration'>('check');
+  const [newHabitCountUnit, setNewHabitCountUnit] = useState('times');
+  const [newHabitCountGoal, setNewHabitCountGoal] = useState(3);
+  const [newHabitDurationGoal, setNewHabitDurationGoal] = useState(30);
   const [habitNow, setHabitNow] = useState(() => Date.now());
   const [taskForm, setTaskForm] = useState({ title: '', date: todayJamaica(), time: '', category: 'Personal' as Category, priority: 'Medium' as Task['priority'], notes: '' });
   const [toast, setToast] = useState('');
@@ -984,6 +994,28 @@ export default function App() {
     const setHabitReminder = (id: string, value: string) => setData(current => ({
       ...current, habits: current.habits.map(habit => habit.id === id ? { ...habit, reminderTime: value } : habit),
     }));
+    const updateTrackedHabit = (habitId: string, field: 'dailyCount' | 'dailyMinutes', delta: number) => {
+      setData(current => {
+        let nextHistory = current.habitHistory;
+        const habits = current.habits.map(habit => {
+          if (habit.id !== habitId) return habit;
+          const previous = field === 'dailyCount' ? (habit.dailyCount ?? 0) : (habit.dailyMinutes ?? 0);
+          const limit = field === 'dailyCount' ? 999 : 1440;
+          const nextValue = Math.max(0, Math.min(limit, previous + delta));
+          const done = field === 'dailyCount'
+            ? nextValue >= (habit.countGoal ?? 3)
+            : nextValue >= (habit.durationGoalMinutes ?? 30);
+          if (done !== habit.done) {
+            const dates = current.habitHistory[habit.id] ?? [];
+            nextHistory = { ...nextHistory, [habit.id]: done ? [...new Set([...dates, today])] : dates.filter(date => date !== today) };
+          }
+          return { ...habit, [field]: nextValue, done };
+        });
+        return { ...current, habitDate: today, habits, habitHistory: nextHistory };
+      });
+    };
+    const changeHabitCount = (habit: Habit, delta: number) => updateTrackedHabit(habit.id, 'dailyCount', delta);
+    const changeHabitMinutes = (habit: Habit, delta: number) => updateTrackedHabit(habit.id, 'dailyMinutes', delta);
     const totalWeeklyCheckins = data.habits.reduce((sum, habit) => sum + (data.habitHistory[habit.id] ?? []).filter(date => weekDates.includes(date)).length, 0);
     const waterHabit = data.habits.find(habit => /water/i.test(habit.name));
     const changeWaterCups = (nextValue: number) => {
@@ -1035,6 +1067,14 @@ export default function App() {
                 return <div className="habit-week-day" key={date}><div className={'habit-week-bar ' + (done ? 'filled' : '')}><i style={{ height: done ? '100%' : '8%' }}/></div><small>{weekLabels[index]}</small></div>;
               })}</div>
             </div>
+            {habit.trackingMode === 'count' && <div className="habit-daily-tracker habit-count-tracker">
+              <div><strong>Today: {habit.dailyCount ?? 0} / {habit.countGoal ?? 3} {habit.countUnit || 'times'}</strong><small>Log each time you complete this habit.</small></div>
+              <div className="habit-daily-controls"><button type="button" aria-label={'Remove one ' + (habit.countUnit || 'count')} onClick={() => changeHabitCount(habit, -1)} disabled={(habit.dailyCount ?? 0) <= 0}>−</button><button type="button" onClick={() => changeHabitCount(habit, 1)}>＋ Add one</button></div>
+            </div>}
+            {habit.trackingMode === 'duration' && <div className="habit-daily-tracker habit-duration-tracker">
+              <div><strong>Today: {habit.dailyMinutes ?? 0} / {habit.durationGoalMinutes ?? 30} minutes</strong><small>Log the time you spend on this habit.</small></div>
+              <div className="habit-daily-controls"><button type="button" aria-label="Remove five minutes" onClick={() => changeHabitMinutes(habit, -5)} disabled={(habit.dailyMinutes ?? 0) < 5}>−5 min</button><button type="button" onClick={() => changeHabitMinutes(habit, 5)}>＋5 min</button><button type="button" onClick={() => changeHabitMinutes(habit, 15)}>＋15 min</button></div>
+            </div>}
             <div className="habit-preferences-row">
               <label>Weekly target<select value={target} onChange={event => setHabitTarget(habit.id, Number(event.target.value))}>{[1,2,3,4,5,6,7].map(value => <option key={value} value={value}>{value} {value === 1 ? 'day' : 'days'} per week</option>)}</select></label>
               <label>Daily reminder<input type="time" value={habit.reminderTime ?? ''} onChange={event => setHabitReminder(habit.id, event.target.value)}/></label>
@@ -1045,12 +1085,23 @@ export default function App() {
           event.preventDefault();
           if (!newHabit.trim()) return;
           const habitId = uid();
-          setData(current => ({ ...current, habitDate: today, habits: [...current.habits, { id: habitId, name: newHabit.trim(), frequency: newHabitTarget === 7 ? 'Daily' : newHabitTarget + ' times a week', done: false, emoji: newHabitEmoji, weeklyTarget: newHabitTarget, reminderTime: newHabitReminderTime }] }));
+          setData(current => ({ ...current, habitDate: today, habits: [...current.habits, {
+            id: habitId, name: newHabit.trim(), frequency: newHabitTarget === 7 ? 'Daily' : newHabitTarget + ' times a week',
+            done: false, emoji: newHabitEmoji, weeklyTarget: newHabitTarget, reminderTime: newHabitReminderTime,
+            trackingMode: newHabitTrackMode, countUnit: newHabitCountUnit.trim() || 'times', countGoal: newHabitCountGoal,
+            dailyCount: 0, durationGoalMinutes: newHabitDurationGoal, dailyMinutes: 0,
+          }] }));
           setNewHabit(''); setNewHabitEmoji('🌱'); setNewHabitTarget(7); setNewHabitReminderTime('20:00');
+          setNewHabitTrackMode('check'); setNewHabitCountUnit('times'); setNewHabitCountGoal(3); setNewHabitDurationGoal(30);
         }}>
           <div className="habit-emoji-row"><span>Choose an emoji</span>{habitEmojis.map(emoji => <button type="button" key={emoji} className={newHabitEmoji === emoji ? 'selected' : ''} aria-label={'Choose ' + emoji} aria-pressed={newHabitEmoji === emoji} onClick={() => setNewHabitEmoji(emoji)}>{emoji}</button>)}<label className="habit-custom-emoji">Your emoji<input aria-label="Type your own habit emoji" value={newHabitEmoji} maxLength={4} onChange={event=>setNewHabitEmoji(event.target.value)} placeholder="✨"/></label></div>
           <div className="habit-add-row"><span className="habit-selected-emoji">{newHabitEmoji}</span><input value={newHabit} onChange={event => setNewHabit(event.target.value)} placeholder="Add a habit you want to build..."/><button className="button button-plum" disabled={!newHabit.trim()}>＋ Add habit</button></div>
           <div className="habit-new-options"><label>Target days each week<select value={newHabitTarget} onChange={event => setNewHabitTarget(Number(event.target.value))}>{[1,2,3,4,5,6,7].map(value => <option key={value} value={value}>{value} {value === 1 ? 'day' : 'days'}</option>)}</select></label><label>Remind me at<input type="time" value={newHabitReminderTime} onChange={event => setNewHabitReminderTime(event.target.value)}/></label></div>
+          <div className="habit-tracker-options">
+            <label>How do you want to track it?<select value={newHabitTrackMode} onChange={event => setNewHabitTrackMode(event.target.value as 'check' | 'count' | 'duration')}><option value="check">Simple daily check-in</option><option value="count">Count how many times</option><option value="duration">Track time in minutes</option></select></label>
+            {newHabitTrackMode === 'count' && <><label>Count unit<input value={newHabitCountUnit} onChange={event => setNewHabitCountUnit(event.target.value)} placeholder="times, glasses, sessions..."/></label><label>Daily goal<input type="number" min="1" max="100" value={newHabitCountGoal} onChange={event => setNewHabitCountGoal(Math.max(1, Math.min(100, Number(event.target.value) || 1)))}/></label></>}
+            {newHabitTrackMode === 'duration' && <label>Daily minutes goal<input type="number" min="1" max="1440" value={newHabitDurationGoal} onChange={event => setNewHabitDurationGoal(Math.max(1, Math.min(1440, Number(event.target.value) || 1)))}/></label>}
+          </div>
         </form>
       </section>
       <section className="panel note-panel"><span className="eyebrow">REMINDER STATUS</span><h2>Upcoming, due and missed check-ins.</h2><p>Upcoming means the reminder time has not arrived. Due now means the time has arrived. After one hour without a check-in, the habit is marked missed for today. Enable browser reminders above to receive an alert while Life Central is open.</p></section>
