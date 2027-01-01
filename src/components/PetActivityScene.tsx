@@ -49,9 +49,9 @@ export function PetActivityScene({ pet, activity, compact = false }: Props) {
           {care.habitat === 'room' && <span className="cat-window"/>}
         </>}
       </div>
-      {activity === 'running' && pet.type === 'Dog' && <div className="pet-scene-prop pet-scene-ball" aria-label="A ball for fetch"><span/></div>}
+      {activity === 'running' && (pet.type === 'Dog' || pet.type === 'Cat') && <div className="pet-scene-prop pet-scene-ball" aria-label={pet.type === 'Cat' ? 'A soft ball for the cat to chase' : 'A ball for fetch'}><span/></div>}
       {activity === 'playing' && <div className="pet-scene-prop pet-scene-toy" aria-label={care.toyName}><span>{care.toyEmoji}</span><small>{care.toyName}</small></div>}
-      {activity === 'eating' && <div className="pet-scene-prop pet-scene-food" aria-label={care.foodName}><span>{care.foodEmoji}</span><small>{care.foodShort}</small></div>}
+      {activity === 'eating' && (pet.type === 'Cat' ? <div className="pet-scene-prop pet-scene-food pet-food-bowl" aria-label="A bowl of cat food"><span className="bowl-kibble"><i/><i/><i/><i/><i/></span><small>Cat food</small></div> : <div className="pet-scene-prop pet-scene-food" aria-label={care.foodName}><span>{care.foodEmoji}</span><small>{care.foodShort}</small></div>)}
       {activity === 'treating' && <div className="pet-scene-prop pet-scene-treat" aria-label={care.treatName}><span>{care.treatEmoji}</span><small>{care.treatShort}</small></div>}
       {activity === 'bathing' && <div className={'pet-scene-bath ' + (pet.type === 'Bird' ? 'pet-mist-bath' : '')} aria-label={care.careName}><span className="bath-water"/><i className="bath-tap"/><b className="bath-bubble bubble-a"/><b className="bath-bubble bubble-b"/><b className="bath-bubble bubble-c"/></div>}
       {activity === 'sleeping' && <div className={'pet-scene-bed ' + (pet.type === 'Turtle' ? 'turtle-rest-rock' : pet.type === 'Fish' ? 'fish-rest-plants' : '')} aria-label={care.restName}><span className="bed-pillow"/><span className="bed-blanket"/><span className="bed-fold"/></div>}
